@@ -5,6 +5,8 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../presentation/demo_catalog.dart';
 import '../../../../presentation/reference_widgets.dart';
 import '../../../results/results.dart';
+import '../../../capture/capture.dart'
+    show VisitReasonPicker, visitReasonLabel, UploadContextRepository;
 import '../view_models/visit_list_view_model.dart';
 
 class DocumentsPage extends StatefulWidget {
@@ -13,17 +15,31 @@ class DocumentsPage extends StatefulWidget {
     required this.onAdd,
     this.onAddEvent,
     this.onDiary,
+    this.contextRepository,
+    this.contextProfileId = 'synthetic-preview',
     super.key,
   });
   final DemoCatalog catalog;
   final VoidCallback onAdd;
   final VoidCallback? onAddEvent, onDiary;
+  final UploadContextRepository? contextRepository;
+  final String contextProfileId;
   @override
   State<DocumentsPage> createState() => _DocumentsPageState();
 }
 
 class _DocumentsPageState extends State<DocumentsPage> {
-  late final model = VisitListViewModel(widget.catalog.uploads);
+  late final model = VisitListViewModel(
+    widget.catalog.uploads,
+    repository: widget.contextRepository,
+    profileId: widget.contextProfileId,
+  );
+  @override
+  void initState() {
+    super.initState();
+    model.load();
+  }
+
   @override
   void dispose() {
     model.dispose();
@@ -33,13 +49,6 @@ class _DocumentsPageState extends State<DocumentsPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
-    final reasons = [
-      l.reasonDoctor,
-      l.reasonCheckup,
-      l.reasonRoutine,
-      l.reasonHospital,
-      l.reasonSanatorium,
-    ];
     return ListenableBuilder(
       listenable: model,
       builder: (context, _) => DemoPage(
@@ -86,19 +95,30 @@ class _DocumentsPageState extends State<DocumentsPage> {
                       l.visitReason,
                       style: TextStyle(fontSize: 12, color: p.secondary),
                     ),
-                    for (final index in [-1, 0, 1, 2, 3, 4])
+                    for (final reason in <String?>[null, ...model.usedReasons])
                       OptionChip(
                         label: Text(
-                          index < 0
+                          reason == null
                               ? l.allOption
-                              : '${reasons[index]} ${model.reasons.where((r) => r == index).length}',
+                              : '${visitReasonLabel(l, reason)} ${model.reasons.where((r) => r == reason).length}',
                           style: const TextStyle(fontSize: 12.5),
                         ),
-                        selected: model.filter == index,
-                        onSelected: (_) => model.selectFilter(index),
+                        selected: model.filter == reason,
+                        onSelected: (_) => model.selectFilter(reason),
                       ),
                   ],
                 ),
+                if (model.loading) const LinearProgressIndicator(),
+                if (model.saveFailed)
+                  Text(
+                    l.uploadContextSaveFailed,
+                    style: TextStyle(color: p.red, fontSize: 12),
+                  ),
+                if (model.repository == null)
+                  Text(
+                    l.visitReasonPreviewOnly,
+                    style: TextStyle(color: p.muted, fontSize: 11),
+                  ),
                 const SizedBox(height: 7),
                 LayoutBuilder(
                   builder: (context, c) {
@@ -165,7 +185,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
                                     ),
                                     InkWell(
                                       key: Key('visit-reason-$i'),
-                                      onTap: () => _reason(context, i, reasons),
+                                      onTap: () => _reason(context, i),
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 5,
@@ -179,11 +199,14 @@ class _DocumentsPageState extends State<DocumentsPage> {
                                           ),
                                         ),
                                         child: Text(
-                                          model.reasons[i] < 0
+                                          model.reasons[i].isEmpty
                                               ? l.reasonAdd
-                                              : model.reasons[i] == 0
+                                              : model.reasons[i] == 'doctor'
                                               ? l.reasonDoctorShort
-                                              : reasons[model.reasons[i]],
+                                              : visitReasonLabel(
+                                                  l,
+                                                  model.reasons[i],
+                                                ),
                                           style: TextStyle(
                                             fontSize: 10.5,
                                             fontWeight: FontWeight.w700,
@@ -246,31 +269,50 @@ class _DocumentsPageState extends State<DocumentsPage> {
     );
   }
 
-  void _reason(BuildContext context, int index, List<String> reasons) {
+  void _reason(BuildContext context, int index) {
     final l = AppLocalizations.of(context);
     showReferenceSheet(
       context,
       l.visitReason,
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (var i = 0; i < reasons.length; i++)
-            OutlinedButton(
-              onPressed: () {
-                model.setReason(index, i);
-                Navigator.of(context).pop();
+      ListenableBuilder(
+        listenable: model,
+        builder: (context, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.visitReasonExplanation),
+            const SizedBox(height: 12),
+            VisitReasonPicker(
+              value: model.reasons[index],
+              customReasons: model.customReasons,
+              onSelected: (value) => model.setReason(index, value),
+              onAdd: (value) async {
+                final ok = await model.addReason(value);
+                if (ok) await model.setReason(index, value.trim());
+                return ok;
               },
-              child: Text(reasons[i]),
             ),
-          TextButton(
-            onPressed: () {
-              model.setReason(index, -1);
-              Navigator.of(context).pop();
-            },
-            child: Text(l.clearSelection),
-          ),
-        ],
+            if (model.saveFailed)
+              Text(
+                l.uploadContextSaveFailed,
+                style: TextStyle(color: OrangePalette.of(context).red),
+              ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                TextButton(
+                  onPressed: () => model.setReason(index, ''),
+                  child: Text(l.visitReasonClear),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l.localSave),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

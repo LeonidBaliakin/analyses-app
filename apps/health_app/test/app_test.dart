@@ -288,8 +288,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ферритин').last);
     await tester.pumpAndSettle();
-    expect(find.text('История значений'), findsOneWidget);
-    expect(find.text('283 мкг/л'), findsWidgets);
+    expect(find.text('Значение, мкг/л'), findsOneWidget);
+    expect(find.text('Изм.'), findsOneWidget);
+    expect(find.text('283 ↑'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
   testWidgets('settings persist language and theme across app recreation', (

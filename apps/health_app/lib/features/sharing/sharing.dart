@@ -7,21 +7,40 @@ import '../../presentation/demo_catalog.dart';
 import '../../presentation/reference_labels.dart';
 import '../../presentation/reference_widgets.dart';
 import 'src/sharing_view_model.dart';
+import 'src/qr_view.dart';
+import 'src/shared_preview.dart';
+import '../history/history.dart';
+import '../../presentation/calendar_input.dart';
+export 'src/sharing_view_model.dart';
+export 'src/access_models.dart';
+export 'src/access_list.dart';
+export 'src/shared_preview.dart';
 
 class SharingPage extends StatefulWidget {
-  const SharingPage({required this.catalog, this.onOpenSettings, super.key});
+  const SharingPage({
+    required this.catalog,
+    this.onOpenSettings,
+    this.model,
+    this.history,
+    this.exportPdf,
+    super.key,
+  });
   final DemoCatalog catalog;
+  final SharingViewModel? model;
+  final HistoryData Function(BuildContext)? history;
+  final HistoryPdfExporter? exportPdf;
   final VoidCallback? onOpenSettings;
   @override
   State<SharingPage> createState() => _SharingPageState();
 }
 
 class _SharingPageState extends State<SharingPage> {
-  final model = SharingViewModel();
-  final start = TextEditingController(), end = TextEditingController();
+  late final model = widget.model ?? SharingViewModel();
+  late final start = TextEditingController(text: model.from),
+      end = TextEditingController(text: model.to);
   @override
   void dispose() {
-    model.dispose();
+    if (widget.model == null) model.dispose();
     start.dispose();
     end.dispose();
     super.dispose();
@@ -58,61 +77,85 @@ class _SharingPageState extends State<SharingPage> {
                       border: Border.all(color: p.line),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Row(
-                      children: [
-                        Semantics(
-                          label: l.shareExample,
-                          image: true,
-                          child: Image.asset(
-                            'assets/demo/share-qr.png',
-                            width: (MediaQuery.sizeOf(context).width * .34)
-                                .clamp(130, 152),
-                            height: (MediaQuery.sizeOf(context).width * .34)
-                                .clamp(130, 152),
-                            filterQuality: FilterQuality.none,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SelectableText(
-                                'orange-health.ru/s/7K2-QX9',
-                                style: TextStyle(fontSize: 12),
+                    child: LayoutBuilder(
+                      builder: (context, c) {
+                        final link = model.demoLink;
+                        final qr = link == null
+                            ? SizedBox(
+                                width: 144,
+                                height: 144,
+                                child: Center(child: Text(l.localValueInvalid)),
+                              )
+                            : DemoShareQr(
+                                link: link,
+                                label: l.shareExample,
+                                size: c.maxWidth < 160
+                                    ? c.maxWidth
+                                    : c.maxWidth < 360
+                                    ? c.maxWidth * .42
+                                    : 144,
+                              );
+                        final text = Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SelectableText(
+                              link ?? l.localValueInvalid,
+                              key: const Key('sharing-dynamic-link'),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontFamily: 'monospace',
                               ),
-                              const SizedBox(height: 8),
-                              FilledButton(
-                                onPressed: () async {
-                                  try {
-                                    await Clipboard.setData(
-                                      const ClipboardData(
-                                        text: 'https://orange-health.ru/s/7K2-QX9',
-                                      ),
-                                    );
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(content: Text(l.linkCopied)),
-                                      );
-                                    }
-                                  } on Exception {
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(content: Text(l.copyFailed)),
-                                      );
-                                    }
-                                  }
-                                },
-                                child: Text(l.copyLink),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                            ),
+                            const SizedBox(height: 8),
+                            FilledButton(
+                              onPressed: link == null
+                                  ? null
+                                  : () async {
+                                      try {
+                                        await Clipboard.setData(
+                                          ClipboardData(text: link),
+                                        );
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                                SnackBar(
+                                                  content: Text(l.linkCopied),
+                                                ),
+                                              );
+                                        }
+                                      } catch (_) {
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                                SnackBar(
+                                                  content: Text(l.copyFailed),
+                                                ),
+                                              );
+                                        }
+                                      }
+                                    },
+                              child: Text(l.copyLink),
+                            ),
+                          ],
+                        );
+                        return c.maxWidth < 270 ||
+                                MediaQuery.textScalerOf(context).scale(12) > 18
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  qr,
+                                  const SizedBox(height: 12),
+                                  text,
+                                ],
+                              )
+                            : Row(
+                                children: [
+                                  qr,
+                                  const SizedBox(width: 12),
+                                  Expanded(child: text),
+                                ],
+                              );
+                      },
                     ),
                   ),
                 ),
@@ -166,28 +209,55 @@ class _SharingPageState extends State<SharingPage> {
                     if (model.period == 3)
                       Padding(
                         padding: const EdgeInsets.only(top: 12),
-                        child: Row(
-                          children: [
-                            Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, c) {
+                            final width =
+                                c.maxWidth < 440 ||
+                                    MediaQuery.textScalerOf(context).scale(12) >
+                                        18
+                                ? c.maxWidth
+                                : (c.maxWidth - 12) / 2;
+                            Widget field(
+                              TextEditingController controller,
+                              String label,
+                              ValueChanged<String> change,
+                            ) => SizedBox(
+                              width: width,
                               child: TextField(
-                                controller: start,
+                                controller: controller,
+                                onChanged: change,
                                 decoration: InputDecoration(
-                                  labelText: l.reportFrom,
+                                  labelText: label,
                                   hintText: 'YYYY-MM-DD',
+                                  suffixIcon: IconButton(
+                                    tooltip: l.chooseDate,
+                                    icon: const Icon(
+                                      Icons.calendar_today_outlined,
+                                      size: 16,
+                                    ),
+                                    onPressed: () async {
+                                      final value = await pickCalendarDate(
+                                        context,
+                                        controller.text,
+                                      );
+                                      if (value != null) {
+                                        controller.text = value;
+                                        change(value);
+                                      }
+                                    },
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: TextField(
-                                controller: end,
-                                decoration: InputDecoration(
-                                  labelText: l.reportTo,
-                                  hintText: 'YYYY-MM-DD',
-                                ),
-                              ),
-                            ),
-                          ],
+                            );
+                            return Wrap(
+                              spacing: 12,
+                              runSpacing: 12,
+                              children: [
+                                field(start, l.reportFrom, model.setFrom),
+                                field(end, l.reportTo, model.setTo),
+                              ],
+                            );
+                          },
                         ),
                       ),
                     const SizedBox(height: 12),
@@ -213,9 +283,9 @@ class _SharingPageState extends State<SharingPage> {
                       ),
                     ),
                     if (model.scope == 2)
-                      for (var i = 0; i < widget.catalog.sections.length; i++)
+                      for (var i = 0; i < widget.catalog.systems.length; i++)
                         CheckboxListTile(
-                          title: Text(sectionTitle(context, i)),
+                          title: Text(systemTitle(context, i)),
                           value: model.groups.contains(i),
                           onChanged: (_) => model.selectGroup(i),
                         ),
@@ -228,6 +298,35 @@ class _SharingPageState extends State<SharingPage> {
                   ],
                 ),
                 const SizedBox(height: 8),
+                if (!model.validPeriod)
+                  Text(l.localDateInvalid, style: TextStyle(color: p.red)),
+                if (widget.history != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: OutlinedButton.icon(
+                      key: const Key('sharing-preview'),
+                      onPressed: !model.validPeriod
+                          ? null
+                          : () {
+                              final source = widget.history!(context),
+                                  data = model.preview(source),
+                                  period = model.previewPeriod(source);
+                              Navigator.of(context, rootNavigator: true).push(
+                                MaterialPageRoute<void>(
+                                  builder: (context) => ReadOnlySharedPage(
+                                    data: data,
+                                    period: period,
+                                    today: model.today,
+                                    subject: l.accessPreviewTitle,
+                                    exportPdf: widget.exportPdf,
+                                  ),
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.visibility_outlined, size: 18),
+                      label: Text(l.accessPreviewTitle),
+                    ),
+                  ),
                 Text(
                   l.sharingDemo,
                   style: TextStyle(fontSize: 12, color: p.secondary),

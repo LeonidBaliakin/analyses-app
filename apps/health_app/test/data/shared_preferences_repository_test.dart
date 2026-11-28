@@ -27,6 +27,11 @@ void main() {
         themeMode: AppThemeMode.dark,
         introductionCompleted: true,
         chartVisibility: {'layer.med': false, 'profile.weight': true},
+        uiSelections: {
+          'summary.systems': <String>[],
+          'result.tests': ['0-1'],
+          'directory.city': ['voronezh'],
+        },
       ),
     );
     final result = await SharedPreferencesRepository(storage).read();
@@ -37,6 +42,15 @@ void main() {
       'layer.med': false,
       'profile.weight': true,
     });
+    expect(result.uiSelections, {
+      'summary.systems': <String>[],
+      'result.tests': ['0-1'],
+      'directory.city': ['voronezh'],
+    });
+    expect(
+      () => result.uiSelections['result.tests']!.add('new'),
+      throwsUnsupportedError,
+    );
     expect(storage.values.keys, [SharedPreferencesRepository.storageKey]);
   });
 
@@ -46,6 +60,7 @@ void main() {
     expect(result.themeMode, AppThemeMode.system);
     expect(result.introductionCompleted, isFalse);
     expect(result.chartVisibility, isEmpty);
+    expect(result.uiSelections, isEmpty);
   });
 
   test('existing appearance preferences start the introduction once', () async {
@@ -65,6 +80,9 @@ void main() {
       final repository = SharedPreferencesRepository(storage);
       for (final value in [
         '{"language":"ru","themeMode":"dark","chartVisibility":{"layer.med":"false"}}',
+        '{"language":"ru","themeMode":"dark","uiSelections":{"summary.systems":[1]}}',
+        '{"language":"ru","themeMode":"dark","uiSelections":{"summary.systems":true}}',
+        '{"language":"ru","themeMode":"dark","uiSelections":[]}',
         '{',
         '[]',
         '{}',

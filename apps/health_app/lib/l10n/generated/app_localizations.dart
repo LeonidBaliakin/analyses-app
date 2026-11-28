@@ -4781,6 +4781,1308 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Which tests to bring →'**
   String get visitChecklistButton;
+
+  /// No description provided for @resultUIExplain0What.
+  ///
+  /// In en, this message translates to:
+  /// **'The total number of white blood cells. They help protect the body against infection and inflammation.'**
+  String get resultUIExplain0What;
+
+  /// No description provided for @resultUIExplain0Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher counts can occur with infection or inflammation, during recovery, after exertion or stress, with smoking or certain medicines, including hormonal medicines. Lower counts can occur with some viral infections or medicines.'**
+  String get resultUIExplain0Why;
+
+  /// No description provided for @resultUIExplain0Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent illness, exertion the day before, eating before the test, smoking and medicines.'**
+  String get resultUIExplain0Influences;
+
+  /// No description provided for @resultUIExplain1What.
+  ///
+  /// In en, this message translates to:
+  /// **'The most numerous white blood cells. They respond early to bacterial infection and inflammation.'**
+  String get resultUIExplain1What;
+
+  /// No description provided for @resultUIExplain1Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher counts are often associated with bacterial infection, inflammation, stress, exertion or hormonal medicines. Lower counts can occur with some viral infections and medicines.'**
+  String get resultUIExplain1Why;
+
+  /// No description provided for @resultUIExplain1Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent illness, exertion, smoking and medicines.'**
+  String get resultUIExplain1Influences;
+
+  /// No description provided for @resultUIExplain2What.
+  ///
+  /// In en, this message translates to:
+  /// **'White blood cells that remove damaged cells and microbes.'**
+  String get resultUIExplain2What;
+
+  /// No description provided for @resultUIExplain2Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher counts can occur while recovering from infection, with chronic inflammation or other conditions assessed by a doctor.'**
+  String get resultUIExplain2Why;
+
+  /// No description provided for @resultUIExplain2Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'A recent infection.'**
+  String get resultUIExplain2Influences;
+
+  /// No description provided for @resultUIExplain3What.
+  ///
+  /// In en, this message translates to:
+  /// **'White blood cells involved in allergic reactions and defence against parasites.'**
+  String get resultUIExplain3What;
+
+  /// No description provided for @resultUIExplain3Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher counts can occur with allergies, including seasonal allergies, asthma, parasitic infections or certain medicines.'**
+  String get resultUIExplain3Why;
+
+  /// No description provided for @resultUIExplain3Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Pollen season, allergen exposure and medicines.'**
+  String get resultUIExplain3Influences;
+
+  /// No description provided for @resultUIExplain4What.
+  ///
+  /// In en, this message translates to:
+  /// **'White blood cells involved in immune memory and defence against viruses.'**
+  String get resultUIExplain4What;
+
+  /// No description provided for @resultUIExplain4Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher counts can occur during or after viral infections. Lower counts can occur with severe stress, some infections or medicines.'**
+  String get resultUIExplain4Why;
+
+  /// No description provided for @resultUIExplain4Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'A recent viral infection.'**
+  String get resultUIExplain4Influences;
+
+  /// No description provided for @resultUIExplain5What.
+  ///
+  /// In en, this message translates to:
+  /// **'Red blood cell measures: how many cells carry oxygen and what proportion of the blood they occupy.'**
+  String get resultUIExplain5What;
+
+  /// No description provided for @resultUIExplain5Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher values can occur with dehydration, smoking, living at altitude or other conditions. Lower values are more often associated with anaemia.'**
+  String get resultUIExplain5Why;
+
+  /// No description provided for @resultUIExplain5Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluid intake the day before and smoking.'**
+  String get resultUIExplain5Influences;
+
+  /// No description provided for @resultUIExplain6What.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood sugar at the time the sample was taken.'**
+  String get resultUIExplain6What;
+
+  /// No description provided for @resultUIExplain6Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher values can occur after eating, with stress, carbohydrate metabolism disorders or certain medicines, including hormonal medicines.'**
+  String get resultUIExplain6Why;
+
+  /// No description provided for @resultUIExplain6Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Food or sweet drinks before the test, stress, illness and medicines.'**
+  String get resultUIExplain6Influences;
+
+  /// No description provided for @resultUIExplain7What.
+  ///
+  /// In en, this message translates to:
+  /// **'Glycated haemoglobin reflects average blood sugar over roughly the previous three months.'**
+  String get resultUIExplain7What;
+
+  /// No description provided for @resultUIExplain7Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher values are associated with higher blood sugar over recent months. Anaemia and some red blood cell characteristics can affect the result.'**
+  String get resultUIExplain7Why;
+
+  /// No description provided for @resultUIExplain7Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Eating on the day of the test has little effect.'**
+  String get resultUIExplain7Influences;
+
+  /// No description provided for @resultUIExplain8What.
+  ///
+  /// In en, this message translates to:
+  /// **'A pancreatic hormone that helps cells take up sugar.'**
+  String get resultUIExplain8What;
+
+  /// No description provided for @resultUIExplain8Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher fasting values can occur with reduced tissue sensitivity to insulin, excess weight or certain medicines.'**
+  String get resultUIExplain8Why;
+
+  /// No description provided for @resultUIExplain8Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'The sample must be fasting; food beforehand can substantially change the result.'**
+  String get resultUIExplain8Influences;
+
+  /// No description provided for @resultUIExplain9What.
+  ///
+  /// In en, this message translates to:
+  /// **'An index calculated from fasting glucose and insulin, reflecting tissue sensitivity to insulin.'**
+  String get resultUIExplain9What;
+
+  /// No description provided for @resultUIExplain9Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher values indicate reduced insulin sensitivity. The index is calculated only from fasting samples.'**
+  String get resultUIExplain9Why;
+
+  /// No description provided for @resultUIExplain9Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'A non-fasting sample makes the index unreliable.'**
+  String get resultUIExplain9Influences;
+
+  /// No description provided for @resultUIExplain10What.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-density lipoprotein cholesterol, often called “bad” cholesterol.'**
+  String get resultUIExplain10What;
+
+  /// No description provided for @resultUIExplain10Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher values are associated with atherosclerosis risk. Diet, heredity, weight and thyroid function affect the level. Individual targets are determined by a doctor.'**
+  String get resultUIExplain10Why;
+
+  /// No description provided for @resultUIExplain10Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Fatty food the day before has little effect, but the sample is usually taken fasting.'**
+  String get resultUIExplain10Influences;
+
+  /// No description provided for @resultUIExplain11What.
+  ///
+  /// In en, this message translates to:
+  /// **'High-density lipoprotein cholesterol, often called “good” cholesterol: it helps remove cholesterol from blood vessels.'**
+  String get resultUIExplain11What;
+
+  /// No description provided for @resultUIExplain11Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower values can occur with low physical activity, smoking, excess weight or carbohydrate metabolism disorders.'**
+  String get resultUIExplain11Why;
+
+  /// No description provided for @resultUIExplain11Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoking and physical activity.'**
+  String get resultUIExplain11Influences;
+
+  /// No description provided for @resultUIExplain12What.
+  ///
+  /// In en, this message translates to:
+  /// **'Total blood cholesterol or its non-HDL fraction.'**
+  String get resultUIExplain12What;
+
+  /// No description provided for @resultUIExplain12Why.
+  ///
+  /// In en, this message translates to:
+  /// **'It is assessed together with the other lipid profile results. A doctor determines the target value.'**
+  String get resultUIExplain12Why;
+
+  /// No description provided for @resultUIExplain12Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'The sample is usually taken fasting.'**
+  String get resultUIExplain12Influences;
+
+  /// No description provided for @resultUIExplain13What.
+  ///
+  /// In en, this message translates to:
+  /// **'Fats that the body uses as an energy reserve.'**
+  String get resultUIExplain13What;
+
+  /// No description provided for @resultUIExplain13Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher values can occur after food or alcohol, with excess weight, carbohydrate metabolism disorders or certain medicines.'**
+  String get resultUIExplain13Why;
+
+  /// No description provided for @resultUIExplain13Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Food and alcohol over the previous one to two days have a strong effect; the sample is taken fasting.'**
+  String get resultUIExplain13Influences;
+
+  /// No description provided for @resultUIExplain14What.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount of serum iron at the time the sample was taken.'**
+  String get resultUIExplain14What;
+
+  /// No description provided for @resultUIExplain14Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Levels vary substantially during the day and with food, so one value provides little context. It is assessed together with ferritin and other iron measures.'**
+  String get resultUIExplain14Why;
+
+  /// No description provided for @resultUIExplain14Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of day, food and iron medicines.'**
+  String get resultUIExplain14Influences;
+
+  /// No description provided for @resultUIExplain15What.
+  ///
+  /// In en, this message translates to:
+  /// **'A protein that stores iron.'**
+  String get resultUIExplain15What;
+
+  /// No description provided for @resultUIExplain15Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower values usually reflect reduced iron stores. Higher values can occur with iron excess or inflammation, so high ferritin is assessed alongside other results.'**
+  String get resultUIExplain15Why;
+
+  /// No description provided for @resultUIExplain15Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent illness or inflammation.'**
+  String get resultUIExplain15Influences;
+
+  /// No description provided for @resultUIExplain16What.
+  ///
+  /// In en, this message translates to:
+  /// **'Antibodies associated with allergic reactions.'**
+  String get resultUIExplain16What;
+
+  /// No description provided for @resultUIExplain16Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Results are assessed alongside symptoms: both a high value without symptoms and a normal value with symptoms can occur.'**
+  String get resultUIExplain16Why;
+
+  /// No description provided for @resultUIExplain16Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Anti-allergy medicines usually do not interfere with the blood test.'**
+  String get resultUIExplain16Influences;
+
+  /// No description provided for @resultUIExplain17What.
+  ///
+  /// In en, this message translates to:
+  /// **'An end product of purine metabolism, removed by the kidneys.'**
+  String get resultUIExplain17What;
+
+  /// No description provided for @resultUIExplain17Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher values can occur with a diet high in meat and alcohol, kidney disorders or certain medicines.'**
+  String get resultUIExplain17Why;
+
+  /// No description provided for @resultUIExplain17Influences.
+  ///
+  /// In en, this message translates to:
+  /// **'Meat or alcohol the day before and dehydration.'**
+  String get resultUIExplain17Influences;
+
+  /// No description provided for @resultUILatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get resultUILatest;
+
+  /// No description provided for @resultUIPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get resultUIPrevious;
+
+  /// No description provided for @resultUIChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get resultUIChange;
+
+  /// No description provided for @resultUIValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get resultUIValue;
+
+  /// No description provided for @resultUIDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get resultUIDate;
+
+  /// No description provided for @resultUILaboratory.
+  ///
+  /// In en, this message translates to:
+  /// **'Laboratory'**
+  String get resultUILaboratory;
+
+  /// No description provided for @resultUIOpenBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Open lab report'**
+  String get resultUIOpenBlank;
+
+  /// No description provided for @resultUIReferenceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What does “reference range” mean?'**
+  String get resultUIReferenceHelp;
+
+  /// No description provided for @resultUIReferenceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A reference range is the interval printed next to the result by the laboratory. Being above or below it describes the value and is not a diagnosis. Ranges can differ by laboratory, method, sex and age. Your doctor explains what the result means for you.'**
+  String get resultUIReferenceBody;
+
+  /// No description provided for @resultUIShowReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Laboratory reference range'**
+  String get resultUIShowReference;
+
+  /// No description provided for @resultUIExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain this indicator'**
+  String get resultUIExplain;
+
+  /// No description provided for @resultUIExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicator reference information'**
+  String get resultUIExplanation;
+
+  /// No description provided for @resultUIWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What it measures'**
+  String get resultUIWhat;
+
+  /// No description provided for @resultUIFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get resultUIFacts;
+
+  /// No description provided for @resultUIWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'General associations with values outside the range'**
+  String get resultUIWhy;
+
+  /// No description provided for @resultUIInfluences.
+  ///
+  /// In en, this message translates to:
+  /// **'What can affect the result'**
+  String get resultUIInfluences;
+
+  /// No description provided for @resultUIQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions to ask your doctor'**
+  String get resultUIQuestions;
+
+  /// No description provided for @resultUIQuestionRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Should I repeat this test, and when?'**
+  String get resultUIQuestionRepeat;
+
+  /// No description provided for @resultUIQuestionContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Could my medicines or a recent illness affect the result?'**
+  String get resultUIQuestionContext;
+
+  /// No description provided for @resultUIQuestionMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Are additional tests needed?'**
+  String get resultUIQuestionMore;
+
+  /// No description provided for @resultUIExplainNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This is reference information, not a diagnosis or treatment recommendation. Your doctor explains what the result means for you.'**
+  String get resultUIExplainNotice;
+
+  /// No description provided for @resultUIExplainFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Discuss a result outside the laboratory reference range with your doctor. It does not by itself mean a disease.'**
+  String get resultUIExplainFallback;
+
+  /// No description provided for @resultUIInfluencesFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation for the test, recent illness and medicines.'**
+  String get resultUIInfluencesFallback;
+
+  /// No description provided for @resultUINoExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed reference information for this indicator will be added later.'**
+  String get resultUINoExplanation;
+
+  /// No description provided for @resultUIAddToTests.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to tests to take'**
+  String get resultUIAddToTests;
+
+  /// No description provided for @resultUIInTests.
+  ///
+  /// In en, this message translates to:
+  /// **'In tests to take'**
+  String get resultUIInTests;
+
+  /// No description provided for @resultUITestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a nearby laboratory'**
+  String get resultUITestsHint;
+
+  /// No description provided for @resultUISelectedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select again to remove'**
+  String get resultUISelectedHint;
+
+  /// No description provided for @resultUIInterpretedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed by'**
+  String get resultUIInterpretedBy;
+
+  /// No description provided for @resultUIInDoctorSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'In doctor search'**
+  String get resultUIInDoctorSearch;
+
+  /// No description provided for @resultUIFindLabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a laboratory →'**
+  String get resultUIFindLabs;
+
+  /// No description provided for @resultUIFindDoctors.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby doctors →'**
+  String get resultUIFindDoctors;
+
+  /// No description provided for @resultUISpecialists.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialists who usually review these tests'**
+  String get resultUISpecialists;
+
+  /// No description provided for @resultUIFindNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Find nearby →'**
+  String get resultUIFindNearby;
+
+  /// No description provided for @resultUIChooseResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicator'**
+  String get resultUIChooseResult;
+
+  /// No description provided for @resultUIEmptyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an analysis'**
+  String get resultUIEmptyAdd;
+
+  /// No description provided for @resultUINoNumericDelta.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes are not calculated for comparison or qualitative values.'**
+  String get resultUINoNumericDelta;
+
+  /// No description provided for @resultUIReferenceDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demonstration data'**
+  String get resultUIReferenceDemo;
+
+  /// No description provided for @resultUILatestFact.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest result: {value} {unit}. Laboratory reference range: {reference}.'**
+  String resultUILatestFact(String value, String unit, String reference);
+
+  /// No description provided for @resultUIOutsideCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Of {count} samples, {outside} are outside the reference range.'**
+  String resultUIOutsideCount(int count, int outside);
+
+  /// No description provided for @resultUIChangeFact.
+  ///
+  /// In en, this message translates to:
+  /// **'Change from the previous sample: {change}.'**
+  String resultUIChangeFact(String change);
+
+  /// No description provided for @resultUIGroupFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'An indicator in the “{group}” group.'**
+  String resultUIGroupFallback(String group);
+
+  /// No description provided for @resultUISpecialtyPhysician.
+  ///
+  /// In en, this message translates to:
+  /// **'Physician'**
+  String get resultUISpecialtyPhysician;
+
+  /// No description provided for @resultUISpecialtyEndocrinologist.
+  ///
+  /// In en, this message translates to:
+  /// **'Endocrinologist'**
+  String get resultUISpecialtyEndocrinologist;
+
+  /// No description provided for @resultUISpecialtyHaematologist.
+  ///
+  /// In en, this message translates to:
+  /// **'Haematologist'**
+  String get resultUISpecialtyHaematologist;
+
+  /// No description provided for @resultUISpecialtyCardiologist.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardiologist'**
+  String get resultUISpecialtyCardiologist;
+
+  /// No description provided for @resultUISpecialtyGastroenterologist.
+  ///
+  /// In en, this message translates to:
+  /// **'Gastroenterologist'**
+  String get resultUISpecialtyGastroenterologist;
+
+  /// No description provided for @resultUISpecialtyGynaecologist.
+  ///
+  /// In en, this message translates to:
+  /// **'Gynaecologist'**
+  String get resultUISpecialtyGynaecologist;
+
+  /// No description provided for @resultUISpecialtyNephrologist.
+  ///
+  /// In en, this message translates to:
+  /// **'Nephrologist'**
+  String get resultUISpecialtyNephrologist;
+
+  /// No description provided for @resultUISpecialtyAllergist.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergist-immunologist'**
+  String get resultUISpecialtyAllergist;
+
+  /// No description provided for @resultUISpecialtyUrologist.
+  ///
+  /// In en, this message translates to:
+  /// **'Urologist'**
+  String get resultUISpecialtyUrologist;
+
+  /// No description provided for @resultUISpecialtyInfectious.
+  ///
+  /// In en, this message translates to:
+  /// **'Infectious disease specialist'**
+  String get resultUISpecialtyInfectious;
+
+  /// No description provided for @resultUISpecialtyRheumatologist.
+  ///
+  /// In en, this message translates to:
+  /// **'Rheumatologist'**
+  String get resultUISpecialtyRheumatologist;
+
+  /// No description provided for @resultUISpecialtyOncologist.
+  ///
+  /// In en, this message translates to:
+  /// **'Oncologist'**
+  String get resultUISpecialtyOncologist;
+
+  /// No description provided for @summaryPresetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get summaryPresetAll;
+
+  /// No description provided for @summaryPresetWithData.
+  ///
+  /// In en, this message translates to:
+  /// **'With data'**
+  String get summaryPresetWithData;
+
+  /// No description provided for @summaryPresetOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside reference'**
+  String get summaryPresetOutside;
+
+  /// No description provided for @summaryPresetNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get summaryPresetNone;
+
+  /// No description provided for @summarySelectGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'select all'**
+  String get summarySelectGroup;
+
+  /// No description provided for @summaryClearGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'clear'**
+  String get summaryClearGroup;
+
+  /// No description provided for @summarySelectionSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the selection. Try saving again.'**
+  String get summarySelectionSaveError;
+
+  /// No description provided for @summarySearchFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found:'**
+  String get summarySearchFound;
+
+  /// No description provided for @summarySearchMore.
+  ///
+  /// In en, this message translates to:
+  /// **'And {count} more'**
+  String summarySearchMore(int count);
+
+  /// No description provided for @accessDemoNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Access demonstration. Changes below grant no server permissions and send no notifications.'**
+  String get accessDemoNotice;
+
+  /// No description provided for @accessMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get accessMother;
+
+  /// No description provided for @accessPatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient'**
+  String get accessPatient;
+
+  /// No description provided for @accessVisitLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit link'**
+  String get accessVisitLink;
+
+  /// No description provided for @accessPermanent.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent'**
+  String get accessPermanent;
+
+  /// No description provided for @accessOneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time link, 24 h'**
+  String get accessOneDay;
+
+  /// No description provided for @accessOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get accessOpen;
+
+  /// No description provided for @accessExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get accessExpired;
+
+  /// No description provided for @accessClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get accessClosed;
+
+  /// No description provided for @accessRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get accessRequested;
+
+  /// No description provided for @accessOpenedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Access opened: {date}'**
+  String accessOpenedDate(String date);
+
+  /// No description provided for @accessClosedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Access closed: {date}'**
+  String accessClosedDate(String date);
+
+  /// No description provided for @accessViewedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last viewed: {date}'**
+  String accessViewedDate(String date);
+
+  /// No description provided for @accessAnalysisDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest analysis: {date}'**
+  String accessAnalysisDate(String date);
+
+  /// No description provided for @accessDataHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Data hidden'**
+  String get accessDataHidden;
+
+  /// No description provided for @accessCloseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close access'**
+  String get accessCloseAction;
+
+  /// No description provided for @accessReopenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get accessReopenAction;
+
+  /// No description provided for @accessViewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View analyses'**
+  String get accessViewAction;
+
+  /// No description provided for @accessRequestAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Request access again'**
+  String get accessRequestAction;
+
+  /// No description provided for @accessWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a response'**
+  String get accessWaiting;
+
+  /// No description provided for @accessReadOnlyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only · synthetic example'**
+  String get accessReadOnlyNotice;
+
+  /// No description provided for @accessExitView.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit shared view'**
+  String get accessExitView;
+
+  /// No description provided for @accessSameDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'All people in this demonstration display the same synthetic data.'**
+  String get accessSameDemo;
+
+  /// No description provided for @accessPreviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicators included: {count}'**
+  String accessPreviewCount(int count);
+
+  /// No description provided for @accessPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialist preview'**
+  String get accessPreviewTitle;
+
+  /// No description provided for @accessHistoryTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyses'**
+  String get accessHistoryTab;
+
+  /// No description provided for @accessHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height, cm'**
+  String get accessHeight;
+
+  /// No description provided for @accessCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get accessCity;
+
+  /// No description provided for @uploadContextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened before this test?'**
+  String get uploadContextTitle;
+
+  /// No description provided for @uploadContextIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Context is kept separately from report recognition. Fill it in now or return later. Leave dates you do not remember blank.'**
+  String get uploadContextIntro;
+
+  /// No description provided for @uploadContextDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic questionnaire preview. These answers are not imported into your medical records.'**
+  String get uploadContextDemo;
+
+  /// No description provided for @uploadContextSampleDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Test date · if known'**
+  String get uploadContextSampleDate;
+
+  /// No description provided for @uploadContextRecentIllness.
+  ///
+  /// In en, this message translates to:
+  /// **'Were you ill in the 3 weeks before the test?'**
+  String get uploadContextRecentIllness;
+
+  /// No description provided for @uploadContextIllnessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Illness'**
+  String get uploadContextIllnessName;
+
+  /// No description provided for @uploadContextAntibiotics.
+  ///
+  /// In en, this message translates to:
+  /// **'Antibiotics · if taken'**
+  String get uploadContextAntibiotics;
+
+  /// No description provided for @uploadContextCurrentMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Current medicines and supplements'**
+  String get uploadContextCurrentMedicines;
+
+  /// No description provided for @uploadContextMedicineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncheck medicines you no longer take. Enter the test date above to record the end of a course.'**
+  String get uploadContextMedicineHint;
+
+  /// No description provided for @uploadContextNewMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Started a new medicine'**
+  String get uploadContextNewMedicine;
+
+  /// No description provided for @uploadContextWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Current weight'**
+  String get uploadContextWeight;
+
+  /// No description provided for @uploadContextWeightValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight, kg · optional'**
+  String get uploadContextWeightValue;
+
+  /// No description provided for @uploadContextFasting.
+  ///
+  /// In en, this message translates to:
+  /// **'Was this a fasting test?'**
+  String get uploadContextFasting;
+
+  /// No description provided for @uploadContextUnusual.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything unusual beforehand?'**
+  String get uploadContextUnusual;
+
+  /// No description provided for @uploadContextNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise, alcohol, stress, lack of sleep'**
+  String get uploadContextNote;
+
+  /// No description provided for @uploadContextYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get uploadContextYes;
+
+  /// No description provided for @uploadContextSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the draft on this device. Retry before closing.'**
+  String get uploadContextSaveFailed;
+
+  /// No description provided for @uploadContextConfirmFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm the context. The draft is kept; review it and retry.'**
+  String get uploadContextConfirmFailed;
+
+  /// No description provided for @uploadContextConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Context confirmed on this device.'**
+  String get uploadContextConfirmed;
+
+  /// No description provided for @uploadContextDraftNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving a draft does not add records to medical history. Confirmation is a separate action.'**
+  String get uploadContextDraftNotice;
+
+  /// No description provided for @uploadContextSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get uploadContextSaveDraft;
+
+  /// No description provided for @uploadContextDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved on this device'**
+  String get uploadContextDraftSaved;
+
+  /// No description provided for @uploadContextConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm context'**
+  String get uploadContextConfirm;
+
+  /// No description provided for @visitReasonPreHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Before hospital admission or surgery'**
+  String get visitReasonPreHospital;
+
+  /// No description provided for @visitReasonOccupational.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupational examination'**
+  String get visitReasonOccupational;
+
+  /// No description provided for @visitReasonSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal check'**
+  String get visitReasonSelf;
+
+  /// No description provided for @visitReasonCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom reason'**
+  String get visitReasonCustom;
+
+  /// No description provided for @visitReasonCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: a health retreat in March'**
+  String get visitReasonCustomHint;
+
+  /// No description provided for @visitReasonRememberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom reasons are kept so you can choose them with one tap next time.'**
+  String get visitReasonRememberHint;
+
+  /// No description provided for @visitReasonPreviewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasons in this preview are kept only until the app closes.'**
+  String get visitReasonPreviewOnly;
+
+  /// No description provided for @visitReasonExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose why the tests were taken to find results from health retreats, routine examinations or hospital stays.'**
+  String get visitReasonExplanation;
+
+  /// No description provided for @visitReasonClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear reason'**
+  String get visitReasonClear;
+
+  /// No description provided for @uploadContextResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Test context'**
+  String get uploadContextResume;
+
+  /// No description provided for @uploadContextOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the context. The attachment remains selected; try again.'**
+  String get uploadContextOpenFailed;
+
+  /// No description provided for @resultUIFilterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by name'**
+  String get resultUIFilterName;
+
+  /// No description provided for @plannedResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From your indicator list'**
+  String get plannedResultsTitle;
+
+  /// No description provided for @plannedResultFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get plannedResultFind;
+
+  /// No description provided for @plannedResultRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get plannedResultRemove;
+
+  /// No description provided for @resultUIValidityFourteenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'14 days'**
+  String get resultUIValidityFourteenDays;
+
+  /// No description provided for @resultUIValidityMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get resultUIValidityMonth;
+
+  /// No description provided for @resultUIValidityCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'usually 10–14 days, sometimes up to 30 for an outpatient appointment'**
+  String get resultUIValidityCommon;
+
+  /// No description provided for @resultUIValidityBiochemistry.
+  ///
+  /// In en, this message translates to:
+  /// **'biochemistry: usually 10–14 days, sometimes up to 30 for an outpatient appointment'**
+  String get resultUIValidityBiochemistry;
+
+  /// No description provided for @resultUIValidityInfections.
+  ///
+  /// In en, this message translates to:
+  /// **'no more than a month before hospital admission; sometimes up to three months for other purposes'**
+  String get resultUIValidityInfections;
+
+  /// No description provided for @resultUIValidityDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demonstration reference'**
+  String get resultUIValidityDemo;
+
+  /// No description provided for @resultUIRenewSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat tests: find nearby laboratories →'**
+  String get resultUIRenewSystem;
+
+  /// No description provided for @resultUIPrimaryCareHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A physician can help clarify the problem, choose another specialist and plan an examination.'**
+  String get resultUIPrimaryCareHelp;
+
+  /// No description provided for @resultUIAlso0.
+  ///
+  /// In en, this message translates to:
+  /// **'dietitian, cardiologist, neurologist, psychiatrist'**
+  String get resultUIAlso0;
+
+  /// No description provided for @resultUIAlsoAlmostAll.
+  ///
+  /// In en, this message translates to:
+  /// **'reviewed by almost all specialists'**
+  String get resultUIAlsoAlmostAll;
+
+  /// No description provided for @resultUIAlso2.
+  ///
+  /// In en, this message translates to:
+  /// **'dietitian, neurologist, phlebologist, ophthalmologist'**
+  String get resultUIAlso2;
+
+  /// No description provided for @resultUIAlso3.
+  ///
+  /// In en, this message translates to:
+  /// **'dietitian, neurologist, psychiatrist, cardiologist'**
+  String get resultUIAlso3;
+
+  /// No description provided for @resultUIAlso5.
+  ///
+  /// In en, this message translates to:
+  /// **'neurologist, orthopedic trauma surgeon'**
+  String get resultUIAlso5;
+
+  /// No description provided for @resultUIAlso6.
+  ///
+  /// In en, this message translates to:
+  /// **'physician, dermatologist, pulmonologist'**
+  String get resultUIAlso6;
+
+  /// No description provided for @resultUIAlso7.
+  ///
+  /// In en, this message translates to:
+  /// **'cardiologist, neurologist, paediatrician'**
+  String get resultUIAlso7;
+
+  /// No description provided for @resultUIAlso8.
+  ///
+  /// In en, this message translates to:
+  /// **'neurologist'**
+  String get resultUIAlso8;
+
+  /// No description provided for @resultUIAlso9.
+  ///
+  /// In en, this message translates to:
+  /// **'rheumatologist, neurologist'**
+  String get resultUIAlso9;
+
+  /// No description provided for @resultUIAlso10.
+  ///
+  /// In en, this message translates to:
+  /// **'surgeon, oncologist, dentist'**
+  String get resultUIAlso10;
+
+  /// No description provided for @resultUIAlso12.
+  ///
+  /// In en, this message translates to:
+  /// **'the treating doctor before surgery, surgeon'**
+  String get resultUIAlso12;
+
+  /// No description provided for @resultUIAlso13.
+  ///
+  /// In en, this message translates to:
+  /// **'neurologist, orthopedic trauma surgeon'**
+  String get resultUIAlso13;
+
+  /// No description provided for @resultUIAlso14.
+  ///
+  /// In en, this message translates to:
+  /// **'neurologist, psychiatrist, surgeon before surgery'**
+  String get resultUIAlso14;
+
+  /// No description provided for @resultUIAlso15.
+  ///
+  /// In en, this message translates to:
+  /// **'surgeon'**
+  String get resultUIAlso15;
+
+  /// No description provided for @resultUIHighShort.
+  ///
+  /// In en, this message translates to:
+  /// **'high'**
+  String get resultUIHighShort;
+
+  /// No description provided for @resultUILowShort.
+  ///
+  /// In en, this message translates to:
+  /// **'low'**
+  String get resultUILowShort;
+
+  /// No description provided for @resultUIValidityDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The demonstration lists {duration} for admission and surgery: {details}. The clinic specifies the exact period.'**
+  String resultUIValidityDescription(String duration, String details);
+
+  /// No description provided for @resultUILastSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest sample: {date}.'**
+  String resultUILastSample(String date);
+
+  /// No description provided for @resultUIAlsoSpecialists.
+  ///
+  /// In en, this message translates to:
+  /// **'Also reviewed by: {names}.'**
+  String resultUIAlsoSpecialists(String names);
+
+  /// System picker modal title from index.html openSysPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Which systems to show'**
+  String get summaryPickerTitle;
+
+  /// Sticky system-picker footer; selection is saved on each change.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected {count} of {total}. We’ll remember your choice.'**
+  String summaryPickerCount(int count, int total);
+
+  /// No description provided for @summaryPickerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get summaryPickerDone;
+
+  /// Compact system-picker subtitle for a system with source measures.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} measures'**
+  String summaryPickerIndicators(int count);
+
+  /// No description provided for @summaryPickerNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'no data'**
+  String get summaryPickerNoData;
+
+  /// No description provided for @summaryPickerOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'outside reference'**
+  String get summaryPickerOutside;
+
+  /// Compact visible count for narrow or large-text system picker. The full saved-selection message remains its semantic label.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{total}'**
+  String summaryPickerCountCompact(int count, int total);
 }
 
 class _AppLocalizationsDelegate

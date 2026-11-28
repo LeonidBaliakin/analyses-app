@@ -6,13 +6,21 @@ import 'history_models.dart';
 enum HistoryPeriod { latest, recent, all, custom }
 
 final class HistoryViewModel extends ChangeNotifier {
-  HistoryViewModel(this._data, {required this.today, ReportPeriod? period})
-    : _period = period {
+  HistoryViewModel(
+    this._data, {
+    required this.today,
+    ReportPeriod? period,
+    this.allPeriod,
+  }) : _period = period {
     if (period != null) periodKind = HistoryPeriod.custom;
   }
   HistoryData _data;
   HistoryData get data => _data;
   final CalendarDate today;
+
+  /// Explicit bounds of a supplied snapshot, including events before its first
+  /// sample. Reset must keep the snapshot's complete permitted period.
+  final ReportPeriod? allPeriod;
   ReportPeriod? _period;
   HistoryPeriod periodKind = HistoryPeriod.all;
   bool invalidPeriod = false, showEvents = false;
@@ -26,6 +34,7 @@ final class HistoryViewModel extends ChangeNotifier {
         ..sort());
   ReportPeriod get period =>
       _period ??
+      allPeriod ??
       ReportPeriod(allDates.firstOrNull ?? today, allDates.lastOrNull ?? today);
   List<CalendarDate> get dates => allDates.where(period.includes).toList();
   List<String> get groups => _data.rows.map((r) => r.group).toSet().toList();

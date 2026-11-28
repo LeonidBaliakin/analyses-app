@@ -1,7 +1,7 @@
 name: health_app
 description: Local-first health records application.
 publish_to: 'none'
-version: 0.1.8+9
+version: 0.1.9+10
 resolution: workspace
 
 environment:
@@ -38,6 +38,7 @@ dependencies:
   pdf: ^3.13.1
   printing: ^5.15.1
   cupertino_icons: ^2.0.0
+  qr: ^3.0.3
 
 dev_dependencies:
   flutter_driver:

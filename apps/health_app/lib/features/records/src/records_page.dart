@@ -1,5 +1,7 @@
 import 'local_capture.dart';
 import 'local_overview.dart';
+import 'upload_context_list.dart';
+import '../../capture/capture.dart';
 
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
@@ -89,7 +91,13 @@ class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
                     _heading(
                       l.myAnalyses,
                       l.addAnalysis,
-                      () => _add(RecordKind.result),
+                      () => showAddAnalysis(
+                        context,
+                        onManualEntry: () => _add(RecordKind.result),
+                        onAddEvent: () => showLocalEventCapture(context, model),
+                        onDiary: () =>
+                            showLocalEventCapture(context, model, diary: true),
+                      ),
                     ),
                   if (profile != null &&
                       widget.section == RecordsSection.results &&
@@ -163,6 +171,9 @@ class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
                         ],
                       ),
                     ),
+                  if (profile != null &&
+                      widget.section == RecordsSection.results)
+                    LocalUploadContexts(model: model),
                   if (model.loading) const LinearProgressIndicator(),
                   if (model.error != null)
                     Padding(

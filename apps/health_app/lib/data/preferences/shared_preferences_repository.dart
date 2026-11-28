@@ -24,6 +24,11 @@ final class SharedPreferencesRepository implements PreferencesRepository {
             (decoded['chartVisibility'] is! Map ||
                 (decoded['chartVisibility'] as Map).values.any(
                   (v) => v is! bool,
+                ))) ||
+        (decoded.containsKey('uiSelections') &&
+            (decoded['uiSelections'] is! Map ||
+                (decoded['uiSelections'] as Map).values.any(
+                  (v) => v is! List || v.any((id) => id is! String),
                 )))) {
       throw const FormatException('Invalid preferences');
     }
@@ -31,6 +36,12 @@ final class SharedPreferencesRepository implements PreferencesRepository {
       language: AppLanguage.values.byName(decoded['language'] as String),
       themeMode: AppThemeMode.values.byName(decoded['themeMode'] as String),
       introductionCompleted: decoded['introductionCompleted'] as bool? ?? false,
+      uiSelections: Map.unmodifiable({
+        for (final entry in (decoded['uiSelections'] as Map? ?? {}).entries)
+          entry.key as String: List<String>.unmodifiable(
+            (entry.value as List).cast<String>(),
+          ),
+      }),
       chartVisibility: Map.unmodifiable(
         Map<String, bool>.from(decoded['chartVisibility'] as Map? ?? {}),
       ),
@@ -45,6 +56,7 @@ final class SharedPreferencesRepository implements PreferencesRepository {
       'themeMode': preferences.themeMode.name,
       'introductionCompleted': preferences.introductionCompleted,
       'chartVisibility': preferences.chartVisibility,
+      'uiSelections': preferences.uiSelections,
     }),
   );
 }

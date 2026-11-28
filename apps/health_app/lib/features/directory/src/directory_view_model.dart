@@ -7,12 +7,107 @@ final class DirectoryViewModel extends ChangeNotifier {
     this._openUrl,
     this.loadCachedCatalog,
     this.refreshCatalog,
-  });
+    Map<String, List<String>> initialSelections = const {},
+    this._saveSelection,
+  }) {
+    restoreSelections(initialSelections);
+  }
   ProviderCatalog _catalog;
   ProviderCatalog get catalog => _catalog;
   final Future<bool> Function(Uri)? _openUrl;
   final Future<ProviderCatalog?> Function()? loadCachedCatalog, refreshCatalog;
   bool isRefreshing = false, refreshFailed = false;
+  Future<bool> Function(String key, Iterable<String> ids)? _saveSelection;
+  final Map<String, List<String>> _rememberedSelections = {};
+  Future<void> _selectionPending = Future.value();
+  int _selectionGeneration = 0;
+  bool selectionSaveFailed = false;
+  Future<void> get selectionsSettled => _selectionPending;
+
+  static String testsSelectionKey(DirectoryCity city) =>
+      'directory.tests.${city.name}';
+  static String specialtiesSelectionKey(DirectoryCity city) =>
+      'directory.specialties.${city.name}';
+
+  /// Composition may inject preferences into an already provided catalog VM.
+  void bindSelectionPersistence(
+    Future<bool> Function(String key, Iterable<String> ids)? save, {
+    Map<String, List<String>>? initialSelections,
+  }) {
+    _saveSelection = save;
+    if (initialSelections != null) restoreSelections(initialSelections);
+  }
+
+  void restoreSelections(Map<String, List<String>> values) {
+    if (!values.keys.any((key) => key.startsWith('directory.'))) return;
+    _rememberedSelections
+      ..clear()
+      ..addAll({
+        for (final entry in values.entries) entry.key: List.of(entry.value),
+      });
+    final savedCity = values['directory.city']?.firstOrNull;
+    if (savedCity != null) {
+      city =
+          DirectoryCity.values.where((c) => c.name == savedCity).firstOrNull ??
+          city;
+    }
+    _restoreCitySelection();
+    _checkNetwork();
+    if (!_disposed) notifyListeners();
+  }
+
+  void _restoreCitySelection() {
+    _testIds
+      ..clear()
+      ..addAll(_rememberedSelections[testsSelectionKey(city)] ?? []);
+    _specialtyIds
+      ..clear()
+      ..addAll(_rememberedSelections[specialtiesSelectionKey(city)] ?? []);
+    _validateSelection();
+  }
+
+  void _validateSelection() {
+    final tests = catalog.testOptions(city).map((o) => o.id).toSet();
+    final specialties = catalog.specialtyOptions(city).map((o) => o.id).toSet();
+    _testIds.removeWhere((id) => !tests.contains(id));
+    _specialtyIds.removeWhere((id) => !specialties.contains(id));
+    specialtyId = _specialtyIds.length == 1 ? _specialtyIds.single : null;
+  }
+
+  void _persistSelection() {
+    _rememberedSelections['directory.city'] = [city.name];
+    _rememberedSelections[testsSelectionKey(city)] = _testIds.toList()..sort();
+    _rememberedSelections[specialtiesSelectionKey(
+      city,
+    )] = _specialtyIds.toList()
+      ..sort();
+    selectionSaveFailed = false;
+    final save = _saveSelection;
+    if (save == null) return;
+    final generation = ++_selectionGeneration;
+    final snapshot = {
+      'directory.city': List<String>.unmodifiable([city.name]),
+      testsSelectionKey(city): List<String>.unmodifiable(_testIds),
+      specialtiesSelectionKey(city): List<String>.unmodifiable(_specialtyIds),
+    };
+    _selectionPending = _selectionPending.then((_) async {
+      var success = true;
+      for (final entry in snapshot.entries) {
+        try {
+          if (!await save(entry.key, entry.value)) success = false;
+        } catch (_) {
+          success = false;
+        }
+      }
+      if (generation == _selectionGeneration) selectionSaveFailed = !success;
+      if (!_disposed) notifyListeners();
+    });
+  }
+
+  void retrySelectionSave() {
+    _persistSelection();
+    notifyListeners();
+  }
 
   Future<void> refresh() async {
     if (_disposed || isRefreshing) return;
@@ -23,11 +118,10 @@ final class DirectoryViewModel extends ChangeNotifier {
       if (value == null || _disposed) return;
       _catalog = value;
       _checkNetwork();
-      final valid = catalog.testOptions(city).map((o) => o.id).toSet();
-      _testIds.removeWhere((id) => !valid.contains(id));
-      if (specialtyId != null &&
-          !catalog.specialtyOptions(city).any((o) => o.id == specialtyId)) {
-        specialtyId = null;
+      final before = '${_testIds.join(',')}|${_specialtyIds.join(',')}';
+      _validateSelection();
+      if (before != '${_testIds.join(',')}|${_specialtyIds.join(',')}') {
+        _persistSelection();
       }
       _checkCoverage();
       notifyListeners();
@@ -125,11 +219,11 @@ final class DirectoryViewModel extends ChangeNotifier {
       ));
 
   void selectCity(DirectoryCity value) {
+    if (city == value) return;
     city = value;
     _checkNetwork();
-    _testIds.clear();
-    specialtyId = null;
-    _specialtyIds.clear();
+    _restoreCitySelection();
+    _persistSelection();
     notifyListeners();
   }
 
@@ -147,6 +241,17 @@ final class DirectoryViewModel extends ChangeNotifier {
     _specialtyIds
       ..clear()
       ..addAll(id == null ? <String>[] : [id]);
+    _persistSelection();
+    notifyListeners();
+  }
+
+  void addRequestedSpecialties(Set<String> ids, String fallbackQuery) {
+    final valid = catalog.specialtyOptions(city).map((s) => s.id).toSet();
+    final accepted = ids.intersection(valid);
+    _specialtyIds.addAll(accepted);
+    specialtyId = _specialtyIds.length == 1 ? _specialtyIds.single : null;
+    doctorQuery = accepted.isEmpty ? fallbackQuery : '';
+    _persistSelection();
     notifyListeners();
   }
 
@@ -154,6 +259,7 @@ final class DirectoryViewModel extends ChangeNotifier {
     if (!catalog.specialtyOptions(city).any((o) => o.id == id)) return;
     if (!_specialtyIds.remove(id)) _specialtyIds.add(id);
     specialtyId = _specialtyIds.length == 1 ? _specialtyIds.single : null;
+    _persistSelection();
     notifyListeners();
   }
 
@@ -182,6 +288,7 @@ final class DirectoryViewModel extends ChangeNotifier {
         _testIds.add(option.id);
       }
     }
+    _persistSelection();
     notifyListeners();
   }
 
@@ -199,12 +306,14 @@ final class DirectoryViewModel extends ChangeNotifier {
     final accepted = ids.intersection(valid);
     _testIds.addAll(accepted);
     labQuery = accepted.isEmpty ? fallbackQuery : '';
+    _persistSelection();
     notifyListeners();
   }
 
   void toggleTest(String id) {
     if (!catalog.testOptions(city).any((t) => t.id == id)) return;
     if (!_testIds.remove(id)) _testIds.add(id);
+    _persistSelection();
     notifyListeners();
   }
 
@@ -241,8 +350,8 @@ final class DirectoryViewModel extends ChangeNotifier {
       if (closest != null && !outsideCoverage && city != closest.city) {
         city = closest.city;
         _checkNetwork();
-        _testIds.clear();
-        specialtyId = null;
+        _restoreCitySelection();
+        _persistSelection();
       }
     }
   }

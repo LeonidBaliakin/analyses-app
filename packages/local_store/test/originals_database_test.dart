@@ -117,6 +117,8 @@ void main() {
       final sql = sqlite3.open(file.path);
       sql.execute('DROP TABLE originals');
       for (final table in [
+        'upload_context_drafts',
+        'visit_reason_choices',
         'sync_scopes',
         'sync_versions',
         'sync_attempts',

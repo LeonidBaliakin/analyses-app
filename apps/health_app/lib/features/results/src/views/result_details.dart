@@ -8,6 +8,7 @@ import '../../../../presentation/reference_labels.dart';
 import '../../../../presentation/reference_widgets.dart';
 import '../../../history/history.dart';
 import 'result_detail_view.dart';
+import 'system_results_view.dart';
 import '../demo_history.dart';
 
 Color _statusColor(BuildContext context, String status) {
@@ -31,21 +32,23 @@ String _statusLabel(BuildContext context, String status) {
 Future<void> showSystemResults(
   BuildContext context,
   DemoCatalog catalog,
-  DemoSystem system,
-) => showReferenceSheet(
+  DemoSystem system, {
+  bool readOnly = false,
+}) => showReferenceSheet(
   context,
   systemTitle(context, system.id),
-  system.results.isEmpty
-      ? Text(AppLocalizations.of(context).noSystemData)
-      : _ResultList(catalog: catalog, results: system.results),
+  SystemResultsView(catalog: catalog, system: system, readOnly: readOnly),
   orange: true,
+  maxWidth: 1050,
+  contentPadding: EdgeInsets.zero,
 );
 
 Future<void> showResultFilter(
   BuildContext context,
   DemoCatalog catalog,
-  int filter,
-) {
+  int filter, {
+  bool readOnly = false,
+}) {
   final l = AppLocalizations.of(context);
   final rows = catalog.results
       .where(
@@ -55,18 +58,27 @@ Future<void> showResultFilter(
                   (filter == 0
                       ? r.status == 'ok'
                       : filter == 1
-                      ? r.status != 'ok'
+                      ? (r.status == 'high' || r.status == 'low')
                       : true),
       )
       .toList();
   return showReferenceSheet(
     context,
     [l.inRange, l.outOfRange, l.notRecently, l.allResults][filter],
-    _ResultList(catalog: catalog, results: rows),
+    _FilteredResults(
+      catalog: catalog,
+      results: rows,
+      readOnly: readOnly,
+      search: filter == 3,
+    ),
   );
 }
 
-Future<void> showComparison(BuildContext context, DemoCatalog catalog) {
+Future<void> showComparison(
+  BuildContext context,
+  DemoCatalog catalog, {
+  bool readOnly = false,
+}) {
   final l = AppLocalizations.of(context);
   return showReferenceSheet(
     context,
@@ -77,9 +89,73 @@ Future<void> showComparison(BuildContext context, DemoCatalog catalog) {
           .where((r) => catalog.latestIds.contains(r.id))
           .toList(),
       compare: true,
+      readOnly: readOnly,
     ),
     fullscreen: true,
   );
+}
+
+class _FilteredResults extends StatefulWidget {
+  const _FilteredResults({
+    required this.catalog,
+    required this.results,
+    required this.readOnly,
+    required this.search,
+  });
+  final DemoCatalog catalog;
+  final List<DemoResult> results;
+  final bool readOnly, search;
+  @override
+  State<_FilteredResults> createState() => _FilteredResultsState();
+}
+
+class _FilteredResultsState extends State<_FilteredResults> {
+  String query = '';
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context), p = OrangePalette.of(context);
+    final rows = widget.results
+        .where((r) => r.name.toLowerCase().contains(query.trim().toLowerCase()))
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.search)
+          TextField(
+            key: const Key('result-filter-name'),
+            onChanged: (v) => setState(() => query = v),
+            decoration: InputDecoration(
+              hintText: l.resultUIFilterName,
+              prefixIcon: const Icon(Icons.search, size: 18),
+            ),
+          ),
+        if (rows.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text(l.noMatches),
+          ),
+        for (final system in widget.catalog.systems)
+          if (rows.any((r) => r.systemId == system.id)) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 14, bottom: 6),
+              child: Text(
+                systemTitle(context, system.id),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: p.muted,
+                ),
+              ),
+            ),
+            _ResultList(
+              catalog: widget.catalog,
+              results: rows.where((r) => r.systemId == system.id).toList(),
+              readOnly: widget.readOnly,
+            ),
+          ],
+      ],
+    );
+  }
 }
 
 class _ResultList extends StatelessWidget {
@@ -87,10 +163,11 @@ class _ResultList extends StatelessWidget {
     required this.catalog,
     required this.results,
     this.compare = false,
+    this.readOnly = false,
   });
   final DemoCatalog catalog;
   final List<DemoResult> results;
-  final bool compare;
+  final bool compare, readOnly;
   @override
   Widget build(BuildContext context) {
     final p = OrangePalette.of(context);
@@ -98,7 +175,8 @@ class _ResultList extends StatelessWidget {
       children: [
         for (final result in results)
           InkWell(
-            onTap: () => showResultDetails(context, catalog, result),
+            onTap: () =>
+                showResultDetails(context, catalog, result, readOnly: readOnly),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
@@ -168,18 +246,21 @@ class _ResultList extends StatelessWidget {
 Future<void> showResultDetails(
   BuildContext context,
   DemoCatalog catalog,
-  DemoResult result,
-) => showReferenceSheet(
+  DemoResult result, {
+  bool readOnly = false,
+}) => showReferenceSheet(
   context,
   result.name,
-  ResultDetailView(catalog: catalog, result: result),
+  ResultDetailView(catalog: catalog, result: result, readOnly: readOnly),
   orange: true,
+  maxWidth: 1050,
 );
 
 Future<void> showHistory(
   BuildContext context,
   DemoCatalog catalog, {
   Future<bool> Function(String, String)? export,
+  bool readOnly = false,
 }) => Navigator.of(context, rootNavigator: true).push<void>(
   MaterialPageRoute(
     fullscreenDialog: true,
@@ -188,6 +269,7 @@ Future<void> showHistory(
         child: DemoHistoryPage(
           catalog: catalog,
           export: export,
+          readOnly: readOnly,
           onClose: () => Navigator.of(context).pop(),
         ),
       ),
@@ -201,11 +283,13 @@ class DemoHistoryPage extends StatefulWidget {
     this.export,
     this.exportPdf,
     this.selectedSystemIds,
+    this.readOnly = false,
     this.onClose,
     super.key,
   });
   final DemoCatalog catalog;
   final Set<int>? selectedSystemIds;
+  final bool readOnly;
   final HistoryPdfExporter? exportPdf;
   final Future<bool> Function(String, String)? export;
   final VoidCallback? onClose;
@@ -277,6 +361,7 @@ class _DemoHistoryPageState extends State<DemoHistoryPage> {
       context,
       widget.catalog,
       widget.catalog.result(row.id),
+      readOnly: widget.readOnly,
     ),
     onExport: widget.export == null && widget.exportPdf == null
         ? null

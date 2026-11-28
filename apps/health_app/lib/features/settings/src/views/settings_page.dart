@@ -15,10 +15,13 @@ class SettingsPage extends StatefulWidget {
     this.onOpenAccount,
     this.onOpenSharing,
     this.demoMode = false,
+    this.accessToMine,
+    this.sharedWithMe,
     super.key,
   });
   final SettingsViewModel viewModel;
   final bool demoMode;
+  final Widget? accessToMine, sharedWithMe;
   final VoidCallback onClose;
   final VoidCallback onStartIntroduction;
   final VoidCallback? onOpenAccount, onOpenSharing;
@@ -125,10 +128,17 @@ class _SettingsPageState extends State<SettingsPage> {
                   QuietFold(
                     title: Text(title),
                     children: [
-                      Text(
-                        l.noSharedAccess,
-                        style: TextStyle(fontSize: 12, color: p.secondary),
-                      ),
+                      if (title == l.accessToMine &&
+                          widget.accessToMine != null)
+                        widget.accessToMine!
+                      else if (title == l.sharedWithMe &&
+                          widget.sharedWithMe != null)
+                        widget.sharedWithMe!
+                      else
+                        Text(
+                          l.noSharedAccess,
+                          style: TextStyle(fontSize: 12, color: p.secondary),
+                        ),
                       if (title == l.accessToMine &&
                           widget.onOpenSharing != null)
                         TextButton(

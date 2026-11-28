@@ -1,4 +1,16 @@
 export 'src/event_record_form.dart';
+export 'src/upload_context_view.dart';
+export 'src/upload_context_view_model.dart';
+export 'src/visit_reason_picker.dart';
+
+export 'package:document_processing/document_processing.dart'
+    show
+        UploadContextDraft,
+        UploadContextField,
+        UploadContextRepository,
+        confirmedUploadContextRecords;
+
+import 'src/upload_context_view.dart';
 export 'src/diary_view.dart' show showMeasurementDiary;
 export 'src/event_capture_view.dart' show showEventCapture;
 
@@ -33,7 +45,7 @@ Future<void> showAddAnalysis(
   );
 }
 
-class _CaptureOptions extends StatelessWidget {
+class _CaptureOptions extends StatefulWidget {
   const _CaptureOptions({
     required this.model,
     this.onManualEntry,
@@ -45,6 +57,46 @@ class _CaptureOptions extends StatelessWidget {
   final VoidCallback? onManualEntry;
   final bool showOtherRecords;
   final VoidCallback? onAddEvent, onDiary;
+
+  @override
+  State<_CaptureOptions> createState() => _CaptureOptionsState();
+}
+
+class _CaptureOptionsState extends State<_CaptureOptions> {
+  DeviceAccessViewModel get model => widget.model;
+  VoidCallback? get onManualEntry => widget.onManualEntry;
+  bool get showOtherRecords => widget.showOtherRecords;
+  VoidCallback? get onAddEvent => widget.onAddEvent;
+  VoidCallback? get onDiary => widget.onDiary;
+  bool _opening = false;
+  Future<void> _context(
+    BuildContext context,
+    SelectedAttachment attachment,
+  ) async {
+    final scope = UploadContextScope.maybeOf(context);
+    if (scope == null || _opening) return;
+    setState(() => _opening = true);
+    try {
+      final draft = await scope.create(attachment);
+      if (draft != null) {
+        if (context.mounted) {
+          await showUploadContext(context, model: draft);
+        } else {
+          draft.dispose();
+        }
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).uploadContextOpenFailed),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -61,7 +113,7 @@ class _CaptureOptions extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: FilledButton.icon(
-              onPressed: model.isBusy
+              onPressed: model.isBusy || _opening
                   ? null
                   : () {
                       Navigator.of(context).pop();
@@ -104,10 +156,19 @@ class _CaptureOptions extends StatelessWidget {
               ),
               onPressed:
                   model.isBusy ||
+                      _opening ||
                       (option.$4 == AttachmentSource.camera &&
                           !model.supportsCamera)
                   ? null
-                  : () => model.pick(option.$4),
+                  : () async {
+                      final count = model.attachments.length;
+                      await model.pick(option.$4);
+                      if (!context.mounted ||
+                          model.attachments.length <= count) {
+                        return;
+                      }
+                      await _context(context, model.attachments.last);
+                    },
               child: Row(
                 children: [
                   Container(
@@ -149,6 +210,21 @@ class _CaptureOptions extends StatelessWidget {
         if (model.isBusy)
           LinearProgressIndicator(semanticsLabel: l.deviceAccessBusy),
         AttachmentSelectionStatus(model: model),
+        if (UploadContextScope.maybeOf(context) != null)
+          for (final attachment in model.attachments)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.edit_note),
+              title: Text(l.uploadContextResume),
+              subtitle: Text(
+                attachment.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              enabled: !model.isBusy && !_opening,
+              onTap: () => _context(context, attachment),
+            ),
         const SizedBox(height: 10),
         Text(
           l.uploadReviewHint,

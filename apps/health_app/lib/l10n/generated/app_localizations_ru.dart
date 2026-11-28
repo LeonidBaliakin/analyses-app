@@ -2572,4 +2572,759 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get visitChecklistButton => 'Какие анализы взять →';
+
+  @override
+  String get resultUIExplain0What =>
+      'Общее число белых клеток крови. Они участвуют в защите организма от инфекций и воспаления.';
+
+  @override
+  String get resultUIExplain0Why =>
+      'Повышение бывает при инфекциях и воспалении, в период восстановления после болезни, при физической нагрузке и стрессе, у курящих, на фоне некоторых лекарств, например гормональных. Снижение бывает при ряде вирусных инфекций и на фоне некоторых препаратов.';
+
+  @override
+  String get resultUIExplain0Influences =>
+      'Недавняя болезнь, нагрузка накануне, еда перед сдачей, курение, приём лекарств.';
+
+  @override
+  String get resultUIExplain1What =>
+      'Самая многочисленная группа лейкоцитов. Первыми реагируют на бактериальную инфекцию и воспаление.';
+
+  @override
+  String get resultUIExplain1Why =>
+      'Повышение чаще связано с бактериальными инфекциями, воспалением, стрессом, нагрузкой, приёмом гормональных препаратов. Снижение бывает при некоторых вирусных инфекциях и на фоне ряда лекарств.';
+
+  @override
+  String get resultUIExplain1Influences =>
+      'Недавняя болезнь, нагрузка, курение, лекарства.';
+
+  @override
+  String get resultUIExplain2What =>
+      'Лейкоциты, которые «убирают» повреждённые клетки и микробы.';
+
+  @override
+  String get resultUIExplain2Why =>
+      'Повышение бывает при восстановлении после инфекций, при хронических воспалительных процессах, некоторых других состояниях, которые оценивает врач.';
+
+  @override
+  String get resultUIExplain2Influences => 'Недавно перенесённая инфекция.';
+
+  @override
+  String get resultUIExplain3What =>
+      'Лейкоциты, связанные с аллергическими реакциями и защитой от паразитов.';
+
+  @override
+  String get resultUIExplain3Why =>
+      'Повышение бывает при аллергии, в том числе сезонной, при бронхиальной астме, паразитарных инвазиях, на фоне некоторых лекарств.';
+
+  @override
+  String get resultUIExplain3Influences =>
+      'Сезон цветения, контакт с аллергенами, лекарства.';
+
+  @override
+  String get resultUIExplain4What =>
+      'Лейкоциты, отвечающие за иммунную память и борьбу с вирусами.';
+
+  @override
+  String get resultUIExplain4Why =>
+      'Повышение бывает при вирусных инфекциях и после них, снижение — при сильном стрессе, некоторых инфекциях и на фоне лекарств.';
+
+  @override
+  String get resultUIExplain4Influences => 'Недавняя вирусная инфекция.';
+
+  @override
+  String get resultUIExplain5What =>
+      'Показатели красной крови: сколько клеток переносят кислород и какую долю объёма крови они занимают.';
+
+  @override
+  String get resultUIExplain5Why =>
+      'Повышение бывает при обезвоживании, у курящих, при жизни в горах и некоторых других состояниях. Снижение чаще связано с анемией.';
+
+  @override
+  String get resultUIExplain5Influences => 'Сколько пили накануне, курение.';
+
+  @override
+  String get resultUIExplain6What => 'Уровень сахара в крови на момент сдачи.';
+
+  @override
+  String get resultUIExplain6Why =>
+      'Повышение бывает, если анализ сдан не натощак, при стрессе, при нарушениях углеводного обмена, на фоне некоторых лекарств, например гормональных.';
+
+  @override
+  String get resultUIExplain6Influences =>
+      'Еда и сладкие напитки до сдачи, стресс, болезнь, лекарства.';
+
+  @override
+  String get resultUIExplain7What =>
+      'Гликированный гемоглобин: отражает средний уровень сахара в крови примерно за последние 3 месяца.';
+
+  @override
+  String get resultUIExplain7Why =>
+      'Повышение связано с более высоким уровнем сахара в течение последних месяцев. На результат могут влиять анемия и некоторые особенности эритроцитов.';
+
+  @override
+  String get resultUIExplain7Influences => 'Еда в день сдачи почти не влияет.';
+
+  @override
+  String get resultUIExplain8What =>
+      'Гормон поджелудочной железы, который помогает клеткам усваивать сахар.';
+
+  @override
+  String get resultUIExplain8Why =>
+      'Повышение натощак бывает при снижении чувствительности тканей к инсулину (инсулинорезистентности), при лишнем весе, на фоне некоторых лекарств.';
+
+  @override
+  String get resultUIExplain8Influences =>
+      'Сдают строго натощак; еда накануне сильно меняет результат.';
+
+  @override
+  String get resultUIExplain9What =>
+      'Расчётный индекс по глюкозе и инсулину натощак. Показывает, насколько ткани чувствительны к инсулину.';
+
+  @override
+  String get resultUIExplain9Why =>
+      'Повышение говорит о сниженной чувствительности к инсулину. Индекс считают только по анализам натощак.';
+
+  @override
+  String get resultUIExplain9Influences =>
+      'Сдача не натощак делает индекс недостоверным.';
+
+  @override
+  String get resultUIExplain10What =>
+      'Холестерин липопротеинов низкой плотности, его часто называют «плохим».';
+
+  @override
+  String get resultUIExplain10Why =>
+      'Повышение связано с риском атеросклероза. Уровень зависит от питания, наследственности, веса, работы щитовидной железы. Целевое значение у каждого своё, его определяет врач.';
+
+  @override
+  String get resultUIExplain10Influences =>
+      'Жирная еда накануне влияет мало, но анализ обычно сдают натощак.';
+
+  @override
+  String get resultUIExplain11What =>
+      'Холестерин липопротеинов высокой плотности, его называют «хорошим»: он помогает выводить холестерин из сосудов.';
+
+  @override
+  String get resultUIExplain11Why =>
+      'Снижение бывает при малоподвижном образе жизни, курении, лишнем весе, нарушениях углеводного обмена.';
+
+  @override
+  String get resultUIExplain11Influences =>
+      'Курение, уровень физической активности.';
+
+  @override
+  String get resultUIExplain12What =>
+      'Общее количество холестерина в крови или его «неполезная» часть.';
+
+  @override
+  String get resultUIExplain12Why =>
+      'Оценивают вместе с другими показателями липидного профиля. Целевое значение определяет врач.';
+
+  @override
+  String get resultUIExplain12Influences => 'Анализ обычно сдают натощак.';
+
+  @override
+  String get resultUIExplain13What =>
+      'Жиры, которые организм использует как запас энергии.';
+
+  @override
+  String get resultUIExplain13Why =>
+      'Повышение бывает после еды и алкоголя накануне, при лишнем весе, нарушениях углеводного обмена, на фоне некоторых лекарств.';
+
+  @override
+  String get resultUIExplain13Influences =>
+      'Сильно зависят от еды и алкоголя за 1–2 дня до сдачи; сдают строго натощак.';
+
+  @override
+  String get resultUIExplain14What =>
+      'Количество железа в сыворотке крови в момент сдачи.';
+
+  @override
+  String get resultUIExplain14Why =>
+      'Уровень заметно колеблется в течение дня и от питания, поэтому одно значение мало что говорит. Его оценивают вместе с ферритином и другими показателями обмена железа.';
+
+  @override
+  String get resultUIExplain14Influences =>
+      'Время суток, еда, препараты железа.';
+
+  @override
+  String get resultUIExplain15What =>
+      'Белок, в котором хранятся запасы железа.';
+
+  @override
+  String get resultUIExplain15Why =>
+      'Снижение обычно говорит об уменьшении запасов железа. Повышение бывает не только при избытке железа, но и при воспалении, поэтому высокий ферритин оценивают вместе с другими анализами.';
+
+  @override
+  String get resultUIExplain15Influences => 'Недавняя болезнь или воспаление.';
+
+  @override
+  String get resultUIExplain16What =>
+      'Антитела, связанные с аллергическими реакциями.';
+
+  @override
+  String get resultUIExplain16Why =>
+      'Результат оценивают вместе с симптомами: повышенное значение без жалоб и нормальное при жалобах — обе ситуации бывают.';
+
+  @override
+  String get resultUIExplain16Influences =>
+      'Приём противоаллергических препаратов обычно не мешает анализу крови.';
+
+  @override
+  String get resultUIExplain17What =>
+      'Конечный продукт обмена пуринов, выводится почками.';
+
+  @override
+  String get resultUIExplain17Why =>
+      'Повышение бывает при питании с большим количеством мяса и алкоголя, при нарушениях работы почек, на фоне некоторых лекарств.';
+
+  @override
+  String get resultUIExplain17Influences =>
+      'Мясо и алкоголь накануне, обезвоживание.';
+
+  @override
+  String get resultUILatest => 'Последнее';
+
+  @override
+  String get resultUIPrevious => 'Предыдущее';
+
+  @override
+  String get resultUIChange => 'Изм.';
+
+  @override
+  String get resultUIValue => 'Значение';
+
+  @override
+  String get resultUIDate => 'Дата';
+
+  @override
+  String get resultUILaboratory => 'Лаборатория';
+
+  @override
+  String get resultUIOpenBlank => 'Открыть бланк';
+
+  @override
+  String get resultUIReferenceHelp => 'Что значит «норма»';
+
+  @override
+  String get resultUIReferenceBody =>
+      'Норма — диапазон, который лаборатория печатает рядом с результатом. Выше или ниже референса — факт о значении, а не диагноз. Нормы могут отличаться по лаборатории, методу, полу и возрасту. Значение результата для вас объясняет врач.';
+
+  @override
+  String get resultUIShowReference => 'Норма лаборатории';
+
+  @override
+  String get resultUIExplain => 'Объяснить показатель';
+
+  @override
+  String get resultUIExplanation => 'Справка по показателю';
+
+  @override
+  String get resultUIWhat => 'Что показывает';
+
+  @override
+  String get resultUIFacts => 'Ваши данные';
+
+  @override
+  String get resultUIWhy => 'С чем в целом бывают связаны отклонения';
+
+  @override
+  String get resultUIInfluences => 'Что может повлиять на результат';
+
+  @override
+  String get resultUIQuestions => 'Что можно спросить у врача';
+
+  @override
+  String get resultUIQuestionRepeat =>
+      'Нужно ли пересдать этот анализ и когда?';
+
+  @override
+  String get resultUIQuestionContext =>
+      'Могут ли мои препараты или недавняя болезнь влиять на результат?';
+
+  @override
+  String get resultUIQuestionMore => 'Нужны ли дополнительные анализы?';
+
+  @override
+  String get resultUIExplainNotice =>
+      'Это справочная информация, а не диагноз и не рекомендация по лечению. Что значит результат именно для вас, скажет врач.';
+
+  @override
+  String get resultUIExplainFallback =>
+      'Отклонение от референса лаборатории следует обсудить с врачом. Само по себе оно не означает болезнь.';
+
+  @override
+  String get resultUIInfluencesFallback =>
+      'Подготовка к сдаче, недавняя болезнь, лекарства.';
+
+  @override
+  String get resultUINoExplanation =>
+      'Подробная справка по этому показателю появится позже.';
+
+  @override
+  String get resultUIAddToTests => 'Добавить к сдаче';
+
+  @override
+  String get resultUIInTests => 'В списке на сдачу';
+
+  @override
+  String get resultUITestsHint => 'Где ближе и дешевле';
+
+  @override
+  String get resultUISelectedHint => 'Ещё раз — убрать';
+
+  @override
+  String get resultUIInterpretedBy => 'Расшифровывает';
+
+  @override
+  String get resultUIInDoctorSearch => 'В поиске врача';
+
+  @override
+  String get resultUIFindLabs => 'Где сдать →';
+
+  @override
+  String get resultUIFindDoctors => 'Врачи рядом →';
+
+  @override
+  String get resultUISpecialists => 'Обычно расшифровывают эти исследования';
+
+  @override
+  String get resultUIFindNearby => 'Найти рядом →';
+
+  @override
+  String get resultUIChooseResult => 'Показатель';
+
+  @override
+  String get resultUIEmptyAdd => 'Добавить анализ';
+
+  @override
+  String get resultUINoNumericDelta =>
+      'Изменение не вычисляется для условий и качественных ответов.';
+
+  @override
+  String get resultUIReferenceDemo => 'Демонстрационные данные';
+
+  @override
+  String resultUILatestFact(String value, String unit, String reference) {
+    return 'Последний результат: $value $unit. Норма лаборатории: $reference.';
+  }
+
+  @override
+  String resultUIOutsideCount(int count, int outside) {
+    return 'Из $count сдач вне референса: $outside.';
+  }
+
+  @override
+  String resultUIChangeFact(String change) {
+    return 'Изменение относительно предыдущей сдачи: $change.';
+  }
+
+  @override
+  String resultUIGroupFallback(String group) {
+    return 'Показатель из группы «$group».';
+  }
+
+  @override
+  String get resultUISpecialtyPhysician => 'терапевт';
+
+  @override
+  String get resultUISpecialtyEndocrinologist => 'эндокринолог';
+
+  @override
+  String get resultUISpecialtyHaematologist => 'гематолог';
+
+  @override
+  String get resultUISpecialtyCardiologist => 'кардиолог';
+
+  @override
+  String get resultUISpecialtyGastroenterologist => 'гастроэнтеролог';
+
+  @override
+  String get resultUISpecialtyGynaecologist => 'гинеколог';
+
+  @override
+  String get resultUISpecialtyNephrologist => 'нефролог';
+
+  @override
+  String get resultUISpecialtyAllergist => 'аллерголог-иммунолог';
+
+  @override
+  String get resultUISpecialtyUrologist => 'уролог';
+
+  @override
+  String get resultUISpecialtyInfectious => 'инфекционист';
+
+  @override
+  String get resultUISpecialtyRheumatologist => 'ревматолог';
+
+  @override
+  String get resultUISpecialtyOncologist => 'онколог';
+
+  @override
+  String get summaryPresetAll => 'Все';
+
+  @override
+  String get summaryPresetWithData => 'С данными';
+
+  @override
+  String get summaryPresetOutside => 'Есть отклонения';
+
+  @override
+  String get summaryPresetNone => 'Снять все';
+
+  @override
+  String get summarySelectGroup => 'выбрать все';
+
+  @override
+  String get summaryClearGroup => 'снять';
+
+  @override
+  String get summarySelectionSaveError =>
+      'Не удалось сохранить выбор. Повторите сохранение.';
+
+  @override
+  String get summarySearchFound => 'Найдено:';
+
+  @override
+  String summarySearchMore(int count) {
+    return 'И ещё $count';
+  }
+
+  @override
+  String get accessDemoNotice =>
+      'Демонстрация доступа. Изменения ниже не выдают серверных прав и не отправляют уведомления.';
+
+  @override
+  String get accessMother => 'Мама';
+
+  @override
+  String get accessPatient => 'Пациент';
+
+  @override
+  String get accessVisitLink => 'Ссылка для приёма';
+
+  @override
+  String get accessPermanent => 'Постоянный';
+
+  @override
+  String get accessOneDay => 'Разовая ссылка, 24 ч';
+
+  @override
+  String get accessOpen => 'Открыт';
+
+  @override
+  String get accessExpired => 'Истёк';
+
+  @override
+  String get accessClosed => 'Закрыт';
+
+  @override
+  String get accessRequested => 'Запрошен';
+
+  @override
+  String accessOpenedDate(String date) {
+    return 'Доступ открыт: $date';
+  }
+
+  @override
+  String accessClosedDate(String date) {
+    return 'Доступ закрыт: $date';
+  }
+
+  @override
+  String accessViewedDate(String date) {
+    return 'Последний просмотр: $date';
+  }
+
+  @override
+  String accessAnalysisDate(String date) {
+    return 'Последний анализ: $date';
+  }
+
+  @override
+  String get accessDataHidden => 'Данные скрыты';
+
+  @override
+  String get accessCloseAction => 'Закрыть доступ';
+
+  @override
+  String get accessReopenAction => 'Открыть снова';
+
+  @override
+  String get accessViewAction => 'Открыть анализы';
+
+  @override
+  String get accessRequestAction => 'Запросить доступ снова';
+
+  @override
+  String get accessWaiting => 'Ждём ответа';
+
+  @override
+  String get accessReadOnlyNotice => 'Только просмотр · синтетический пример';
+
+  @override
+  String get accessExitView => 'Выйти из просмотра';
+
+  @override
+  String get accessSameDemo =>
+      'У всех людей в демонстрации показываются одни и те же синтетические данные.';
+
+  @override
+  String accessPreviewCount(int count) {
+    return 'Показателей в доступе: $count';
+  }
+
+  @override
+  String get accessPreviewTitle => 'Как увидит специалист';
+
+  @override
+  String get accessHistoryTab => 'Анализы';
+
+  @override
+  String get accessHeight => 'Рост, см';
+
+  @override
+  String get accessCity => 'Город';
+
+  @override
+  String get uploadContextTitle => 'Что было перед этой сдачей?';
+
+  @override
+  String get uploadContextIntro =>
+      'Контекст хранится отдельно от распознавания бланка. Можно заполнить сейчас или вернуться позже. Даты, которых вы не помните, оставьте пустыми.';
+
+  @override
+  String get uploadContextDemo =>
+      'Синтетический пример опроса. Его ответы не импортируются в ваши медицинские записи.';
+
+  @override
+  String get uploadContextSampleDate => 'Дата сдачи · если известна';
+
+  @override
+  String get uploadContextRecentIllness => 'Болели за 3 недели до сдачи?';
+
+  @override
+  String get uploadContextIllnessName => 'Чем болели';
+
+  @override
+  String get uploadContextAntibiotics => 'Антибиотики · если принимали';
+
+  @override
+  String get uploadContextCurrentMedicines => 'Препараты и БАДы сейчас';
+
+  @override
+  String get uploadContextMedicineHint =>
+      'Снимите галочку, если уже не принимаете. Для завершения курса укажите дату сдачи выше.';
+
+  @override
+  String get uploadContextNewMedicine => '+ Начал новый препарат';
+
+  @override
+  String get uploadContextWeight => 'Вес сейчас';
+
+  @override
+  String get uploadContextWeightValue => 'Вес, кг · необязательно';
+
+  @override
+  String get uploadContextFasting => 'Сдавали натощак?';
+
+  @override
+  String get uploadContextUnusual => 'Было что-то необычное накануне?';
+
+  @override
+  String get uploadContextNote => 'Нагрузки, алкоголь, стресс, недосып';
+
+  @override
+  String get uploadContextYes => 'Да';
+
+  @override
+  String get uploadContextSaveFailed =>
+      'Не удалось сохранить черновик на устройстве. Повторите сохранение перед закрытием.';
+
+  @override
+  String get uploadContextConfirmFailed =>
+      'Не удалось подтвердить контекст. Черновик сохранён; проверьте данные и повторите.';
+
+  @override
+  String get uploadContextConfirmed => 'Контекст подтверждён на устройстве.';
+
+  @override
+  String get uploadContextDraftNotice =>
+      'Сохранение черновика не создаёт записей в медицинской истории. Подтверждение — отдельное действие.';
+
+  @override
+  String get uploadContextSaveDraft => 'Сохранить черновик';
+
+  @override
+  String get uploadContextDraftSaved => 'Черновик сохранён на устройстве';
+
+  @override
+  String get uploadContextConfirm => 'Подтвердить контекст';
+
+  @override
+  String get visitReasonPreHospital => 'Перед госпитализацией или операцией';
+
+  @override
+  String get visitReasonOccupational => 'Профосмотр';
+
+  @override
+  String get visitReasonSelf => 'Сам решил проверить';
+
+  @override
+  String get visitReasonCustom => 'Свой вариант';
+
+  @override
+  String get visitReasonCustomHint => 'Например: санаторий «Сосны», март';
+
+  @override
+  String get visitReasonRememberHint =>
+      'Свой вариант сохранится, и в следующий раз его можно выбрать одним нажатием.';
+
+  @override
+  String get visitReasonPreviewOnly =>
+      'Поводы в этом примере сохраняются только до закрытия приложения.';
+
+  @override
+  String get visitReasonExplanation =>
+      'Отметьте, по какому поводу сдавали: так проще найти анализы из санатория, с диспансеризации или из больницы.';
+
+  @override
+  String get visitReasonClear => 'Убрать повод';
+
+  @override
+  String get uploadContextResume => 'Контекст сдачи';
+
+  @override
+  String get uploadContextOpenFailed =>
+      'Не удалось открыть контекст. Вложение остаётся выбранным; повторите попытку.';
+
+  @override
+  String get resultUIFilterName => 'Фильтр по названию';
+
+  @override
+  String get plannedResultsTitle => 'Из списка показателей';
+
+  @override
+  String get plannedResultFind => 'Найти';
+
+  @override
+  String get plannedResultRemove => 'Убрать из списка';
+
+  @override
+  String get resultUIValidityFourteenDays => '14 дней';
+
+  @override
+  String get resultUIValidityMonth => '1 месяц';
+
+  @override
+  String get resultUIValidityCommon =>
+      'обычно 10–14 дней, для амбулаторного приёма иногда до 30';
+
+  @override
+  String get resultUIValidityBiochemistry =>
+      'биохимия: обычно 10–14 дней, для амбулаторного приёма иногда до 30';
+
+  @override
+  String get resultUIValidityInfections =>
+      'перед госпитализацией не больше месяца, в остальных случаях иногда до 3 месяцев';
+
+  @override
+  String get resultUIValidityDemo => 'Демонстрационная справка';
+
+  @override
+  String get resultUIRenewSystem => 'Сдать снова: где ближе и дешевле →';
+
+  @override
+  String get resultUIPrimaryCareHelp =>
+      'Терапевт поможет понять, в чём проблема, подскажет, к кому обратиться дальше, и поможет составить план обследования.';
+
+  @override
+  String get resultUIAlso0 => 'диетолог, кардиолог, невролог, психиатр';
+
+  @override
+  String get resultUIAlsoAlmostAll => 'смотрят почти все специалисты';
+
+  @override
+  String get resultUIAlso2 => 'диетолог, невролог, флеболог, офтальмолог';
+
+  @override
+  String get resultUIAlso3 => 'диетолог, невролог, психиатр, кардиолог';
+
+  @override
+  String get resultUIAlso5 => 'невролог, травматолог-ортопед';
+
+  @override
+  String get resultUIAlso6 => 'терапевт, дерматолог, пульмонолог';
+
+  @override
+  String get resultUIAlso7 => 'кардиолог, невролог, педиатр';
+
+  @override
+  String get resultUIAlso8 => 'невролог';
+
+  @override
+  String get resultUIAlso9 => 'ревматолог, невролог';
+
+  @override
+  String get resultUIAlso10 => 'хирург, онколог, стоматолог';
+
+  @override
+  String get resultUIAlso12 => 'лечащий врач перед операцией, хирург';
+
+  @override
+  String get resultUIAlso13 => 'невролог, травматолог-ортопед';
+
+  @override
+  String get resultUIAlso14 => 'невролог, психиатр, хирург перед операцией';
+
+  @override
+  String get resultUIAlso15 => 'хирург';
+
+  @override
+  String get resultUIHighShort => 'выше';
+
+  @override
+  String get resultUILowShort => 'ниже';
+
+  @override
+  String resultUIValidityDescription(String duration, String details) {
+    return 'В демонстрационном примере для госпитализации и операции указан срок $duration: $details. Точный срок называет клиника.';
+  }
+
+  @override
+  String resultUILastSample(String date) {
+    return 'Последняя сдача: $date.';
+  }
+
+  @override
+  String resultUIAlsoSpecialists(String names) {
+    return 'Также смотрят: $names.';
+  }
+
+  @override
+  String get summaryPickerTitle => 'Какие системы показывать';
+
+  @override
+  String summaryPickerCount(int count, int total) {
+    return 'Выбрано $count из $total. Выбор запомним.';
+  }
+
+  @override
+  String get summaryPickerDone => 'Готово';
+
+  @override
+  String summaryPickerIndicators(int count) {
+    return '$count показ.';
+  }
+
+  @override
+  String get summaryPickerNoData => 'нет данных';
+
+  @override
+  String get summaryPickerOutside => 'есть отклонения';
+
+  @override
+  String summaryPickerCountCompact(int count, int total) {
+    return '$count/$total';
+  }
 }

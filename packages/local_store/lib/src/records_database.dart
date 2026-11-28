@@ -7,10 +7,11 @@ import 'package:document_domain/document_domain.dart';
 import 'record_codec.dart';
 import 'draft_store.dart';
 import 'sync_store.dart';
+import 'upload_context_store.dart';
 
 /// SQL schema and transactions stay here; only domain values cross the port.
 final class RecordsDatabase extends GeneratedDatabase
-    with DraftStorage, SyncStorage
+    with DraftStorage, SyncStorage, UploadContextStorage
     implements HealthRecordBatchRepository, OriginalRepository {
   RecordsDatabase(super.executor, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
@@ -47,7 +48,7 @@ final class RecordsDatabase extends GeneratedDatabase
   )''';
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];
   @override
@@ -58,6 +59,7 @@ final class RecordsDatabase extends GeneratedDatabase
     OnCreateQuery(originalsSql),
     for (final sql in DraftStorage.schema) OnCreateQuery(sql),
     for (final sql in SyncStorage.schema) OnCreateQuery(sql),
+    for (final sql in UploadContextStorage.schema) OnCreateQuery(sql),
     OnCreateQuery(
       'CREATE INDEX records_profile ON records(profile_id, deleted)',
     ),
@@ -66,7 +68,7 @@ final class RecordsDatabase extends GeneratedDatabase
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
-      if (from < 1 || from > 4 || to != 5) {
+      if (from < 1 || from > 5 || to != 6) {
         throw StateError('Unsupported database migration');
       }
       await transaction(() async {
@@ -86,7 +88,12 @@ final class RecordsDatabase extends GeneratedDatabase
             await customStatement(sql);
           }
         }
-        for (final sql in SyncStorage.schema) {
+        if (from < 5) {
+          for (final sql in SyncStorage.schema) {
+            await customStatement(sql);
+          }
+        }
+        for (final sql in UploadContextStorage.schema) {
           await customStatement(sql);
         }
       });

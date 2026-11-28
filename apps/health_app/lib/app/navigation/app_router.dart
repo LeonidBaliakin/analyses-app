@@ -39,6 +39,9 @@ GoRouter createAppRouter(
   DirectoryViewModel? directory,
   ValueNotifier<bool>? showDemo,
   String? initialLocation,
+  GlobalKey<NavigatorState>? navigatorKey,
+  SharingViewModel? sharing,
+  UploadContextRepository? demoUploads,
 }) {
   var introductionOpen = false;
   late final GoRouter router;
@@ -246,6 +249,7 @@ GoRouter createAppRouter(
                 ),
         );
   router = GoRouter(
+    navigatorKey: navigatorKey,
     initialLocation: initialLocation,
     restorationScopeId: 'app-router',
     routes: [
@@ -346,6 +350,17 @@ GoRouter createAppRouter(
                   RecordsSection.summary,
                   SummaryPage(
                     catalog: catalog,
+                    initialVisibleSystems: settings
+                        .preferences
+                        .uiSelections['summary.systems']
+                        ?.map(int.tryParse)
+                        .whereType<int>(),
+                    saveVisibleSystems: (ids) => settings.setUiSelection(
+                      'summary.systems',
+                      ids.map((id) => '$id'),
+                    ),
+                    onOpenSearchResult: (id) =>
+                        showResultDetails(context, catalog, catalog.result(id)),
                     onOpenHistory: () => context.push('/history'),
                     onPrintSystems: (ids) =>
                         context.push('/history', extra: ids),
@@ -365,6 +380,8 @@ GoRouter createAppRouter(
                   RecordsSection.results,
                   DocumentsPage(
                     catalog: catalog,
+                    contextRepository: demoUploads,
+                    contextProfileId: 'synthetic-preview',
                     onAddEvent: () => showDemoEventCapture(context, catalog),
                     onDiary: () =>
                         showDemoEventCapture(context, catalog, diary: true),
@@ -442,6 +459,9 @@ GoRouter createAppRouter(
                 name: AppDestination.sharing.name,
                 builder: (context, state) => SharingPage(
                   catalog: catalog,
+                  model: sharing,
+                  history: (context) => demoHistoryData(context, catalog),
+                  exportPdf: exportHistoryPdf,
                   onOpenSettings: () =>
                       router.goNamed(AppDestination.settings.name),
                 ),
@@ -456,6 +476,38 @@ GoRouter createAppRouter(
                 builder: (context, state) => SettingsPage(
                   viewModel: settings,
                   demoMode: records == null,
+                  accessToMine: sharing == null
+                      ? null
+                      : DemoAccessList(model: sharing, incoming: false),
+                  sharedWithMe: sharing == null
+                      ? null
+                      : DemoAccessList(
+                          model: sharing,
+                          incoming: true,
+                          onOpen: (entry) =>
+                              Navigator.of(context, rootNavigator: true).push(
+                                MaterialPageRoute<void>(
+                                  builder: (context) => ReadOnlySharedPage(
+                                    data: demoHistoryData(context, catalog),
+                                    today: sharing.today,
+                                    subject: entry.name,
+                                    profileInfo: ReadOnlyProfileInfo(
+                                      name: entry.name,
+                                      birthDate:
+                                          catalog.profile['dob']?.toString() ??
+                                          '',
+                                      height:
+                                          catalog.profile['h']?.toString() ??
+                                          '',
+                                      city:
+                                          catalog.profile['city']?.toString() ??
+                                          '',
+                                    ),
+                                    exportPdf: exportHistoryPdf,
+                                  ),
+                                ),
+                              ),
+                        ),
                   onStartIntroduction: () => startIntroduction(context),
                   onOpenSharing: () =>
                       router.goNamed(AppDestination.sharing.name),

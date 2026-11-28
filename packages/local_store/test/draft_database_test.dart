@@ -192,6 +192,8 @@ void main() {
     'schema3 original and legacy outbox migrate without alteration',
     () async {
       for (final table in [
+        'upload_context_drafts',
+        'visit_reason_choices',
         'sync_scopes',
         'sync_versions',
         'sync_attempts',

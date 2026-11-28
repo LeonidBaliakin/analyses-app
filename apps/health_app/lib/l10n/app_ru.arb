@@ -1020,5 +1020,358 @@
   },
   "visitChecklistShare": "Показать врачу",
   "visitChecklistFind": "Где сдать недостающие",
-  "visitChecklistButton": "Какие анализы взять →"
+  "visitChecklistButton": "Какие анализы взять →",
+  "resultUIExplain0What": "Общее число белых клеток крови. Они участвуют в защите организма от инфекций и воспаления.",
+  "resultUIExplain0Why": "Повышение бывает при инфекциях и воспалении, в период восстановления после болезни, при физической нагрузке и стрессе, у курящих, на фоне некоторых лекарств, например гормональных. Снижение бывает при ряде вирусных инфекций и на фоне некоторых препаратов.",
+  "resultUIExplain0Influences": "Недавняя болезнь, нагрузка накануне, еда перед сдачей, курение, приём лекарств.",
+  "resultUIExplain1What": "Самая многочисленная группа лейкоцитов. Первыми реагируют на бактериальную инфекцию и воспаление.",
+  "resultUIExplain1Why": "Повышение чаще связано с бактериальными инфекциями, воспалением, стрессом, нагрузкой, приёмом гормональных препаратов. Снижение бывает при некоторых вирусных инфекциях и на фоне ряда лекарств.",
+  "resultUIExplain1Influences": "Недавняя болезнь, нагрузка, курение, лекарства.",
+  "resultUIExplain2What": "Лейкоциты, которые «убирают» повреждённые клетки и микробы.",
+  "resultUIExplain2Why": "Повышение бывает при восстановлении после инфекций, при хронических воспалительных процессах, некоторых других состояниях, которые оценивает врач.",
+  "resultUIExplain2Influences": "Недавно перенесённая инфекция.",
+  "resultUIExplain3What": "Лейкоциты, связанные с аллергическими реакциями и защитой от паразитов.",
+  "resultUIExplain3Why": "Повышение бывает при аллергии, в том числе сезонной, при бронхиальной астме, паразитарных инвазиях, на фоне некоторых лекарств.",
+  "resultUIExplain3Influences": "Сезон цветения, контакт с аллергенами, лекарства.",
+  "resultUIExplain4What": "Лейкоциты, отвечающие за иммунную память и борьбу с вирусами.",
+  "resultUIExplain4Why": "Повышение бывает при вирусных инфекциях и после них, снижение — при сильном стрессе, некоторых инфекциях и на фоне лекарств.",
+  "resultUIExplain4Influences": "Недавняя вирусная инфекция.",
+  "resultUIExplain5What": "Показатели красной крови: сколько клеток переносят кислород и какую долю объёма крови они занимают.",
+  "resultUIExplain5Why": "Повышение бывает при обезвоживании, у курящих, при жизни в горах и некоторых других состояниях. Снижение чаще связано с анемией.",
+  "resultUIExplain5Influences": "Сколько пили накануне, курение.",
+  "resultUIExplain6What": "Уровень сахара в крови на момент сдачи.",
+  "resultUIExplain6Why": "Повышение бывает, если анализ сдан не натощак, при стрессе, при нарушениях углеводного обмена, на фоне некоторых лекарств, например гормональных.",
+  "resultUIExplain6Influences": "Еда и сладкие напитки до сдачи, стресс, болезнь, лекарства.",
+  "resultUIExplain7What": "Гликированный гемоглобин: отражает средний уровень сахара в крови примерно за последние 3 месяца.",
+  "resultUIExplain7Why": "Повышение связано с более высоким уровнем сахара в течение последних месяцев. На результат могут влиять анемия и некоторые особенности эритроцитов.",
+  "resultUIExplain7Influences": "Еда в день сдачи почти не влияет.",
+  "resultUIExplain8What": "Гормон поджелудочной железы, который помогает клеткам усваивать сахар.",
+  "resultUIExplain8Why": "Повышение натощак бывает при снижении чувствительности тканей к инсулину (инсулинорезистентности), при лишнем весе, на фоне некоторых лекарств.",
+  "resultUIExplain8Influences": "Сдают строго натощак; еда накануне сильно меняет результат.",
+  "resultUIExplain9What": "Расчётный индекс по глюкозе и инсулину натощак. Показывает, насколько ткани чувствительны к инсулину.",
+  "resultUIExplain9Why": "Повышение говорит о сниженной чувствительности к инсулину. Индекс считают только по анализам натощак.",
+  "resultUIExplain9Influences": "Сдача не натощак делает индекс недостоверным.",
+  "resultUIExplain10What": "Холестерин липопротеинов низкой плотности, его часто называют «плохим».",
+  "resultUIExplain10Why": "Повышение связано с риском атеросклероза. Уровень зависит от питания, наследственности, веса, работы щитовидной железы. Целевое значение у каждого своё, его определяет врач.",
+  "resultUIExplain10Influences": "Жирная еда накануне влияет мало, но анализ обычно сдают натощак.",
+  "resultUIExplain11What": "Холестерин липопротеинов высокой плотности, его называют «хорошим»: он помогает выводить холестерин из сосудов.",
+  "resultUIExplain11Why": "Снижение бывает при малоподвижном образе жизни, курении, лишнем весе, нарушениях углеводного обмена.",
+  "resultUIExplain11Influences": "Курение, уровень физической активности.",
+  "resultUIExplain12What": "Общее количество холестерина в крови или его «неполезная» часть.",
+  "resultUIExplain12Why": "Оценивают вместе с другими показателями липидного профиля. Целевое значение определяет врач.",
+  "resultUIExplain12Influences": "Анализ обычно сдают натощак.",
+  "resultUIExplain13What": "Жиры, которые организм использует как запас энергии.",
+  "resultUIExplain13Why": "Повышение бывает после еды и алкоголя накануне, при лишнем весе, нарушениях углеводного обмена, на фоне некоторых лекарств.",
+  "resultUIExplain13Influences": "Сильно зависят от еды и алкоголя за 1–2 дня до сдачи; сдают строго натощак.",
+  "resultUIExplain14What": "Количество железа в сыворотке крови в момент сдачи.",
+  "resultUIExplain14Why": "Уровень заметно колеблется в течение дня и от питания, поэтому одно значение мало что говорит. Его оценивают вместе с ферритином и другими показателями обмена железа.",
+  "resultUIExplain14Influences": "Время суток, еда, препараты железа.",
+  "resultUIExplain15What": "Белок, в котором хранятся запасы железа.",
+  "resultUIExplain15Why": "Снижение обычно говорит об уменьшении запасов железа. Повышение бывает не только при избытке железа, но и при воспалении, поэтому высокий ферритин оценивают вместе с другими анализами.",
+  "resultUIExplain15Influences": "Недавняя болезнь или воспаление.",
+  "resultUIExplain16What": "Антитела, связанные с аллергическими реакциями.",
+  "resultUIExplain16Why": "Результат оценивают вместе с симптомами: повышенное значение без жалоб и нормальное при жалобах — обе ситуации бывают.",
+  "resultUIExplain16Influences": "Приём противоаллергических препаратов обычно не мешает анализу крови.",
+  "resultUIExplain17What": "Конечный продукт обмена пуринов, выводится почками.",
+  "resultUIExplain17Why": "Повышение бывает при питании с большим количеством мяса и алкоголя, при нарушениях работы почек, на фоне некоторых лекарств.",
+  "resultUIExplain17Influences": "Мясо и алкоголь накануне, обезвоживание.",
+  "resultUILatest": "Последнее",
+  "resultUIPrevious": "Предыдущее",
+  "resultUIChange": "Изм.",
+  "resultUIValue": "Значение",
+  "resultUIDate": "Дата",
+  "resultUILaboratory": "Лаборатория",
+  "resultUIOpenBlank": "Открыть бланк",
+  "resultUIReferenceHelp": "Что значит «норма»",
+  "resultUIReferenceBody": "Норма — диапазон, который лаборатория печатает рядом с результатом. Выше или ниже референса — факт о значении, а не диагноз. Нормы могут отличаться по лаборатории, методу, полу и возрасту. Значение результата для вас объясняет врач.",
+  "resultUIShowReference": "Норма лаборатории",
+  "resultUIExplain": "Объяснить показатель",
+  "resultUIExplanation": "Справка по показателю",
+  "resultUIWhat": "Что показывает",
+  "resultUIFacts": "Ваши данные",
+  "resultUIWhy": "С чем в целом бывают связаны отклонения",
+  "resultUIInfluences": "Что может повлиять на результат",
+  "resultUIQuestions": "Что можно спросить у врача",
+  "resultUIQuestionRepeat": "Нужно ли пересдать этот анализ и когда?",
+  "resultUIQuestionContext": "Могут ли мои препараты или недавняя болезнь влиять на результат?",
+  "resultUIQuestionMore": "Нужны ли дополнительные анализы?",
+  "resultUIExplainNotice": "Это справочная информация, а не диагноз и не рекомендация по лечению. Что значит результат именно для вас, скажет врач.",
+  "resultUIExplainFallback": "Отклонение от референса лаборатории следует обсудить с врачом. Само по себе оно не означает болезнь.",
+  "resultUIInfluencesFallback": "Подготовка к сдаче, недавняя болезнь, лекарства.",
+  "resultUINoExplanation": "Подробная справка по этому показателю появится позже.",
+  "resultUIAddToTests": "Добавить к сдаче",
+  "resultUIInTests": "В списке на сдачу",
+  "resultUITestsHint": "Где ближе и дешевле",
+  "resultUISelectedHint": "Ещё раз — убрать",
+  "resultUIInterpretedBy": "Расшифровывает",
+  "resultUIInDoctorSearch": "В поиске врача",
+  "resultUIFindLabs": "Где сдать →",
+  "resultUIFindDoctors": "Врачи рядом →",
+  "resultUISpecialists": "Обычно расшифровывают эти исследования",
+  "resultUIFindNearby": "Найти рядом →",
+  "resultUIChooseResult": "Показатель",
+  "resultUIEmptyAdd": "Добавить анализ",
+  "resultUINoNumericDelta": "Изменение не вычисляется для условий и качественных ответов.",
+  "resultUIReferenceDemo": "Демонстрационные данные",
+  "resultUILatestFact": "Последний результат: {value} {unit}. Норма лаборатории: {reference}.",
+  "@resultUILatestFact": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUIOutsideCount": "Из {count} сдач вне референса: {outside}.",
+  "@resultUIOutsideCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "outside": {
+        "type": "int"
+      }
+    }
+  },
+  "resultUIChangeFact": "Изменение относительно предыдущей сдачи: {change}.",
+  "@resultUIChangeFact": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUIGroupFallback": "Показатель из группы «{group}».",
+  "@resultUIGroupFallback": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUISpecialtyPhysician": "терапевт",
+  "resultUISpecialtyEndocrinologist": "эндокринолог",
+  "resultUISpecialtyHaematologist": "гематолог",
+  "resultUISpecialtyCardiologist": "кардиолог",
+  "resultUISpecialtyGastroenterologist": "гастроэнтеролог",
+  "resultUISpecialtyGynaecologist": "гинеколог",
+  "resultUISpecialtyNephrologist": "нефролог",
+  "resultUISpecialtyAllergist": "аллерголог-иммунолог",
+  "resultUISpecialtyUrologist": "уролог",
+  "resultUISpecialtyInfectious": "инфекционист",
+  "resultUISpecialtyRheumatologist": "ревматолог",
+  "resultUISpecialtyOncologist": "онколог",
+  "summaryPresetAll": "Все",
+  "summaryPresetWithData": "С данными",
+  "summaryPresetOutside": "Есть отклонения",
+  "summaryPresetNone": "Снять все",
+  "summarySelectGroup": "выбрать все",
+  "summaryClearGroup": "снять",
+  "summarySelectionSaveError": "Не удалось сохранить выбор. Повторите сохранение.",
+  "summarySearchFound": "Найдено:",
+  "summarySearchMore": "И ещё {count}",
+  "@summarySearchMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accessDemoNotice": "Демонстрация доступа. Изменения ниже не выдают серверных прав и не отправляют уведомления.",
+  "accessMother": "Мама",
+  "accessPatient": "Пациент",
+  "accessVisitLink": "Ссылка для приёма",
+  "accessPermanent": "Постоянный",
+  "accessOneDay": "Разовая ссылка, 24 ч",
+  "accessOpen": "Открыт",
+  "accessExpired": "Истёк",
+  "accessClosed": "Закрыт",
+  "accessRequested": "Запрошен",
+  "accessOpenedDate": "Доступ открыт: {date}",
+  "@accessOpenedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accessClosedDate": "Доступ закрыт: {date}",
+  "@accessClosedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accessViewedDate": "Последний просмотр: {date}",
+  "@accessViewedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accessAnalysisDate": "Последний анализ: {date}",
+  "@accessAnalysisDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accessDataHidden": "Данные скрыты",
+  "accessCloseAction": "Закрыть доступ",
+  "accessReopenAction": "Открыть снова",
+  "accessViewAction": "Открыть анализы",
+  "accessRequestAction": "Запросить доступ снова",
+  "accessWaiting": "Ждём ответа",
+  "accessReadOnlyNotice": "Только просмотр · синтетический пример",
+  "accessExitView": "Выйти из просмотра",
+  "accessSameDemo": "У всех людей в демонстрации показываются одни и те же синтетические данные.",
+  "accessPreviewCount": "Показателей в доступе: {count}",
+  "@accessPreviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accessPreviewTitle": "Как увидит специалист",
+  "accessHistoryTab": "Анализы",
+  "accessHeight": "Рост, см",
+  "accessCity": "Город",
+  "uploadContextTitle": "Что было перед этой сдачей?",
+  "uploadContextIntro": "Контекст хранится отдельно от распознавания бланка. Можно заполнить сейчас или вернуться позже. Даты, которых вы не помните, оставьте пустыми.",
+  "uploadContextDemo": "Синтетический пример опроса. Его ответы не импортируются в ваши медицинские записи.",
+  "uploadContextSampleDate": "Дата сдачи · если известна",
+  "uploadContextRecentIllness": "Болели за 3 недели до сдачи?",
+  "uploadContextIllnessName": "Чем болели",
+  "uploadContextAntibiotics": "Антибиотики · если принимали",
+  "uploadContextCurrentMedicines": "Препараты и БАДы сейчас",
+  "uploadContextMedicineHint": "Снимите галочку, если уже не принимаете. Для завершения курса укажите дату сдачи выше.",
+  "uploadContextNewMedicine": "+ Начал новый препарат",
+  "uploadContextWeight": "Вес сейчас",
+  "uploadContextWeightValue": "Вес, кг · необязательно",
+  "uploadContextFasting": "Сдавали натощак?",
+  "uploadContextUnusual": "Было что-то необычное накануне?",
+  "uploadContextNote": "Нагрузки, алкоголь, стресс, недосып",
+  "uploadContextYes": "Да",
+  "uploadContextSaveFailed": "Не удалось сохранить черновик на устройстве. Повторите сохранение перед закрытием.",
+  "uploadContextConfirmFailed": "Не удалось подтвердить контекст. Черновик сохранён; проверьте данные и повторите.",
+  "uploadContextConfirmed": "Контекст подтверждён на устройстве.",
+  "uploadContextDraftNotice": "Сохранение черновика не создаёт записей в медицинской истории. Подтверждение — отдельное действие.",
+  "uploadContextSaveDraft": "Сохранить черновик",
+  "uploadContextDraftSaved": "Черновик сохранён на устройстве",
+  "uploadContextConfirm": "Подтвердить контекст",
+  "visitReasonPreHospital": "Перед госпитализацией или операцией",
+  "visitReasonOccupational": "Профосмотр",
+  "visitReasonSelf": "Сам решил проверить",
+  "visitReasonCustom": "Свой вариант",
+  "visitReasonCustomHint": "Например: санаторий «Сосны», март",
+  "visitReasonRememberHint": "Свой вариант сохранится, и в следующий раз его можно выбрать одним нажатием.",
+  "visitReasonPreviewOnly": "Поводы в этом примере сохраняются только до закрытия приложения.",
+  "visitReasonExplanation": "Отметьте, по какому поводу сдавали: так проще найти анализы из санатория, с диспансеризации или из больницы.",
+  "visitReasonClear": "Убрать повод",
+  "uploadContextResume": "Контекст сдачи",
+  "uploadContextOpenFailed": "Не удалось открыть контекст. Вложение остаётся выбранным; повторите попытку.",
+  "resultUIFilterName": "Фильтр по названию",
+  "plannedResultsTitle": "Из списка показателей",
+  "plannedResultFind": "Найти",
+  "plannedResultRemove": "Убрать из списка",
+  "resultUIValidityFourteenDays": "14 дней",
+  "resultUIValidityMonth": "1 месяц",
+  "resultUIValidityCommon": "обычно 10–14 дней, для амбулаторного приёма иногда до 30",
+  "resultUIValidityBiochemistry": "биохимия: обычно 10–14 дней, для амбулаторного приёма иногда до 30",
+  "resultUIValidityInfections": "перед госпитализацией не больше месяца, в остальных случаях иногда до 3 месяцев",
+  "resultUIValidityDemo": "Демонстрационная справка",
+  "resultUIRenewSystem": "Сдать снова: где ближе и дешевле →",
+  "resultUIPrimaryCareHelp": "Терапевт поможет понять, в чём проблема, подскажет, к кому обратиться дальше, и поможет составить план обследования.",
+  "resultUIAlso0": "диетолог, кардиолог, невролог, психиатр",
+  "resultUIAlsoAlmostAll": "смотрят почти все специалисты",
+  "resultUIAlso2": "диетолог, невролог, флеболог, офтальмолог",
+  "resultUIAlso3": "диетолог, невролог, психиатр, кардиолог",
+  "resultUIAlso5": "невролог, травматолог-ортопед",
+  "resultUIAlso6": "терапевт, дерматолог, пульмонолог",
+  "resultUIAlso7": "кардиолог, невролог, педиатр",
+  "resultUIAlso8": "невролог",
+  "resultUIAlso9": "ревматолог, невролог",
+  "resultUIAlso10": "хирург, онколог, стоматолог",
+  "resultUIAlso12": "лечащий врач перед операцией, хирург",
+  "resultUIAlso13": "невролог, травматолог-ортопед",
+  "resultUIAlso14": "невролог, психиатр, хирург перед операцией",
+  "resultUIAlso15": "хирург",
+  "resultUIHighShort": "выше",
+  "resultUILowShort": "ниже",
+  "resultUIValidityDescription": "В демонстрационном примере для госпитализации и операции указан срок {duration}: {details}. Точный срок называет клиника.",
+  "@resultUIValidityDescription": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUILastSample": "Последняя сдача: {date}.",
+  "@resultUILastSample": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUIAlsoSpecialists": "Также смотрят: {names}.",
+  "@resultUIAlsoSpecialists": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryPickerTitle": "Какие системы показывать",
+  "summaryPickerCount": "Выбрано {count} из {total}. Выбор запомним.",
+  "summaryPickerDone": "Готово",
+  "summaryPickerIndicators": "{count} показ.",
+  "summaryPickerNoData": "нет данных",
+  "summaryPickerOutside": "есть отклонения",
+  "@summaryPickerCount": {
+    "description": "Sticky system-picker footer; selection is saved on each change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@summaryPickerIndicators": {
+    "description": "Compact system-picker subtitle for a system with source measures.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@summaryPickerTitle": {
+    "description": "System picker modal title from index.html openSysPick."
+  },
+  "summaryPickerCountCompact": "{count}/{total}",
+  "@summaryPickerCountCompact": {
+    "description": "Compact visible count for narrow or large-text system picker. The full saved-selection message remains its semantic label.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

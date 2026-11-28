@@ -2565,4 +2565,768 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitChecklistButton => 'Which tests to bring →';
+
+  @override
+  String get resultUIExplain0What =>
+      'The total number of white blood cells. They help protect the body against infection and inflammation.';
+
+  @override
+  String get resultUIExplain0Why =>
+      'Higher counts can occur with infection or inflammation, during recovery, after exertion or stress, with smoking or certain medicines, including hormonal medicines. Lower counts can occur with some viral infections or medicines.';
+
+  @override
+  String get resultUIExplain0Influences =>
+      'Recent illness, exertion the day before, eating before the test, smoking and medicines.';
+
+  @override
+  String get resultUIExplain1What =>
+      'The most numerous white blood cells. They respond early to bacterial infection and inflammation.';
+
+  @override
+  String get resultUIExplain1Why =>
+      'Higher counts are often associated with bacterial infection, inflammation, stress, exertion or hormonal medicines. Lower counts can occur with some viral infections and medicines.';
+
+  @override
+  String get resultUIExplain1Influences =>
+      'Recent illness, exertion, smoking and medicines.';
+
+  @override
+  String get resultUIExplain2What =>
+      'White blood cells that remove damaged cells and microbes.';
+
+  @override
+  String get resultUIExplain2Why =>
+      'Higher counts can occur while recovering from infection, with chronic inflammation or other conditions assessed by a doctor.';
+
+  @override
+  String get resultUIExplain2Influences => 'A recent infection.';
+
+  @override
+  String get resultUIExplain3What =>
+      'White blood cells involved in allergic reactions and defence against parasites.';
+
+  @override
+  String get resultUIExplain3Why =>
+      'Higher counts can occur with allergies, including seasonal allergies, asthma, parasitic infections or certain medicines.';
+
+  @override
+  String get resultUIExplain3Influences =>
+      'Pollen season, allergen exposure and medicines.';
+
+  @override
+  String get resultUIExplain4What =>
+      'White blood cells involved in immune memory and defence against viruses.';
+
+  @override
+  String get resultUIExplain4Why =>
+      'Higher counts can occur during or after viral infections. Lower counts can occur with severe stress, some infections or medicines.';
+
+  @override
+  String get resultUIExplain4Influences => 'A recent viral infection.';
+
+  @override
+  String get resultUIExplain5What =>
+      'Red blood cell measures: how many cells carry oxygen and what proportion of the blood they occupy.';
+
+  @override
+  String get resultUIExplain5Why =>
+      'Higher values can occur with dehydration, smoking, living at altitude or other conditions. Lower values are more often associated with anaemia.';
+
+  @override
+  String get resultUIExplain5Influences =>
+      'Fluid intake the day before and smoking.';
+
+  @override
+  String get resultUIExplain6What =>
+      'Blood sugar at the time the sample was taken.';
+
+  @override
+  String get resultUIExplain6Why =>
+      'Higher values can occur after eating, with stress, carbohydrate metabolism disorders or certain medicines, including hormonal medicines.';
+
+  @override
+  String get resultUIExplain6Influences =>
+      'Food or sweet drinks before the test, stress, illness and medicines.';
+
+  @override
+  String get resultUIExplain7What =>
+      'Glycated haemoglobin reflects average blood sugar over roughly the previous three months.';
+
+  @override
+  String get resultUIExplain7Why =>
+      'Higher values are associated with higher blood sugar over recent months. Anaemia and some red blood cell characteristics can affect the result.';
+
+  @override
+  String get resultUIExplain7Influences =>
+      'Eating on the day of the test has little effect.';
+
+  @override
+  String get resultUIExplain8What =>
+      'A pancreatic hormone that helps cells take up sugar.';
+
+  @override
+  String get resultUIExplain8Why =>
+      'Higher fasting values can occur with reduced tissue sensitivity to insulin, excess weight or certain medicines.';
+
+  @override
+  String get resultUIExplain8Influences =>
+      'The sample must be fasting; food beforehand can substantially change the result.';
+
+  @override
+  String get resultUIExplain9What =>
+      'An index calculated from fasting glucose and insulin, reflecting tissue sensitivity to insulin.';
+
+  @override
+  String get resultUIExplain9Why =>
+      'Higher values indicate reduced insulin sensitivity. The index is calculated only from fasting samples.';
+
+  @override
+  String get resultUIExplain9Influences =>
+      'A non-fasting sample makes the index unreliable.';
+
+  @override
+  String get resultUIExplain10What =>
+      'Low-density lipoprotein cholesterol, often called “bad” cholesterol.';
+
+  @override
+  String get resultUIExplain10Why =>
+      'Higher values are associated with atherosclerosis risk. Diet, heredity, weight and thyroid function affect the level. Individual targets are determined by a doctor.';
+
+  @override
+  String get resultUIExplain10Influences =>
+      'Fatty food the day before has little effect, but the sample is usually taken fasting.';
+
+  @override
+  String get resultUIExplain11What =>
+      'High-density lipoprotein cholesterol, often called “good” cholesterol: it helps remove cholesterol from blood vessels.';
+
+  @override
+  String get resultUIExplain11Why =>
+      'Lower values can occur with low physical activity, smoking, excess weight or carbohydrate metabolism disorders.';
+
+  @override
+  String get resultUIExplain11Influences => 'Smoking and physical activity.';
+
+  @override
+  String get resultUIExplain12What =>
+      'Total blood cholesterol or its non-HDL fraction.';
+
+  @override
+  String get resultUIExplain12Why =>
+      'It is assessed together with the other lipid profile results. A doctor determines the target value.';
+
+  @override
+  String get resultUIExplain12Influences =>
+      'The sample is usually taken fasting.';
+
+  @override
+  String get resultUIExplain13What =>
+      'Fats that the body uses as an energy reserve.';
+
+  @override
+  String get resultUIExplain13Why =>
+      'Higher values can occur after food or alcohol, with excess weight, carbohydrate metabolism disorders or certain medicines.';
+
+  @override
+  String get resultUIExplain13Influences =>
+      'Food and alcohol over the previous one to two days have a strong effect; the sample is taken fasting.';
+
+  @override
+  String get resultUIExplain14What =>
+      'The amount of serum iron at the time the sample was taken.';
+
+  @override
+  String get resultUIExplain14Why =>
+      'Levels vary substantially during the day and with food, so one value provides little context. It is assessed together with ferritin and other iron measures.';
+
+  @override
+  String get resultUIExplain14Influences =>
+      'Time of day, food and iron medicines.';
+
+  @override
+  String get resultUIExplain15What => 'A protein that stores iron.';
+
+  @override
+  String get resultUIExplain15Why =>
+      'Lower values usually reflect reduced iron stores. Higher values can occur with iron excess or inflammation, so high ferritin is assessed alongside other results.';
+
+  @override
+  String get resultUIExplain15Influences => 'Recent illness or inflammation.';
+
+  @override
+  String get resultUIExplain16What =>
+      'Antibodies associated with allergic reactions.';
+
+  @override
+  String get resultUIExplain16Why =>
+      'Results are assessed alongside symptoms: both a high value without symptoms and a normal value with symptoms can occur.';
+
+  @override
+  String get resultUIExplain16Influences =>
+      'Anti-allergy medicines usually do not interfere with the blood test.';
+
+  @override
+  String get resultUIExplain17What =>
+      'An end product of purine metabolism, removed by the kidneys.';
+
+  @override
+  String get resultUIExplain17Why =>
+      'Higher values can occur with a diet high in meat and alcohol, kidney disorders or certain medicines.';
+
+  @override
+  String get resultUIExplain17Influences =>
+      'Meat or alcohol the day before and dehydration.';
+
+  @override
+  String get resultUILatest => 'Latest';
+
+  @override
+  String get resultUIPrevious => 'Previous';
+
+  @override
+  String get resultUIChange => 'Change';
+
+  @override
+  String get resultUIValue => 'Value';
+
+  @override
+  String get resultUIDate => 'Date';
+
+  @override
+  String get resultUILaboratory => 'Laboratory';
+
+  @override
+  String get resultUIOpenBlank => 'Open lab report';
+
+  @override
+  String get resultUIReferenceHelp => 'What does “reference range” mean?';
+
+  @override
+  String get resultUIReferenceBody =>
+      'A reference range is the interval printed next to the result by the laboratory. Being above or below it describes the value and is not a diagnosis. Ranges can differ by laboratory, method, sex and age. Your doctor explains what the result means for you.';
+
+  @override
+  String get resultUIShowReference => 'Laboratory reference range';
+
+  @override
+  String get resultUIExplain => 'Explain this indicator';
+
+  @override
+  String get resultUIExplanation => 'Indicator reference information';
+
+  @override
+  String get resultUIWhat => 'What it measures';
+
+  @override
+  String get resultUIFacts => 'Your data';
+
+  @override
+  String get resultUIWhy =>
+      'General associations with values outside the range';
+
+  @override
+  String get resultUIInfluences => 'What can affect the result';
+
+  @override
+  String get resultUIQuestions => 'Questions to ask your doctor';
+
+  @override
+  String get resultUIQuestionRepeat => 'Should I repeat this test, and when?';
+
+  @override
+  String get resultUIQuestionContext =>
+      'Could my medicines or a recent illness affect the result?';
+
+  @override
+  String get resultUIQuestionMore => 'Are additional tests needed?';
+
+  @override
+  String get resultUIExplainNotice =>
+      'This is reference information, not a diagnosis or treatment recommendation. Your doctor explains what the result means for you.';
+
+  @override
+  String get resultUIExplainFallback =>
+      'Discuss a result outside the laboratory reference range with your doctor. It does not by itself mean a disease.';
+
+  @override
+  String get resultUIInfluencesFallback =>
+      'Preparation for the test, recent illness and medicines.';
+
+  @override
+  String get resultUINoExplanation =>
+      'Detailed reference information for this indicator will be added later.';
+
+  @override
+  String get resultUIAddToTests => 'Add to tests to take';
+
+  @override
+  String get resultUIInTests => 'In tests to take';
+
+  @override
+  String get resultUITestsHint => 'Find a nearby laboratory';
+
+  @override
+  String get resultUISelectedHint => 'Select again to remove';
+
+  @override
+  String get resultUIInterpretedBy => 'Reviewed by';
+
+  @override
+  String get resultUIInDoctorSearch => 'In doctor search';
+
+  @override
+  String get resultUIFindLabs => 'Find a laboratory →';
+
+  @override
+  String get resultUIFindDoctors => 'Nearby doctors →';
+
+  @override
+  String get resultUISpecialists =>
+      'Specialists who usually review these tests';
+
+  @override
+  String get resultUIFindNearby => 'Find nearby →';
+
+  @override
+  String get resultUIChooseResult => 'Indicator';
+
+  @override
+  String get resultUIEmptyAdd => 'Add an analysis';
+
+  @override
+  String get resultUINoNumericDelta =>
+      'Changes are not calculated for comparison or qualitative values.';
+
+  @override
+  String get resultUIReferenceDemo => 'Demonstration data';
+
+  @override
+  String resultUILatestFact(String value, String unit, String reference) {
+    return 'Latest result: $value $unit. Laboratory reference range: $reference.';
+  }
+
+  @override
+  String resultUIOutsideCount(int count, int outside) {
+    return 'Of $count samples, $outside are outside the reference range.';
+  }
+
+  @override
+  String resultUIChangeFact(String change) {
+    return 'Change from the previous sample: $change.';
+  }
+
+  @override
+  String resultUIGroupFallback(String group) {
+    return 'An indicator in the “$group” group.';
+  }
+
+  @override
+  String get resultUISpecialtyPhysician => 'Physician';
+
+  @override
+  String get resultUISpecialtyEndocrinologist => 'Endocrinologist';
+
+  @override
+  String get resultUISpecialtyHaematologist => 'Haematologist';
+
+  @override
+  String get resultUISpecialtyCardiologist => 'Cardiologist';
+
+  @override
+  String get resultUISpecialtyGastroenterologist => 'Gastroenterologist';
+
+  @override
+  String get resultUISpecialtyGynaecologist => 'Gynaecologist';
+
+  @override
+  String get resultUISpecialtyNephrologist => 'Nephrologist';
+
+  @override
+  String get resultUISpecialtyAllergist => 'Allergist-immunologist';
+
+  @override
+  String get resultUISpecialtyUrologist => 'Urologist';
+
+  @override
+  String get resultUISpecialtyInfectious => 'Infectious disease specialist';
+
+  @override
+  String get resultUISpecialtyRheumatologist => 'Rheumatologist';
+
+  @override
+  String get resultUISpecialtyOncologist => 'Oncologist';
+
+  @override
+  String get summaryPresetAll => 'All';
+
+  @override
+  String get summaryPresetWithData => 'With data';
+
+  @override
+  String get summaryPresetOutside => 'Outside reference';
+
+  @override
+  String get summaryPresetNone => 'Clear all';
+
+  @override
+  String get summarySelectGroup => 'select all';
+
+  @override
+  String get summaryClearGroup => 'clear';
+
+  @override
+  String get summarySelectionSaveError =>
+      'Could not save the selection. Try saving again.';
+
+  @override
+  String get summarySearchFound => 'Found:';
+
+  @override
+  String summarySearchMore(int count) {
+    return 'And $count more';
+  }
+
+  @override
+  String get accessDemoNotice =>
+      'Access demonstration. Changes below grant no server permissions and send no notifications.';
+
+  @override
+  String get accessMother => 'Mother';
+
+  @override
+  String get accessPatient => 'Patient';
+
+  @override
+  String get accessVisitLink => 'Visit link';
+
+  @override
+  String get accessPermanent => 'Permanent';
+
+  @override
+  String get accessOneDay => 'One-time link, 24 h';
+
+  @override
+  String get accessOpen => 'Open';
+
+  @override
+  String get accessExpired => 'Expired';
+
+  @override
+  String get accessClosed => 'Closed';
+
+  @override
+  String get accessRequested => 'Requested';
+
+  @override
+  String accessOpenedDate(String date) {
+    return 'Access opened: $date';
+  }
+
+  @override
+  String accessClosedDate(String date) {
+    return 'Access closed: $date';
+  }
+
+  @override
+  String accessViewedDate(String date) {
+    return 'Last viewed: $date';
+  }
+
+  @override
+  String accessAnalysisDate(String date) {
+    return 'Latest analysis: $date';
+  }
+
+  @override
+  String get accessDataHidden => 'Data hidden';
+
+  @override
+  String get accessCloseAction => 'Close access';
+
+  @override
+  String get accessReopenAction => 'Reopen';
+
+  @override
+  String get accessViewAction => 'View analyses';
+
+  @override
+  String get accessRequestAction => 'Request access again';
+
+  @override
+  String get accessWaiting => 'Waiting for a response';
+
+  @override
+  String get accessReadOnlyNotice => 'Read only · synthetic example';
+
+  @override
+  String get accessExitView => 'Exit shared view';
+
+  @override
+  String get accessSameDemo =>
+      'All people in this demonstration display the same synthetic data.';
+
+  @override
+  String accessPreviewCount(int count) {
+    return 'Indicators included: $count';
+  }
+
+  @override
+  String get accessPreviewTitle => 'Specialist preview';
+
+  @override
+  String get accessHistoryTab => 'Analyses';
+
+  @override
+  String get accessHeight => 'Height, cm';
+
+  @override
+  String get accessCity => 'City';
+
+  @override
+  String get uploadContextTitle => 'What happened before this test?';
+
+  @override
+  String get uploadContextIntro =>
+      'Context is kept separately from report recognition. Fill it in now or return later. Leave dates you do not remember blank.';
+
+  @override
+  String get uploadContextDemo =>
+      'Synthetic questionnaire preview. These answers are not imported into your medical records.';
+
+  @override
+  String get uploadContextSampleDate => 'Test date · if known';
+
+  @override
+  String get uploadContextRecentIllness =>
+      'Were you ill in the 3 weeks before the test?';
+
+  @override
+  String get uploadContextIllnessName => 'Illness';
+
+  @override
+  String get uploadContextAntibiotics => 'Antibiotics · if taken';
+
+  @override
+  String get uploadContextCurrentMedicines =>
+      'Current medicines and supplements';
+
+  @override
+  String get uploadContextMedicineHint =>
+      'Uncheck medicines you no longer take. Enter the test date above to record the end of a course.';
+
+  @override
+  String get uploadContextNewMedicine => '+ Started a new medicine';
+
+  @override
+  String get uploadContextWeight => 'Current weight';
+
+  @override
+  String get uploadContextWeightValue => 'Weight, kg · optional';
+
+  @override
+  String get uploadContextFasting => 'Was this a fasting test?';
+
+  @override
+  String get uploadContextUnusual => 'Anything unusual beforehand?';
+
+  @override
+  String get uploadContextNote => 'Exercise, alcohol, stress, lack of sleep';
+
+  @override
+  String get uploadContextYes => 'Yes';
+
+  @override
+  String get uploadContextSaveFailed =>
+      'Could not save the draft on this device. Retry before closing.';
+
+  @override
+  String get uploadContextConfirmFailed =>
+      'Could not confirm the context. The draft is kept; review it and retry.';
+
+  @override
+  String get uploadContextConfirmed => 'Context confirmed on this device.';
+
+  @override
+  String get uploadContextDraftNotice =>
+      'Saving a draft does not add records to medical history. Confirmation is a separate action.';
+
+  @override
+  String get uploadContextSaveDraft => 'Save draft';
+
+  @override
+  String get uploadContextDraftSaved => 'Draft saved on this device';
+
+  @override
+  String get uploadContextConfirm => 'Confirm context';
+
+  @override
+  String get visitReasonPreHospital => 'Before hospital admission or surgery';
+
+  @override
+  String get visitReasonOccupational => 'Occupational examination';
+
+  @override
+  String get visitReasonSelf => 'Personal check';
+
+  @override
+  String get visitReasonCustom => 'Custom reason';
+
+  @override
+  String get visitReasonCustomHint => 'For example: a health retreat in March';
+
+  @override
+  String get visitReasonRememberHint =>
+      'Custom reasons are kept so you can choose them with one tap next time.';
+
+  @override
+  String get visitReasonPreviewOnly =>
+      'Reasons in this preview are kept only until the app closes.';
+
+  @override
+  String get visitReasonExplanation =>
+      'Choose why the tests were taken to find results from health retreats, routine examinations or hospital stays.';
+
+  @override
+  String get visitReasonClear => 'Clear reason';
+
+  @override
+  String get uploadContextResume => 'Test context';
+
+  @override
+  String get uploadContextOpenFailed =>
+      'Could not open the context. The attachment remains selected; try again.';
+
+  @override
+  String get resultUIFilterName => 'Filter by name';
+
+  @override
+  String get plannedResultsTitle => 'From your indicator list';
+
+  @override
+  String get plannedResultFind => 'Find';
+
+  @override
+  String get plannedResultRemove => 'Remove from list';
+
+  @override
+  String get resultUIValidityFourteenDays => '14 days';
+
+  @override
+  String get resultUIValidityMonth => '1 month';
+
+  @override
+  String get resultUIValidityCommon =>
+      'usually 10–14 days, sometimes up to 30 for an outpatient appointment';
+
+  @override
+  String get resultUIValidityBiochemistry =>
+      'biochemistry: usually 10–14 days, sometimes up to 30 for an outpatient appointment';
+
+  @override
+  String get resultUIValidityInfections =>
+      'no more than a month before hospital admission; sometimes up to three months for other purposes';
+
+  @override
+  String get resultUIValidityDemo => 'Demonstration reference';
+
+  @override
+  String get resultUIRenewSystem => 'Repeat tests: find nearby laboratories →';
+
+  @override
+  String get resultUIPrimaryCareHelp =>
+      'A physician can help clarify the problem, choose another specialist and plan an examination.';
+
+  @override
+  String get resultUIAlso0 =>
+      'dietitian, cardiologist, neurologist, psychiatrist';
+
+  @override
+  String get resultUIAlsoAlmostAll => 'reviewed by almost all specialists';
+
+  @override
+  String get resultUIAlso2 =>
+      'dietitian, neurologist, phlebologist, ophthalmologist';
+
+  @override
+  String get resultUIAlso3 =>
+      'dietitian, neurologist, psychiatrist, cardiologist';
+
+  @override
+  String get resultUIAlso5 => 'neurologist, orthopedic trauma surgeon';
+
+  @override
+  String get resultUIAlso6 => 'physician, dermatologist, pulmonologist';
+
+  @override
+  String get resultUIAlso7 => 'cardiologist, neurologist, paediatrician';
+
+  @override
+  String get resultUIAlso8 => 'neurologist';
+
+  @override
+  String get resultUIAlso9 => 'rheumatologist, neurologist';
+
+  @override
+  String get resultUIAlso10 => 'surgeon, oncologist, dentist';
+
+  @override
+  String get resultUIAlso12 => 'the treating doctor before surgery, surgeon';
+
+  @override
+  String get resultUIAlso13 => 'neurologist, orthopedic trauma surgeon';
+
+  @override
+  String get resultUIAlso14 =>
+      'neurologist, psychiatrist, surgeon before surgery';
+
+  @override
+  String get resultUIAlso15 => 'surgeon';
+
+  @override
+  String get resultUIHighShort => 'high';
+
+  @override
+  String get resultUILowShort => 'low';
+
+  @override
+  String resultUIValidityDescription(String duration, String details) {
+    return 'The demonstration lists $duration for admission and surgery: $details. The clinic specifies the exact period.';
+  }
+
+  @override
+  String resultUILastSample(String date) {
+    return 'Latest sample: $date.';
+  }
+
+  @override
+  String resultUIAlsoSpecialists(String names) {
+    return 'Also reviewed by: $names.';
+  }
+
+  @override
+  String get summaryPickerTitle => 'Which systems to show';
+
+  @override
+  String summaryPickerCount(int count, int total) {
+    return 'Selected $count of $total. We’ll remember your choice.';
+  }
+
+  @override
+  String get summaryPickerDone => 'Done';
+
+  @override
+  String summaryPickerIndicators(int count) {
+    return '$count measures';
+  }
+
+  @override
+  String get summaryPickerNoData => 'no data';
+
+  @override
+  String get summaryPickerOutside => 'outside reference';
+
+  @override
+  String summaryPickerCountCompact(int count, int total) {
+    return '$count/$total';
+  }
 }

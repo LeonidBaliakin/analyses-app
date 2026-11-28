@@ -59,24 +59,21 @@ class DemoBanner extends StatelessWidget {
         color: p.accentSoft.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: l.demoTitle,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  TextSpan(text: ' ${l.demoIntro}'),
-                ],
-              ),
-              style: const TextStyle(fontSize: 12, height: 1.7),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final text = Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: l.demoTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                TextSpan(text: ' ${l.demoIntro}'),
+              ],
             ),
-          ),
-          const SizedBox(width: 14),
-          FilledButton(
+            style: const TextStyle(fontSize: 12, height: 1.7),
+          );
+          final button = FilledButton(
             onPressed: () {
               final router = GoRouter.of(context);
               if (router.configuration
@@ -87,9 +84,27 @@ class DemoBanner extends StatelessWidget {
                 context.push('/account');
               }
             },
-            child: Text(l.signIn),
-          ),
-        ],
+            child: Text(l.signIn, textAlign: TextAlign.center),
+          );
+          final textScale = MediaQuery.textScalerOf(context).scale(12) / 12;
+          if (constraints.maxWidth < 220 * textScale) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                text,
+                const SizedBox(height: 10),
+                Align(alignment: Alignment.centerRight, child: button),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: text),
+              const SizedBox(width: 14),
+              button,
+            ],
+          );
+        },
       ),
     );
   }
@@ -103,90 +118,132 @@ Future<void> showReferenceSheet(
   bool fullscreen = false,
   bool plainHeader = false,
   Widget? titleWidget,
+  Widget? footer,
+  Future<bool> Function()? beforeClose,
+  EdgeInsetsGeometry contentPadding = const EdgeInsets.fromLTRB(16, 14, 16, 20),
   double maxWidth = 640,
-}) => showDialog<void>(
-  context: context,
-  builder: (context) => Dialog(
-    alignment: MediaQuery.sizeOf(context).width <= 760 && !fullscreen
-        ? Alignment.bottomCenter
-        : Alignment.center,
-    insetPadding: fullscreen || MediaQuery.sizeOf(context).width <= 760
-        ? EdgeInsets.zero
-        : const EdgeInsets.all(24),
-    clipBehavior: Clip.antiAlias,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: fullscreen ? MediaQuery.sizeOf(context).width : maxWidth,
-        maxHeight: MediaQuery.sizeOf(context).height * (fullscreen ? 1 : .92),
-      ),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: fullscreen ? MainAxisSize.max : MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                gradient: orange
-                    ? OrangePalette.orangeGradient
-                    : plainHeader
-                    ? null
-                    : OrangePalette.violetGradient,
-                color: orange
-                    ? null
-                    : plainHeader
-                    ? OrangePalette.of(context).card
-                    : OrangePalette.of(context).accentSoft,
-              ),
-              padding: EdgeInsets.fromLTRB(
-                16,
-                plainHeader ? 9 : 14,
-                16,
-                plainHeader ? 9 : 14,
-              ),
-              child: Row(
+}) async {
+  var closing = false;
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: beforeClose == null,
+    builder: (context) {
+      Future<void> close() async {
+        if (closing) return;
+        closing = true;
+        try {
+          final allowed = beforeClose == null || await beforeClose();
+          if (allowed && context.mounted) Navigator.of(context).pop();
+        } finally {
+          closing = false;
+        }
+      }
+
+      return PopScope<void>(
+        canPop: beforeClose == null,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) close();
+        },
+        child: Dialog(
+          alignment: MediaQuery.sizeOf(context).width <= 760 && !fullscreen
+              ? Alignment.bottomCenter
+              : Alignment.center,
+          insetPadding: fullscreen || MediaQuery.sizeOf(context).width <= 760
+              ? EdgeInsets.zero
+              : const EdgeInsets.all(24),
+          clipBehavior: Clip.antiAlias,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: fullscreen
+                  ? MediaQuery.sizeOf(context).width
+                  : maxWidth,
+              maxHeight:
+                  MediaQuery.sizeOf(context).height * (fullscreen ? 1 : .92),
+            ),
+            child: SafeArea(
+              child: Column(
+                mainAxisSize: fullscreen ? MainAxisSize.max : MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child:
-                        titleWidget ??
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: plainHeader ? 18 : 16,
-                            fontWeight: FontWeight.w800,
-                            color: plainHeader ? null : Colors.white,
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: orange
+                          ? OrangePalette.orangeGradient
+                          : plainHeader
+                          ? null
+                          : OrangePalette.violetGradient,
+                      color: orange
+                          ? null
+                          : plainHeader
+                          ? OrangePalette.of(context).card
+                          : OrangePalette.of(context).accentSoft,
+                    ),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      plainHeader ? 9 : 14,
+                      16,
+                      plainHeader ? 9 : 14,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child:
+                              titleWidget ??
+                              Text(
+                                title,
+                                style: TextStyle(
+                                  fontSize: plainHeader ? 18 : 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: plainHeader ? null : Colors.white,
+                                ),
+                              ),
+                        ),
+                        IconButton(
+                          tooltip: AppLocalizations.of(context).close,
+                          style: IconButton.styleFrom(
+                            backgroundColor: plainHeader
+                                ? OrangePalette.of(context).accentSoft
+                                : Colors.white.withValues(alpha: .18),
+                            minimumSize: const Size(44, 44),
+                            maximumSize: const Size(44, 44),
+                          ),
+                          icon: const Icon(Icons.close, size: 18),
+                          color: plainHeader
+                              ? OrangePalette.of(context).accent
+                              : Colors.white,
+                          onPressed: close,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: contentPadding,
+                      child: child,
+                    ),
+                  ),
+                  if (footer != null)
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                      decoration: BoxDecoration(
+                        color: OrangePalette.of(context).card,
+                        border: Border(
+                          top: BorderSide(
+                            color: OrangePalette.of(context).line,
                           ),
                         ),
-                  ),
-                  IconButton(
-                    tooltip: AppLocalizations.of(context).close,
-                    style: IconButton.styleFrom(
-                      backgroundColor: plainHeader
-                          ? OrangePalette.of(context).accentSoft
-                          : Colors.white.withValues(alpha: .18),
-                      minimumSize: const Size(44, 44),
-                      maximumSize: const Size(44, 44),
+                      ),
+                      child: footer,
                     ),
-                    icon: const Icon(Icons.close, size: 18),
-                    color: plainHeader
-                        ? OrangePalette.of(context).accent
-                        : Colors.white,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
                 ],
               ),
             ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-                child: child,
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
-    ),
-  ),
-);
+      );
+    },
+  );
+}
 
 Future<void> showUnavailable(BuildContext context, String title) =>
     showReferenceSheet(

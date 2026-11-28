@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/app_preferences.dart';
@@ -11,62 +13,130 @@ final class SettingsViewModel extends ChangeNotifier {
   final PreferencesRepository _repository;
   AppPreferences _preferences = const AppPreferences();
   AppPreferences get preferences => _preferences;
-  bool _isBusy = false;
-  bool get isBusy => _isBusy;
+  int _pendingCount = 0;
+  bool get isBusy => _pendingCount > 0;
   SettingsError? _error;
   SettingsError? get error => _error;
   bool _disposed = false;
+  Future<void> _pending = Future.value();
+
+  /// Applies each update to the latest successfully stored snapshot. Capturing
+  /// a copy before an earlier write completes would lose independent choices.
+  Future<bool> _queue(Future<bool> Function() operation) {
+    if (_disposed) return Future.value(false);
+    final completer = Completer<bool>();
+    final wasBusy = isBusy;
+    _pendingCount++;
+    if (!wasBusy) _notify();
+    _pending = _pending.then((_) async {
+      try {
+        completer.complete(_disposed ? false : await operation());
+      } catch (_) {
+        // The queue remains usable after a failed adapter operation.
+        _error = SettingsError.save;
+        completer.complete(false);
+      } finally {
+        _pendingCount--;
+        _notify();
+      }
+    });
+    return completer.future;
+  }
+
+  Future<void> get settled => _pending;
 
   Future<void> load() async {
-    if (_isBusy || _disposed) return;
-    _isBusy = true;
-    _notify();
-    try {
-      _preferences = await _repository.read();
-      _error = null;
-    } on Exception {
-      _error = SettingsError.load;
-    } finally {
-      _isBusy = false;
-      _notify();
-    }
+    await _queue(() async {
+      try {
+        _preferences = await _repository.read();
+        _error = null;
+        return true;
+      } catch (_) {
+        _error = SettingsError.load;
+        return false;
+      }
+    });
   }
 
-  Future<void> setLanguage(AppLanguage language) =>
-      _save(_preferences.copyWith(language: language));
+  Future<void> setLanguage(AppLanguage language) async {
+    await _save((current) => current.copyWith(language: language));
+  }
 
-  Future<void> setThemeMode(AppThemeMode mode) =>
-      _save(_preferences.copyWith(themeMode: mode));
+  Future<void> setThemeMode(AppThemeMode mode) async {
+    await _save((current) => current.copyWith(themeMode: mode));
+  }
 
-  Future<bool> saveChartVisibility(Map<String, bool> values) async {
-    if (_isBusy || _disposed) return false;
-    await _save(
-      _preferences.copyWith(chartVisibility: Map.unmodifiable(values)),
+  Future<bool> saveChartVisibility(Map<String, bool> values) {
+    final snapshot = Map<String, bool>.unmodifiable(values);
+    return _save((current) => current.copyWith(chartVisibility: snapshot));
+  }
+
+  /// Stores identifiers, never medical source data, in device preferences.
+  Future<bool> setUiSelection(String key, Iterable<String> ids) {
+    if (key.trim().isEmpty) return Future.value(false);
+    final snapshot = ids.where((id) => id.isNotEmpty).toSet().toList()..sort();
+    return _save(
+      (current) => current.copyWith(
+        uiSelections: Map.unmodifiable({
+          ...current.uiSelections,
+          key: List<String>.unmodifiable(snapshot),
+        }),
+      ),
     );
-    return _error == null;
   }
 
-  Future<bool> completeIntroduction() async {
-    if (_preferences.introductionCompleted) return true;
-    await _save(_preferences.copyWith(introductionCompleted: true));
-    return _preferences.introductionCompleted;
+  Future<bool> addUiSelection(String key, Iterable<String> ids) {
+    final snapshot = ids.where((id) => id.isNotEmpty).toSet();
+    if (key.trim().isEmpty) return Future.value(false);
+    return _save((current) {
+      final merged = {...?current.uiSelections[key], ...snapshot}.toList()
+        ..sort();
+      return current.copyWith(
+        uiSelections: Map.unmodifiable({
+          ...current.uiSelections,
+          key: List<String>.unmodifiable(merged),
+        }),
+      );
+    });
   }
 
-  Future<void> _save(AppPreferences next) async {
-    if (_isBusy || _disposed) return;
-    _isBusy = true;
-    _notify();
-    try {
-      await _repository.write(next);
-      _preferences = next;
-      _error = null;
-    } on Exception {
-      _error = SettingsError.save;
-    } finally {
-      _isBusy = false;
-      _notify();
-    }
+  /// Resolves the toggle when its queued turn starts, so rapid commands for
+  /// the same set compose against the latest successfully persisted choices.
+  Future<bool> toggleUiSelection(String key, String id) {
+    if (key.trim().isEmpty || id.isEmpty) return Future.value(false);
+    return _save((current) {
+      final selected = current.uiSelections[key]?.toSet() ?? <String>{};
+      if (!selected.remove(id)) selected.add(id);
+      final ids = selected.toList()..sort();
+      return current.copyWith(
+        uiSelections: Map.unmodifiable({
+          ...current.uiSelections,
+          key: List<String>.unmodifiable(ids),
+        }),
+      );
+    });
   }
+
+  Future<bool> completeIntroduction() => _save(
+    (current) => current.introductionCompleted
+        ? current
+        : current.copyWith(introductionCompleted: true),
+  );
+
+  Future<bool> _save(AppPreferences Function(AppPreferences) update) =>
+      _queue(() async {
+        final next = update(_preferences);
+        if (identical(next, _preferences)) return true;
+        try {
+          await _repository.write(next);
+          _preferences = next;
+          _error = null;
+          return true;
+        } catch (_) {
+          _error = SettingsError.save;
+          return false;
+        }
+      });
 
   void _notify() {
     if (!_disposed) notifyListeners();

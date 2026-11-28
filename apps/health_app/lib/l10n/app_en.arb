@@ -1030,5 +1030,358 @@
   },
   "visitChecklistShare": "Show to a doctor",
   "visitChecklistFind": "Find missing tests",
-  "visitChecklistButton": "Which tests to bring →"
+  "visitChecklistButton": "Which tests to bring →",
+  "resultUIExplain0What": "The total number of white blood cells. They help protect the body against infection and inflammation.",
+  "resultUIExplain0Why": "Higher counts can occur with infection or inflammation, during recovery, after exertion or stress, with smoking or certain medicines, including hormonal medicines. Lower counts can occur with some viral infections or medicines.",
+  "resultUIExplain0Influences": "Recent illness, exertion the day before, eating before the test, smoking and medicines.",
+  "resultUIExplain1What": "The most numerous white blood cells. They respond early to bacterial infection and inflammation.",
+  "resultUIExplain1Why": "Higher counts are often associated with bacterial infection, inflammation, stress, exertion or hormonal medicines. Lower counts can occur with some viral infections and medicines.",
+  "resultUIExplain1Influences": "Recent illness, exertion, smoking and medicines.",
+  "resultUIExplain2What": "White blood cells that remove damaged cells and microbes.",
+  "resultUIExplain2Why": "Higher counts can occur while recovering from infection, with chronic inflammation or other conditions assessed by a doctor.",
+  "resultUIExplain2Influences": "A recent infection.",
+  "resultUIExplain3What": "White blood cells involved in allergic reactions and defence against parasites.",
+  "resultUIExplain3Why": "Higher counts can occur with allergies, including seasonal allergies, asthma, parasitic infections or certain medicines.",
+  "resultUIExplain3Influences": "Pollen season, allergen exposure and medicines.",
+  "resultUIExplain4What": "White blood cells involved in immune memory and defence against viruses.",
+  "resultUIExplain4Why": "Higher counts can occur during or after viral infections. Lower counts can occur with severe stress, some infections or medicines.",
+  "resultUIExplain4Influences": "A recent viral infection.",
+  "resultUIExplain5What": "Red blood cell measures: how many cells carry oxygen and what proportion of the blood they occupy.",
+  "resultUIExplain5Why": "Higher values can occur with dehydration, smoking, living at altitude or other conditions. Lower values are more often associated with anaemia.",
+  "resultUIExplain5Influences": "Fluid intake the day before and smoking.",
+  "resultUIExplain6What": "Blood sugar at the time the sample was taken.",
+  "resultUIExplain6Why": "Higher values can occur after eating, with stress, carbohydrate metabolism disorders or certain medicines, including hormonal medicines.",
+  "resultUIExplain6Influences": "Food or sweet drinks before the test, stress, illness and medicines.",
+  "resultUIExplain7What": "Glycated haemoglobin reflects average blood sugar over roughly the previous three months.",
+  "resultUIExplain7Why": "Higher values are associated with higher blood sugar over recent months. Anaemia and some red blood cell characteristics can affect the result.",
+  "resultUIExplain7Influences": "Eating on the day of the test has little effect.",
+  "resultUIExplain8What": "A pancreatic hormone that helps cells take up sugar.",
+  "resultUIExplain8Why": "Higher fasting values can occur with reduced tissue sensitivity to insulin, excess weight or certain medicines.",
+  "resultUIExplain8Influences": "The sample must be fasting; food beforehand can substantially change the result.",
+  "resultUIExplain9What": "An index calculated from fasting glucose and insulin, reflecting tissue sensitivity to insulin.",
+  "resultUIExplain9Why": "Higher values indicate reduced insulin sensitivity. The index is calculated only from fasting samples.",
+  "resultUIExplain9Influences": "A non-fasting sample makes the index unreliable.",
+  "resultUIExplain10What": "Low-density lipoprotein cholesterol, often called “bad” cholesterol.",
+  "resultUIExplain10Why": "Higher values are associated with atherosclerosis risk. Diet, heredity, weight and thyroid function affect the level. Individual targets are determined by a doctor.",
+  "resultUIExplain10Influences": "Fatty food the day before has little effect, but the sample is usually taken fasting.",
+  "resultUIExplain11What": "High-density lipoprotein cholesterol, often called “good” cholesterol: it helps remove cholesterol from blood vessels.",
+  "resultUIExplain11Why": "Lower values can occur with low physical activity, smoking, excess weight or carbohydrate metabolism disorders.",
+  "resultUIExplain11Influences": "Smoking and physical activity.",
+  "resultUIExplain12What": "Total blood cholesterol or its non-HDL fraction.",
+  "resultUIExplain12Why": "It is assessed together with the other lipid profile results. A doctor determines the target value.",
+  "resultUIExplain12Influences": "The sample is usually taken fasting.",
+  "resultUIExplain13What": "Fats that the body uses as an energy reserve.",
+  "resultUIExplain13Why": "Higher values can occur after food or alcohol, with excess weight, carbohydrate metabolism disorders or certain medicines.",
+  "resultUIExplain13Influences": "Food and alcohol over the previous one to two days have a strong effect; the sample is taken fasting.",
+  "resultUIExplain14What": "The amount of serum iron at the time the sample was taken.",
+  "resultUIExplain14Why": "Levels vary substantially during the day and with food, so one value provides little context. It is assessed together with ferritin and other iron measures.",
+  "resultUIExplain14Influences": "Time of day, food and iron medicines.",
+  "resultUIExplain15What": "A protein that stores iron.",
+  "resultUIExplain15Why": "Lower values usually reflect reduced iron stores. Higher values can occur with iron excess or inflammation, so high ferritin is assessed alongside other results.",
+  "resultUIExplain15Influences": "Recent illness or inflammation.",
+  "resultUIExplain16What": "Antibodies associated with allergic reactions.",
+  "resultUIExplain16Why": "Results are assessed alongside symptoms: both a high value without symptoms and a normal value with symptoms can occur.",
+  "resultUIExplain16Influences": "Anti-allergy medicines usually do not interfere with the blood test.",
+  "resultUIExplain17What": "An end product of purine metabolism, removed by the kidneys.",
+  "resultUIExplain17Why": "Higher values can occur with a diet high in meat and alcohol, kidney disorders or certain medicines.",
+  "resultUIExplain17Influences": "Meat or alcohol the day before and dehydration.",
+  "resultUILatest": "Latest",
+  "resultUIPrevious": "Previous",
+  "resultUIChange": "Change",
+  "resultUIValue": "Value",
+  "resultUIDate": "Date",
+  "resultUILaboratory": "Laboratory",
+  "resultUIOpenBlank": "Open lab report",
+  "resultUIReferenceHelp": "What does “reference range” mean?",
+  "resultUIReferenceBody": "A reference range is the interval printed next to the result by the laboratory. Being above or below it describes the value and is not a diagnosis. Ranges can differ by laboratory, method, sex and age. Your doctor explains what the result means for you.",
+  "resultUIShowReference": "Laboratory reference range",
+  "resultUIExplain": "Explain this indicator",
+  "resultUIExplanation": "Indicator reference information",
+  "resultUIWhat": "What it measures",
+  "resultUIFacts": "Your data",
+  "resultUIWhy": "General associations with values outside the range",
+  "resultUIInfluences": "What can affect the result",
+  "resultUIQuestions": "Questions to ask your doctor",
+  "resultUIQuestionRepeat": "Should I repeat this test, and when?",
+  "resultUIQuestionContext": "Could my medicines or a recent illness affect the result?",
+  "resultUIQuestionMore": "Are additional tests needed?",
+  "resultUIExplainNotice": "This is reference information, not a diagnosis or treatment recommendation. Your doctor explains what the result means for you.",
+  "resultUIExplainFallback": "Discuss a result outside the laboratory reference range with your doctor. It does not by itself mean a disease.",
+  "resultUIInfluencesFallback": "Preparation for the test, recent illness and medicines.",
+  "resultUINoExplanation": "Detailed reference information for this indicator will be added later.",
+  "resultUIAddToTests": "Add to tests to take",
+  "resultUIInTests": "In tests to take",
+  "resultUITestsHint": "Find a nearby laboratory",
+  "resultUISelectedHint": "Select again to remove",
+  "resultUIInterpretedBy": "Reviewed by",
+  "resultUIInDoctorSearch": "In doctor search",
+  "resultUIFindLabs": "Find a laboratory →",
+  "resultUIFindDoctors": "Nearby doctors →",
+  "resultUISpecialists": "Specialists who usually review these tests",
+  "resultUIFindNearby": "Find nearby →",
+  "resultUIChooseResult": "Indicator",
+  "resultUIEmptyAdd": "Add an analysis",
+  "resultUINoNumericDelta": "Changes are not calculated for comparison or qualitative values.",
+  "resultUIReferenceDemo": "Demonstration data",
+  "resultUILatestFact": "Latest result: {value} {unit}. Laboratory reference range: {reference}.",
+  "@resultUILatestFact": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUIOutsideCount": "Of {count} samples, {outside} are outside the reference range.",
+  "@resultUIOutsideCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "outside": {
+        "type": "int"
+      }
+    }
+  },
+  "resultUIChangeFact": "Change from the previous sample: {change}.",
+  "@resultUIChangeFact": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUIGroupFallback": "An indicator in the “{group}” group.",
+  "@resultUIGroupFallback": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUISpecialtyPhysician": "Physician",
+  "resultUISpecialtyEndocrinologist": "Endocrinologist",
+  "resultUISpecialtyHaematologist": "Haematologist",
+  "resultUISpecialtyCardiologist": "Cardiologist",
+  "resultUISpecialtyGastroenterologist": "Gastroenterologist",
+  "resultUISpecialtyGynaecologist": "Gynaecologist",
+  "resultUISpecialtyNephrologist": "Nephrologist",
+  "resultUISpecialtyAllergist": "Allergist-immunologist",
+  "resultUISpecialtyUrologist": "Urologist",
+  "resultUISpecialtyInfectious": "Infectious disease specialist",
+  "resultUISpecialtyRheumatologist": "Rheumatologist",
+  "resultUISpecialtyOncologist": "Oncologist",
+  "summaryPresetAll": "All",
+  "summaryPresetWithData": "With data",
+  "summaryPresetOutside": "Outside reference",
+  "summaryPresetNone": "Clear all",
+  "summarySelectGroup": "select all",
+  "summaryClearGroup": "clear",
+  "summarySelectionSaveError": "Could not save the selection. Try saving again.",
+  "summarySearchFound": "Found:",
+  "summarySearchMore": "And {count} more",
+  "@summarySearchMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accessDemoNotice": "Access demonstration. Changes below grant no server permissions and send no notifications.",
+  "accessMother": "Mother",
+  "accessPatient": "Patient",
+  "accessVisitLink": "Visit link",
+  "accessPermanent": "Permanent",
+  "accessOneDay": "One-time link, 24 h",
+  "accessOpen": "Open",
+  "accessExpired": "Expired",
+  "accessClosed": "Closed",
+  "accessRequested": "Requested",
+  "accessOpenedDate": "Access opened: {date}",
+  "@accessOpenedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accessClosedDate": "Access closed: {date}",
+  "@accessClosedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accessViewedDate": "Last viewed: {date}",
+  "@accessViewedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accessAnalysisDate": "Latest analysis: {date}",
+  "@accessAnalysisDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accessDataHidden": "Data hidden",
+  "accessCloseAction": "Close access",
+  "accessReopenAction": "Reopen",
+  "accessViewAction": "View analyses",
+  "accessRequestAction": "Request access again",
+  "accessWaiting": "Waiting for a response",
+  "accessReadOnlyNotice": "Read only · synthetic example",
+  "accessExitView": "Exit shared view",
+  "accessSameDemo": "All people in this demonstration display the same synthetic data.",
+  "accessPreviewCount": "Indicators included: {count}",
+  "@accessPreviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accessPreviewTitle": "Specialist preview",
+  "accessHistoryTab": "Analyses",
+  "accessHeight": "Height, cm",
+  "accessCity": "City",
+  "uploadContextTitle": "What happened before this test?",
+  "uploadContextIntro": "Context is kept separately from report recognition. Fill it in now or return later. Leave dates you do not remember blank.",
+  "uploadContextDemo": "Synthetic questionnaire preview. These answers are not imported into your medical records.",
+  "uploadContextSampleDate": "Test date · if known",
+  "uploadContextRecentIllness": "Were you ill in the 3 weeks before the test?",
+  "uploadContextIllnessName": "Illness",
+  "uploadContextAntibiotics": "Antibiotics · if taken",
+  "uploadContextCurrentMedicines": "Current medicines and supplements",
+  "uploadContextMedicineHint": "Uncheck medicines you no longer take. Enter the test date above to record the end of a course.",
+  "uploadContextNewMedicine": "+ Started a new medicine",
+  "uploadContextWeight": "Current weight",
+  "uploadContextWeightValue": "Weight, kg · optional",
+  "uploadContextFasting": "Was this a fasting test?",
+  "uploadContextUnusual": "Anything unusual beforehand?",
+  "uploadContextNote": "Exercise, alcohol, stress, lack of sleep",
+  "uploadContextYes": "Yes",
+  "uploadContextSaveFailed": "Could not save the draft on this device. Retry before closing.",
+  "uploadContextConfirmFailed": "Could not confirm the context. The draft is kept; review it and retry.",
+  "uploadContextConfirmed": "Context confirmed on this device.",
+  "uploadContextDraftNotice": "Saving a draft does not add records to medical history. Confirmation is a separate action.",
+  "uploadContextSaveDraft": "Save draft",
+  "uploadContextDraftSaved": "Draft saved on this device",
+  "uploadContextConfirm": "Confirm context",
+  "visitReasonPreHospital": "Before hospital admission or surgery",
+  "visitReasonOccupational": "Occupational examination",
+  "visitReasonSelf": "Personal check",
+  "visitReasonCustom": "Custom reason",
+  "visitReasonCustomHint": "For example: a health retreat in March",
+  "visitReasonRememberHint": "Custom reasons are kept so you can choose them with one tap next time.",
+  "visitReasonPreviewOnly": "Reasons in this preview are kept only until the app closes.",
+  "visitReasonExplanation": "Choose why the tests were taken to find results from health retreats, routine examinations or hospital stays.",
+  "visitReasonClear": "Clear reason",
+  "uploadContextResume": "Test context",
+  "uploadContextOpenFailed": "Could not open the context. The attachment remains selected; try again.",
+  "resultUIFilterName": "Filter by name",
+  "plannedResultsTitle": "From your indicator list",
+  "plannedResultFind": "Find",
+  "plannedResultRemove": "Remove from list",
+  "resultUIValidityFourteenDays": "14 days",
+  "resultUIValidityMonth": "1 month",
+  "resultUIValidityCommon": "usually 10–14 days, sometimes up to 30 for an outpatient appointment",
+  "resultUIValidityBiochemistry": "biochemistry: usually 10–14 days, sometimes up to 30 for an outpatient appointment",
+  "resultUIValidityInfections": "no more than a month before hospital admission; sometimes up to three months for other purposes",
+  "resultUIValidityDemo": "Demonstration reference",
+  "resultUIRenewSystem": "Repeat tests: find nearby laboratories →",
+  "resultUIPrimaryCareHelp": "A physician can help clarify the problem, choose another specialist and plan an examination.",
+  "resultUIAlso0": "dietitian, cardiologist, neurologist, psychiatrist",
+  "resultUIAlsoAlmostAll": "reviewed by almost all specialists",
+  "resultUIAlso2": "dietitian, neurologist, phlebologist, ophthalmologist",
+  "resultUIAlso3": "dietitian, neurologist, psychiatrist, cardiologist",
+  "resultUIAlso5": "neurologist, orthopedic trauma surgeon",
+  "resultUIAlso6": "physician, dermatologist, pulmonologist",
+  "resultUIAlso7": "cardiologist, neurologist, paediatrician",
+  "resultUIAlso8": "neurologist",
+  "resultUIAlso9": "rheumatologist, neurologist",
+  "resultUIAlso10": "surgeon, oncologist, dentist",
+  "resultUIAlso12": "the treating doctor before surgery, surgeon",
+  "resultUIAlso13": "neurologist, orthopedic trauma surgeon",
+  "resultUIAlso14": "neurologist, psychiatrist, surgeon before surgery",
+  "resultUIAlso15": "surgeon",
+  "resultUIHighShort": "high",
+  "resultUILowShort": "low",
+  "resultUIValidityDescription": "The demonstration lists {duration} for admission and surgery: {details}. The clinic specifies the exact period.",
+  "@resultUIValidityDescription": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUILastSample": "Latest sample: {date}.",
+  "@resultUILastSample": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUIAlsoSpecialists": "Also reviewed by: {names}.",
+  "@resultUIAlsoSpecialists": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryPickerTitle": "Which systems to show",
+  "summaryPickerCount": "Selected {count} of {total}. We’ll remember your choice.",
+  "summaryPickerDone": "Done",
+  "summaryPickerIndicators": "{count} measures",
+  "summaryPickerNoData": "no data",
+  "summaryPickerOutside": "outside reference",
+  "@summaryPickerCount": {
+    "description": "Sticky system-picker footer; selection is saved on each change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@summaryPickerIndicators": {
+    "description": "Compact system-picker subtitle for a system with source measures.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@summaryPickerTitle": {
+    "description": "System picker modal title from index.html openSysPick."
+  },
+  "summaryPickerCountCompact": "{count}/{total}",
+  "@summaryPickerCountCompact": {
+    "description": "Compact visible count for narrow or large-text system picker. The full saved-selection message remains its semantic label.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

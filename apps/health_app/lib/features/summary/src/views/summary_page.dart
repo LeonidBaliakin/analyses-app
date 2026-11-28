@@ -9,6 +9,7 @@ import '../../../../presentation/reference_widgets.dart';
 import '../../../results/results.dart';
 import '../../../profile/profile.dart';
 import '../view_models/summary_view_model.dart';
+import '../view_models/summary_search.dart';
 
 class SummaryPage extends StatefulWidget {
   const SummaryPage({
@@ -17,9 +18,15 @@ class SummaryPage extends StatefulWidget {
     this.onStartIntroduction,
     this.onPrintSystems,
     this.onAddEvent,
+    this.initialVisibleSystems,
+    this.saveVisibleSystems,
+    this.onOpenSearchResult,
     super.key,
   });
   final DemoCatalog catalog;
+  final Iterable<int>? initialVisibleSystems;
+  final Future<bool> Function(Set<int>)? saveVisibleSystems;
+  final ValueChanged<String>? onOpenSearchResult;
   final VoidCallback onOpenHistory;
   final ValueChanged<Set<int>>? onPrintSystems;
   final VoidCallback? onStartIntroduction, onAddEvent;
@@ -28,7 +35,11 @@ class SummaryPage extends StatefulWidget {
 }
 
 class _SummaryPageState extends State<SummaryPage> {
-  final model = SummaryViewModel();
+  late final model = SummaryViewModel(
+    systemIds: widget.catalog.systems.map((s) => s.id),
+    initialVisible: widget.initialVisibleSystems,
+    saveSelection: widget.saveVisibleSystems,
+  );
   @override
   void dispose() {
     model.dispose();
@@ -46,12 +57,19 @@ class _SummaryPageState extends State<SummaryPage> {
         children: [
           LayoutBuilder(
             builder: (context, c) {
+              final singleColumn =
+                  c.maxWidth < 300 ||
+                  MediaQuery.textScalerOf(context).scale(14) > 19;
               final cards = [
-                _LatestVisit(catalog: d, width: (c.maxWidth - 10) / 2 - 22),
+                _LatestVisit(
+                  catalog: d,
+                  width: singleColumn
+                      ? c.maxWidth - 22
+                      : (c.maxWidth - 10) / 2 - 22,
+                ),
                 _VisitEvents(catalog: d, onAddEvent: widget.onAddEvent),
               ];
-              if (c.maxWidth < 300 ||
-                  MediaQuery.textScalerOf(context).scale(14) > 19) {
+              if (singleColumn) {
                 return Column(
                   children: [cards[0], const SizedBox(height: 10), cards[1]],
                 );
@@ -150,6 +168,7 @@ class _SummaryPageState extends State<SummaryPage> {
               ],
             ),
           ),
+          if (model.selectionSaveFailed) _selectionFailure(context),
           const SizedBox(height: 14),
           Align(
             alignment: Alignment.centerLeft,
@@ -203,6 +222,9 @@ class _SummaryPageState extends State<SummaryPage> {
                           system: system,
                           section: section,
                           catalog: d,
+                          query: model.query,
+                          matches: _matches(system),
+                          onOpenResult: widget.onOpenSearchResult,
                           onTap: model.selecting
                               ? () => model.togglePrintSystem(system.id)
                               : null,
@@ -263,68 +285,192 @@ class _SummaryPageState extends State<SummaryPage> {
     );
   }
 
-  void _choose(BuildContext context) {
+  Widget _selectionFailure(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          l.summarySelectionSaveError,
+          style: TextStyle(fontSize: 12, color: OrangePalette.of(context).red),
+        ),
+        TextButton(onPressed: model.retrySelectionSave, child: Text(l.retry)),
+      ],
+    );
+  }
+
+  void _choose(BuildContext context) {
+    final l = AppLocalizations.of(context), catalog = widget.catalog;
+    final withData = {
+      for (final s in catalog.systems)
+        if (s.results.isNotEmpty) s.id,
+    };
+    final outside = {
+      for (final s in catalog.systems)
+        if (s.results.any((r) => r.status == 'high' || r.status == 'low')) s.id,
+    };
     showReferenceSheet(
       context,
-      l.chooseSystems,
-      StatefulBuilder(
-        builder: (context, update) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: 8,
-              children: [
-                TextButton(
-                  onPressed: () {
-                    model.selectSystems(
-                      widget.catalog.systems.map((s) => s.id).toSet(),
-                    );
-                    update(() {});
-                  },
-                  child: Text(l.allSystems),
-                ),
-                TextButton(
-                  onPressed: () {
-                    model.selectSystems({});
-                    update(() {});
-                  },
-                  child: Text(l.clearSelection),
-                ),
-              ],
-            ),
-            for (
-              var section = 0;
-              section < widget.catalog.sections.length;
-              section++
-            ) ...[
-              Text(
-                sectionTitle(context, section),
-                style: const TextStyle(fontWeight: FontWeight.w800),
+      l.summaryPickerTitle,
+      ListenableBuilder(
+        listenable: model,
+        builder: (context, _) {
+          final p = OrangePalette.of(context);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final pair in [
+                    (SummaryPreset.all, l.summaryPresetAll),
+                    (SummaryPreset.withData, l.summaryPresetWithData),
+                    (SummaryPreset.outsideRange, l.summaryPresetOutside),
+                    (SummaryPreset.none, l.summaryPresetNone),
+                  ])
+                    OutlinedButton(
+                      key: ValueKey('summary-preset-${pair.$1.name}'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: p.secondary,
+                        backgroundColor: p.card,
+                        side: BorderSide(color: p.line),
+                        shape: const StadiumBorder(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        minimumSize: const Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.padded,
+                        textStyle: Theme.of(context).textTheme.labelLarge!
+                            .copyWith(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      onPressed: () => model.selectPreset(
+                        pair.$1,
+                        withData: withData,
+                        outsideRange: outside,
+                      ),
+                      child: Text(pair.$2),
+                    ),
+                ],
               ),
-              for (final id in widget.catalog.sections[section])
-                CheckboxListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(systemTitle(context, id)),
-                  value: model.visible.contains(id),
-                  onChanged: (_) {
-                    final ids = model.visible.toSet();
-                    if (!ids.remove(id)) ids.add(id);
-                    model.selectSystems(ids);
-                    update(() {});
-                  },
+              const SizedBox(height: 14),
+              for (
+                var section = 0;
+                section < catalog.sections.length;
+                section++
+              )
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: _SystemPickerSection(
+                    section: section,
+                    systems: [
+                      for (final id in catalog.sections[section])
+                        catalog.systems[id],
+                    ],
+                    selected: model.visible,
+                    onToggleGroup: () =>
+                        model.toggleWholeSection(catalog.sections[section]),
+                    onToggle: (id) {
+                      final ids = model.visible.toSet();
+                      if (!ids.remove(id)) ids.add(id);
+                      model.selectSystems(ids);
+                    },
+                  ),
                 ),
+              if (model.selectionSaveFailed) _selectionFailure(context),
             ],
-            FilledButton(
+          );
+        },
+      ),
+      maxWidth: 1040,
+      titleWidget: Text(
+        l.summaryPickerTitle,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
+        ),
+      ),
+      footer: ListenableBuilder(
+        listenable: model,
+        builder: (context, _) => LayoutBuilder(
+          builder: (context, c) {
+            final textScale =
+                MediaQuery.textScalerOf(context).scale(12.5) / 12.5;
+            final compactCount = c.maxWidth < 240 * textScale;
+            final countLabel = l.summaryPickerCount(
+              model.visible.length,
+              catalog.systems.length,
+            );
+            final count = Text(
+              compactCount
+                  ? l.summaryPickerCountCompact(
+                      model.visible.length,
+                      catalog.systems.length,
+                    )
+                  : countLabel,
+              key: const Key('summary-picker-count'),
+              semanticsLabel: countLabel,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: OrangePalette.of(context).secondary,
+              ),
+            );
+            final done = FilledButton(
+              key: const Key('summary-picker-done'),
+              style: FilledButton.styleFrom(
+                padding: EdgeInsets.symmetric(
+                  horizontal: c.maxWidth < 160 ? 8 : 18,
+                  vertical: 9,
+                ),
+              ),
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(l.localSave),
-            ),
-          ],
+              child: Text(
+                l.summaryPickerDone,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            );
+            if (c.maxWidth < 320 ||
+                MediaQuery.textScalerOf(context).scale(12.5) > 18) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  count,
+                  const SizedBox(height: 8),
+                  if (compactCount)
+                    done
+                  else
+                    Align(alignment: Alignment.centerRight, child: done),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: count),
+                const SizedBox(width: 10),
+                done,
+              ],
+            );
+          },
         ),
       ),
     );
   }
+
+  List<DemoResult> _matches(DemoSystem system) => model.query.isEmpty
+      ? const []
+      : system.results
+            .where((r) => SummarySearch.matches(r.name, model.query))
+            .toList(growable: false);
 
   List<DemoSystem> _systems(BuildContext context, int section) => widget
       .catalog
@@ -334,11 +480,268 @@ class _SummaryPageState extends State<SummaryPage> {
       .where(
         (s) =>
             model.query.isEmpty ||
-            '${systemTitle(context, s.id)} ${systemSubtitle(context, s.id)} ${s.results.map((r) => r.name).join(' ')}'
-                .toLowerCase()
-                .contains(model.query),
+            _matches(s).isNotEmpty ||
+            SummarySearch.matches(
+              '${systemTitle(context, s.id)} ${systemSubtitle(context, s.id)}',
+              model.query,
+            ),
       )
-      .toList();
+      .toList(growable: false);
+}
+
+class _SystemPickerSection extends StatelessWidget {
+  const _SystemPickerSection({
+    required this.section,
+    required this.systems,
+    required this.selected,
+    required this.onToggleGroup,
+    required this.onToggle,
+  });
+  final int section;
+  final List<DemoSystem> systems;
+  final Set<int> selected;
+  final VoidCallback onToggleGroup;
+  final ValueChanged<int> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context),
+        p = OrangePalette.of(context),
+        color = OrangePalette.systemColors[section];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, c) {
+            final title = Row(
+              children: [
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    sectionTitle(context, section),
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            );
+            final action = TextButton(
+              key: ValueKey('summary-group-$section'),
+              style: TextButton.styleFrom(
+                foregroundColor: p.accent,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                minimumSize: const Size(0, 32),
+                textStyle: Theme.of(context).textTheme.labelLarge!
+                    .copyWith(fontSize: 12.5),
+              ),
+              onPressed: onToggleGroup,
+              child: Text(
+                systems.every((s) => selected.contains(s.id))
+                    ? l.summaryClearGroup
+                    : l.summarySelectGroup,
+              ),
+            );
+            if (c.maxWidth < 280 ||
+                MediaQuery.textScalerOf(context).scale(13.5) > 20) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [title, action],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: title),
+                const SizedBox(width: 8),
+                action,
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, c) {
+            final compact = c.maxWidth <= 620;
+            final largeText = MediaQuery.textScalerOf(context).scale(13) > 18.2;
+            final columns = c.maxWidth < 280 || largeText
+                ? 1
+                : compact
+                ? 2
+                : ((c.maxWidth + 8) / 218).floor().clamp(1, 4);
+            return Column(
+              children: [
+                for (var row = 0; row < systems.length; row += columns) ...[
+                  if (row > 0) const SizedBox(height: 8),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var column = 0; column < columns; column++) ...[
+                          if (column > 0) const SizedBox(width: 8),
+                          Expanded(
+                            child: row + column >= systems.length
+                                ? const SizedBox.shrink()
+                                : _SystemPickerCard(
+                                    system: systems[row + column],
+                                    selected: selected.contains(
+                                      systems[row + column].id,
+                                    ),
+                                    color: color,
+                                    compact: compact,
+                                    onTap: () =>
+                                        onToggle(systems[row + column].id),
+                                  ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _SystemPickerCard extends StatelessWidget {
+  const _SystemPickerCard({
+    required this.system,
+    required this.selected,
+    required this.color,
+    required this.compact,
+    required this.onTap,
+  });
+  final DemoSystem system;
+  final bool selected, compact;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = OrangePalette.of(context),
+        l = AppLocalizations.of(context),
+        empty = system.results.isEmpty,
+        outside = system.results.any(
+          (r) => r.status == 'high' || r.status == 'low',
+        );
+    return Semantics(
+      key: ValueKey('summary-choice-${system.id}'),
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected
+            ? Color.alphaBlend(color.withValues(alpha: .07), p.card)
+            : p.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            width: 1.5,
+            color: selected
+                ? Color.alphaBlend(color.withValues(alpha: .55), p.card)
+                : p.line,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 8 : 10,
+              vertical: 8,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: compact ? 28 : 34,
+                  height: compact ? 28 : 34,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: selected
+                        ? empty
+                              ? Color.alphaBlend(
+                                  color.withValues(alpha: .45),
+                                  p.card,
+                                )
+                              : color
+                        : Color.lerp(p.line, p.muted, .32),
+                  ),
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: SvgPicture.asset(
+                        'assets/icons/${system.icon}.svg',
+                        width: compact ? 22 : 26,
+                        height: compact ? 22 : 26,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: compact ? 8 : 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        systemTitle(context, system.id),
+                        style: TextStyle(
+                          fontSize: compact ? 12 : 13,
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                          color: selected ? p.ink : p.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        empty
+                            ? l.summaryPickerNoData
+                            : outside
+                            ? l.summaryPickerOutside
+                            : l.summaryPickerIndicators(system.results.length),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: outside ? p.red : p.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!compact) ...[
+                  const SizedBox(width: 10),
+                  Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: selected ? color : null,
+                      border: Border.all(
+                        color: selected ? color : p.line,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: selected
+                        ? const Icon(Icons.check, size: 13, color: Colors.white)
+                        : null,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _LatestVisit extends StatelessWidget {
@@ -578,40 +981,42 @@ class _VisitEvents extends StatelessWidget {
             ),
           const SizedBox(height: 10),
           const Divider(),
-          Row(
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 36),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    onPressed: () => showDemoActivity(context, catalog),
-                    child: Text(
-                      '${l.moreEvents} ${catalog.eventLabels.length - (MediaQuery.sizeOf(context).width <= 540 ? 5 : 3)}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        decoration: TextDecoration.underline,
-                      ),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                TextButton(
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 36),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () => showDemoActivity(context, catalog),
+                  child: Text(
+                    '${l.moreEvents} ${catalog.eventLabels.length - (MediaQuery.sizeOf(context).width <= 540 ? 5 : 3)}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      decoration: TextDecoration.underline,
                     ),
                   ),
                 ),
-              ),
-              TextButton(
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  foregroundColor: const Color(0xFF913B0C),
-                  minimumSize: const Size(0, 36),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                TextButton(
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    foregroundColor: const Color(0xFF913B0C),
+                    minimumSize: const Size(0, 36),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed:
+                      onAddEvent ??
+                      () => showDemoEventCapture(context, catalog),
+                  child: Text(l.addShort, style: const TextStyle(fontSize: 11)),
                 ),
-                onPressed:
-                    onAddEvent ?? () => showDemoEventCapture(context, catalog),
-                child: Text(l.addShort, style: const TextStyle(fontSize: 11)),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -625,8 +1030,14 @@ class _SystemTile extends StatelessWidget {
     required this.section,
     required this.catalog,
     this.onTap,
+    this.query = '',
+    this.matches = const [],
+    this.onOpenResult,
   });
   final VoidCallback? onTap;
+  final String query;
+  final List<DemoResult> matches;
+  final ValueChanged<String>? onOpenResult;
   final DemoSystem system;
   final int section;
   final DemoCatalog catalog;
@@ -652,7 +1063,17 @@ class _SystemTile extends StatelessWidget {
               background: empty ? p.paper : p.orangeSoft,
             )
           : null,
-      onTap: onTap ?? () => showSystemResults(context, catalog, system),
+      onTap:
+          onTap ??
+          () {
+            if (matches.isEmpty) {
+              showSystemResults(context, catalog, system);
+            } else if (onOpenResult != null) {
+              onOpenResult!(matches.first.id);
+            } else {
+              showResultDetails(context, catalog, matches.first);
+            }
+          },
       footer: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -680,8 +1101,57 @@ class _SystemTile extends StatelessWidget {
                 ? p.redSoft
                 : p.greenSoft,
           ),
+          if (matches.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              l.summarySearchFound,
+              style: TextStyle(fontSize: 11, color: p.muted),
+            ),
+            for (final match in matches.take(3))
+              _MatchedResultName(text: match.name, query: query),
+            if (matches.length > 3)
+              Text(
+                l.summarySearchMore(matches.length - 3),
+                style: TextStyle(fontSize: 11, color: p.muted),
+              ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _MatchedResultName extends StatelessWidget {
+  const _MatchedResultName({required this.text, required this.query});
+  final String text, query;
+  @override
+  Widget build(BuildContext context) {
+    final p = OrangePalette.of(context),
+        hits = SummarySearch.highlights(text, query),
+        spans = <TextSpan>[];
+    var cursor = 0;
+    for (final hit in hits) {
+      if (hit.$1 > cursor) {
+        spans.add(TextSpan(text: text.substring(cursor, hit.$1)));
+      }
+      spans.add(
+        TextSpan(
+          text: text.substring(hit.$1, hit.$2),
+          style: TextStyle(
+            backgroundColor: p.accentSoft,
+            color: p.accent,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      );
+      cursor = hit.$2;
+    }
+    if (cursor < text.length) spans.add(TextSpan(text: text.substring(cursor)));
+    return Text.rich(
+      TextSpan(children: spans),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: 11.5, color: p.secondary),
     );
   }
 }

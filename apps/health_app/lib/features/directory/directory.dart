@@ -5,6 +5,7 @@ import 'package:provider_directory/provider_directory.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../presentation/reference_widgets.dart';
+import '../../presentation/planned_results.dart';
 import '../device_access/device_access.dart';
 import 'src/directory_view_model.dart';
 
@@ -122,6 +123,10 @@ class _DirectoryPageState extends State<DirectoryPage> {
         );
       }
       final hits = model.hits(doctors: widget.doctors);
+      final planned =
+          PlannedResultsScope.maybeOf(context)
+              ?.items(context, widget.doctors) ??
+          const <PlannedResult>[];
       return ReferencePage(
         children: [
           PaperCard(
@@ -226,13 +231,34 @@ class _DirectoryPageState extends State<DirectoryPage> {
                       ),
                       StatusPill(
                         label:
-                            '${widget.doctors ? model.specialtyIds.length : model.testIds.length}',
+                            '${(widget.doctors ? model.specialtyIds.length : model.testIds.length) + planned.length}',
                         color: p.accent,
                         background: p.accentSoft,
                       ),
                     ],
                   ),
                   children: [
+                    if (planned.isNotEmpty) ...[
+                      Text(
+                        l.plannedResultsTitle,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: p.muted,
+                        ),
+                      ),
+                      for (final item in planned)
+                        _PlannedResultRow(
+                          item: item,
+                          onFind: () => item.onFind != null
+                              ? item.onFind!()
+                              : model.setQuery(
+                                  item.label,
+                                  doctors: widget.doctors,
+                                ),
+                        ),
+                      const Divider(),
+                    ],
                     Wrap(
                       spacing: 6,
                       runSpacing: 6,
@@ -264,6 +290,29 @@ class _DirectoryPageState extends State<DirectoryPage> {
                     ),
                   ],
                 ),
+                if (model.selectionSaveFailed)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            l.summarySelectionSaveError,
+                            style: TextStyle(color: p.red, fontSize: 12),
+                          ),
+                          TextButton(
+                            key: const Key('directory-retry-selection'),
+                            onPressed: model.retrySelectionSave,
+                            child: Text(l.retry),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 if (widget.doctors && widget.loadChecklists != null)
                   for (final option
                       in model
@@ -719,6 +768,65 @@ class _ProviderCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PlannedResultRow extends StatelessWidget {
+  const _PlannedResultRow({required this.item, required this.onFind});
+  final PlannedResult item;
+  final VoidCallback onFind;
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context), p = OrangePalette.of(context);
+    final actions = Wrap(
+      spacing: 0,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        TextButton(
+          key: ValueKey('planned-find-${item.id}'),
+          onPressed: onFind,
+          child: Text(l.plannedResultFind),
+        ),
+        IconButton(
+          key: ValueKey('planned-remove-${item.id}'),
+          tooltip: l.plannedResultRemove,
+          onPressed: item.onRemove,
+          icon: const Icon(Icons.close, size: 17),
+        ),
+      ],
+    );
+    return Container(
+      key: ValueKey('planned-result-${item.id}'),
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: p.paper,
+        border: Border.all(color: p.line),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final label = Text(
+            item.label,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          );
+          return c.maxWidth < 280 ||
+                  MediaQuery.textScalerOf(context).scale(12) > 18
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [label, actions],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: label),
+                    const SizedBox(width: 4),
+                    actions,
+                  ],
+                );
+        },
       ),
     );
   }
