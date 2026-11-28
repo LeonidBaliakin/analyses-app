@@ -19,13 +19,21 @@ final class SharedPreferencesRepository implements PreferencesRepository {
         !AppLanguage.values.any((item) => item.name == decoded['language']) ||
         !AppThemeMode.values.any((item) => item.name == decoded['themeMode']) ||
         (decoded.containsKey('introductionCompleted') &&
-            decoded['introductionCompleted'] is! bool)) {
+            decoded['introductionCompleted'] is! bool) ||
+        (decoded.containsKey('chartVisibility') &&
+            (decoded['chartVisibility'] is! Map ||
+                (decoded['chartVisibility'] as Map).values.any(
+                  (v) => v is! bool,
+                )))) {
       throw const FormatException('Invalid preferences');
     }
     return AppPreferences(
       language: AppLanguage.values.byName(decoded['language'] as String),
       themeMode: AppThemeMode.values.byName(decoded['themeMode'] as String),
       introductionCompleted: decoded['introductionCompleted'] as bool? ?? false,
+      chartVisibility: Map.unmodifiable(
+        Map<String, bool>.from(decoded['chartVisibility'] as Map? ?? {}),
+      ),
     );
   }
 
@@ -36,6 +44,7 @@ final class SharedPreferencesRepository implements PreferencesRepository {
       'language': preferences.language.name,
       'themeMode': preferences.themeMode.name,
       'introductionCompleted': preferences.introductionCompleted,
+      'chartVisibility': preferences.chartVisibility,
     }),
   );
 }

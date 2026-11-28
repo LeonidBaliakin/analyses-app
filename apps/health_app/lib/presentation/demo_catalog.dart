@@ -102,6 +102,8 @@ final class DemoResult {
     this.reference,
     this.status,
     this.points,
+    this.low,
+    this.high,
   );
   factory DemoResult.fromJson(Map<String, dynamic> raw) => DemoResult._(
     '${raw['gi']}-${raw['ri']}',
@@ -113,7 +115,10 @@ final class DemoResult {
     (raw['pts'] as List<dynamic>)
         .map((p) => DemoPoint.fromJson(p as Map<String, dynamic>))
         .toList(growable: false),
+    (raw['lo'] as num?)?.toDouble(),
+    (raw['hi'] as num?)?.toDouble(),
   );
+  final double? low, high;
   final String id, name, unit, reference, status;
   final int systemId;
   final List<DemoPoint> points;

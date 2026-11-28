@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:design_system/design_system.dart';
 import 'package:medical_domain/medical_domain.dart';
 
+import '../../../../presentation/context_chart_data.dart';
+import '../../../charts/charts.dart';
+
 import '../../../../l10n/generated/app_localizations.dart';
 
 /// Reusable profile view. Persistence and record revisions stay with the caller.
@@ -14,9 +17,11 @@ class ProfileCoursesView extends StatelessWidget {
     required this.onRemove,
     required this.today,
     this.addForm,
+    this.analysisDates = const [],
     super.key,
   });
   final Widget? addForm;
+  final List<CalendarDate> analysisDates;
   final List<MedicationCourse> courses;
   final CalendarDate today;
   final VoidCallback onAdd;
@@ -149,6 +154,14 @@ class ProfileCoursesView extends StatelessWidget {
                     ],
                   ),
               ],
+            ),
+          ),
+        if (courses.isNotEmpty)
+          ContextChart(
+            optionKey: 'profile.medication',
+            data: profileContextChart(
+              courses: courses,
+              dates: [...analysisDates, today],
             ),
           ),
         if (addForm != null) ...[

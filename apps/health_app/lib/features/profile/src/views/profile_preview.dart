@@ -9,6 +9,8 @@ import 'profile_courses.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../presentation/demo_catalog.dart';
+import '../../../../presentation/context_chart_data.dart';
+import '../../../charts/charts.dart';
 import '../../../../presentation/reference_labels.dart';
 import '../view_models/demo_profile.dart';
 import '../view_models/profile_editor_view_model.dart';
@@ -25,6 +27,7 @@ Future<void> showDemoProfileSection(
     context,
     title: profileTitle(context, section.index),
     section: section,
+    analysisDates: catalog.dates.map(demoCalendarDate).toList(),
     profile: demoProfile(catalog),
     newId: () => 'preview-${sequence++}',
     save: (_, _) async {
@@ -117,6 +120,13 @@ Future<void> showDemoCourses(
         children: [
           FilledButton(onPressed: add, child: Text(l.profileAddRecord)),
           const SizedBox(height: 14),
+          ContextChart(
+            optionKey: 'profile.weight',
+            data: ContextChartData(
+              dates: catalog.dates.map(demoCalendarDate).toList(),
+              weight: demoContextChart(catalog).weight,
+            ),
+          ),
           for (final row in catalog.events['weight'] as List)
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -163,6 +173,7 @@ Future<void> showDemoCourses(
         },
       ),
       courses: courses,
+      analysisDates: catalog.dates.map(demoCalendarDate).toList(),
       today: CalendarDate(now.year, now.month, now.day),
       onAdd: add,
       onEdit: (_) => gate(),

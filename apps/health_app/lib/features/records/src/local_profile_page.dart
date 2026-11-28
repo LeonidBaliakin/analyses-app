@@ -40,6 +40,10 @@ class LocalProfilePage extends StatelessWidget {
       return ProfilePage(
         catalog: catalog,
         localProfile: entry.record as MedicalProfile,
+        analysisDates: model
+            .ofKind(RecordKind.result)
+            .map((e) => (e.record as LabResult).date)
+            .toList(),
         medications: model
             .ofKind(RecordKind.medication)
             .map((e) => e.record as MedicationCourse)
@@ -113,6 +117,10 @@ Future<void> showLocalProfileSection(
     context,
     title: AppLocalizations.of(context).profileBase,
     section: section,
+    analysisDates: model
+        .ofKind(RecordKind.result)
+        .map((e) => (e.record as LabResult).date)
+        .toList(),
     profile: entry.record as MedicalProfile,
     newId: model.newId,
     save: (profile, operation) async {

@@ -11,6 +11,7 @@ import 'profile_preview.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../presentation/demo_catalog.dart';
+import '../../../../presentation/context_chart_data.dart';
 import '../../../../presentation/reference_labels.dart';
 import '../../../../presentation/reference_widgets.dart';
 
@@ -22,6 +23,7 @@ class ProfilePage extends StatelessWidget {
     this.localProfile,
     this.medications = const [],
     this.measurements = const [],
+    this.analysisDates = const [],
     this.onSaveProfile,
     this.onPreviewSave,
     this.newId,
@@ -36,6 +38,7 @@ class ProfilePage extends StatelessWidget {
   final List<Widget> extraChildren;
   final List<MedicationCourse> medications;
   final List<HomeMeasurement> measurements;
+  final List<CalendarDate> analysisDates;
   final Future<bool> Function(MedicalProfile, String)? onSaveProfile;
   final Future<void> Function()? onPreviewSave;
   final String Function()? newId;
@@ -195,6 +198,9 @@ class ProfilePage extends StatelessWidget {
       context,
       title: profileTitle(context, index),
       section: ProfileSection.values[index],
+      analysisDates: localProfile == null
+          ? catalog.dates.map(demoCalendarDate).toList()
+          : analysisDates,
       profile: localProfile ?? demoProfile(catalog),
       newId: newId ?? () => 'preview-${sequence++}',
       save:

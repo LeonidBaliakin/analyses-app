@@ -277,7 +277,9 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                                 const SizedBox(height: 8),
                                 Text(body),
                                 const SizedBox(height: 12),
-                                if (widget.onOpenStep != null && m.index < 3)
+                                if (widget.onOpenStep != null &&
+                                    (m.index < 3 ||
+                                        m.step == IntroductionStep.specialists))
                                   OutlinedButton(
                                     key: const Key('introduction-try'),
                                     style: buttonStyle,
@@ -292,6 +294,8 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                                         l.tourOpenBasics,
                                       IntroductionStep.reports =>
                                         l.tourOpenUpload,
+                                      IntroductionStep.specialists =>
+                                        l.visitChecklistButton,
                                       _ => l.historyOpen,
                                     }),
                                   ),

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/settings/settings.dart';
+import '../features/charts/charts.dart';
 import '../features/records/records.dart';
 import '../features/documents/documents.dart';
 import '../features/processing/processing.dart';
@@ -58,6 +59,10 @@ class HealthApp extends StatefulWidget {
 class _HealthAppState extends State<HealthApp> {
   final _showDemo = ValueNotifier(false);
   final _anchors = SpotlightAnchors();
+  late final _chartOptions = ChartOptions(
+    initial: widget.settings.preferences.chartVisibility,
+    save: widget.settings.saveChartVisibility,
+  );
   late final _deviceAccess =
       widget.deviceAccess ??
       DeviceAccessViewModel(gateway: const UnavailableDeviceAccess());
@@ -123,7 +128,10 @@ class _HealthAppState extends State<HealthApp> {
       model: _deviceAccess,
       child: SpotlightScope(
         anchors: _anchors,
-        child: UnobstructedPane(child: child!),
+        child: ChartOptionsScope(
+          model: _chartOptions,
+          child: UnobstructedPane(child: child!),
+        ),
       ),
     ),
   );
@@ -132,6 +140,7 @@ class _HealthAppState extends State<HealthApp> {
   void dispose() {
     widget.settings.removeListener(_applyAppearance);
     _router.dispose();
+    _chartOptions.dispose();
     _showDemo.dispose();
     _directory.dispose();
     widget.account?.dispose();

@@ -3,6 +3,8 @@ import 'package:medical_domain/medical_domain.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../presentation/record_fields.dart';
+import '../../../presentation/context_chart_data.dart';
+import '../../charts/charts.dart';
 import '../../../presentation/reference_widgets.dart';
 import 'record_editor.dart';
 import '../../profile/profile.dart';
@@ -45,6 +47,10 @@ Future<void> showRecordActivity(
         });
         if (!diary) {
           return ProfileCoursesView(
+            analysisDates: model
+                .ofKind(RecordKind.result)
+                .map((e) => (e.record as LabResult).date)
+                .toList(),
             addForm: EventRecordForm(
               profile: model.profile!.record as MedicalProfile,
               today: model.today,
@@ -135,6 +141,19 @@ Future<void> showRecordActivity(
                 padding: const EdgeInsets.all(16),
                 child: Text(l.historyNoEvents),
               ),
+            ContextChart(
+              optionKey: 'profile.weight',
+              data: profileContextChart(
+                measurements: entries
+                    .map((e) => e.record)
+                    .whereType<HomeMeasurement>()
+                    .toList(),
+                dates: model
+                    .ofKind(RecordKind.result)
+                    .map((e) => (e.record as LabResult).date)
+                    .toList(),
+              ),
+            ),
             for (final entry in entries)
               ListTile(
                 contentPadding: EdgeInsets.zero,

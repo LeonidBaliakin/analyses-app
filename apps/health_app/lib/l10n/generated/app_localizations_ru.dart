@@ -2492,4 +2492,84 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chooseTime => 'Выбрать время';
+
+  @override
+  String get chartShow => 'Показать на графике';
+
+  @override
+  String get chartPreferenceError =>
+      'Не удалось сохранить настройки графика. Повторите выбор.';
+
+  @override
+  String get chartMedicines => 'Препараты';
+
+  @override
+  String get chartIllnesses => 'Болезни и стационар';
+
+  @override
+  String get chartLatest => 'Последний результат';
+
+  @override
+  String get chartPrevious => 'Предыдущий';
+
+  @override
+  String get chartAnalysisDates => 'Даты сдачи анализов';
+
+  @override
+  String get chartPriorCourses => 'Уже принимали к первому анализу';
+
+  @override
+  String get chartMedicinesOnDates => 'Препараты на даты анализов';
+
+  @override
+  String get chartNoMedicines => 'Приём препаратов не указан';
+
+  @override
+  String visitChecklistTitle(String specialty) {
+    return 'Что обычно смотрит $specialty';
+  }
+
+  @override
+  String get visitChecklistNotice =>
+      'Справочно: какие исследования обычно расшифровывает этот специалист. Список перенесён из прототипа. Это не назначение, точный список скажет врач.';
+
+  @override
+  String get visitChecklistRealNotice =>
+      'Показываем наличие явно связанных записей без оценки срока действия. Отсутствие связи не означает, что исследование не проводилось.';
+
+  @override
+  String get visitChecklistUnavailable =>
+      'Для этой специальности справочный список пока не добавлен.';
+
+  @override
+  String visitChecklistPresent(int count) {
+    return 'Есть записи: $count';
+  }
+
+  @override
+  String visitChecklistMissing(int count) {
+    return 'Нет данных или старые в примере: $count';
+  }
+
+  @override
+  String get visitChecklistNoData => 'Нет связанных данных';
+
+  @override
+  String visitChecklistOld(String date) {
+    return 'Старые в примере · $date';
+  }
+
+  @override
+  String visitChecklistHasData(String date) {
+    return 'Есть · $date';
+  }
+
+  @override
+  String get visitChecklistShare => 'Показать врачу';
+
+  @override
+  String get visitChecklistFind => 'Где сдать недостающие';
+
+  @override
+  String get visitChecklistButton => 'Какие анализы взять →';
 }

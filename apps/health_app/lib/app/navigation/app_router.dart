@@ -10,6 +10,8 @@ import '../../features/processing/processing.dart';
 import '../../features/reports/reports.dart';
 import '../../features/results/results.dart';
 import '../../data/reports/export_report.dart';
+import '../../data/catalog/visit_checklist_repository.dart';
+import '../../presentation/context_chart_data.dart';
 import '../../data/reports/history_pdf.dart';
 import '../../features/sync/sync.dart';
 import '../../features/account/account.dart';
@@ -56,6 +58,34 @@ GoRouter createAppRouter(
       await showLocationSelection(context, prepareSession: true);
     }
   }
+
+  CalendarDate checklistToday() =>
+      records?.today ??
+      CalendarDate(
+        DateTime.now().year,
+        DateTime.now().month,
+        DateTime.now().day,
+      );
+  List<ChecklistEvidence> checklistEvidence() =>
+      records == null || showDemo?.value == true
+      ? [
+          for (final r in catalog.results)
+            if (r.current != null)
+              ChecklistEvidence(
+                name: r.name,
+                date: demoCalendarDate(r.current!.date),
+                isDemo: true,
+                outsideRange: r.status == 'high' || r.status == 'low',
+              ),
+        ]
+      : [
+          for (final e in records.ofKind(RecordKind.result))
+            ChecklistEvidence(
+              name: (e.record as LabResult).name,
+              date: (e.record as LabResult).date,
+              indicatorId: (e.record as LabResult).coding?.indicatorId ?? '',
+            ),
+        ];
 
   Future<void> startIntroduction(BuildContext context) async {
     if (introductionOpen) return;
@@ -124,6 +154,30 @@ GoRouter createAppRouter(
                 );
               } else {
                 await showHistory(context, catalog, export: exportReport);
+              }
+            case IntroductionStep.specialists:
+              final selected =
+                  directory
+                      ?.availableSpecialties('ru')
+                      .where((o) => directory.specialtyIds.contains(o.id))
+                      .firstOrNull ??
+                  directory?.availableSpecialties('ru').firstOrNull;
+              if (selected != null) {
+                await showVisitChecklist(
+                  context,
+                  model: VisitChecklistViewModel(
+                    load: loadVisitChecklists,
+                    specialtyId: selected.id,
+                    sourceSpecialty: selected.label.ru,
+                    evidence: checklistEvidence(),
+                    today: checklistToday(),
+                  ),
+                  onShare: () => router.go('/sharing'),
+                  onFindTests: (ids, query) {
+                    directory?.addRequestedTests(ids, query);
+                    router.go('/labs');
+                  },
+                );
               }
             default:
               break;
@@ -341,6 +395,14 @@ GoRouter createAppRouter(
                 builder: (context, state) => DirectoryPage(
                   doctors: true,
                   model: directory,
+                  loadChecklists: loadVisitChecklists,
+                  today: checklistToday,
+                  checklistEvidence: checklistEvidence,
+                  onShare: () => context.go('/sharing'),
+                  onFindTests: (ids, query) {
+                    directory?.addRequestedTests(ids, query);
+                    context.go('/labs');
+                  },
                   requestLocationOnOpen: false,
                 ),
               ),

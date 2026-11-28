@@ -5,6 +5,7 @@ import 'package:medical_domain/medical_domain.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../presentation/reference_widgets.dart';
 import '../../../../presentation/calendar_input.dart';
+import '../../../charts/charts.dart';
 import '../view_models/profile_editor_view_model.dart';
 import 'profile_field_labels.dart';
 
@@ -15,6 +16,7 @@ Future<void> showProfileSectionEditor(
   required MedicalProfile profile,
   required Future<bool> Function(MedicalProfile, String) save,
   required String Function() newId,
+  List<CalendarDate> analysisDates = const [],
 }) async {
   final model = ProfileEditorViewModel(
     profile: profile,
@@ -25,7 +27,11 @@ Future<void> showProfileSectionEditor(
     await showReferenceSheet(
       context,
       title,
-      _ProfileEditor(model: model, section: section),
+      _ProfileEditor(
+        model: model,
+        section: section,
+        analysisDates: analysisDates,
+      ),
     );
   } finally {
     model.dispose();
@@ -33,9 +39,14 @@ Future<void> showProfileSectionEditor(
 }
 
 class _ProfileEditor extends StatefulWidget {
-  const _ProfileEditor({required this.model, required this.section});
+  const _ProfileEditor({
+    required this.model,
+    required this.section,
+    required this.analysisDates,
+  });
   final ProfileEditorViewModel model;
   final ProfileSection section;
+  final List<CalendarDate> analysisDates;
   @override
   State<_ProfileEditor> createState() => _ProfileEditorState();
 }
@@ -422,6 +433,34 @@ class _ProfileEditorState extends State<_ProfileEditor> {
                 ),
               ),
             const SizedBox(height: 12),
+            if (eventKind == ProfileEventKind.illness ||
+                eventKind == ProfileEventKind.hospitalization)
+              ContextChart(
+                optionKey: 'profile.${eventKind.name}',
+                data: ContextChartData(
+                  dates: [
+                    ...widget.analysisDates,
+                    ...m.events
+                        .where((e) => e.kind == eventKind && e.start != null)
+                        .expand((e) => [e.start!, e.end ?? e.start!]),
+                  ],
+                  events: [
+                    for (final e in m.events.where(
+                      (e) => e.kind == eventKind && e.start != null,
+                    ))
+                      ContextEvent(
+                        id: e.id,
+                        name: e.name,
+                        start: e.start!,
+                        end: e.end,
+                        kind: eventKind == ProfileEventKind.illness
+                            ? ContextKind.illness
+                            : ContextKind.hospitalization,
+                        detail: e.fields.values.join(' · '),
+                      ),
+                  ],
+                ),
+              ),
             SectionHeading(l.profileAddRecord),
             const SizedBox(height: 10),
             _label(

@@ -1,0 +1,863 @@
+{
+  "source": "index.html/SPB",
+  "version": 1,
+  "specialties": [
+    {
+      "id": "prototype.терапевт",
+      "ru": "терапевт",
+      "en": "Physician",
+      "noteRu": "Терапевт поможет понять, в чём проблема, подскажет, к кому обратиться дальше, и поможет составить план обследования. В госполиклинике к узкому специалисту обычно попадают через терапевта.",
+      "noteEn": "A physician can help clarify the problem, choose a specialist and plan an examination.",
+      "items": [
+        {
+          "ru": "Общий анализ крови",
+          "en": "Complete blood count",
+          "pattern": "лейкоцит|гемоглобин",
+          "testIds": [
+            "test.cbc-differential-no-esr"
+          ]
+        },
+        {
+          "ru": "Глюкоза",
+          "en": "Glucose",
+          "pattern": "^глюкоза",
+          "testIds": []
+        },
+        {
+          "ru": "Биохимия: печень",
+          "en": "Liver biochemistry",
+          "pattern": "алат|асат",
+          "testIds": []
+        },
+        {
+          "ru": "Биохимия: почки",
+          "en": "Kidney biochemistry",
+          "pattern": "креатинин",
+          "testIds": []
+        },
+        {
+          "ru": "Холестерин",
+          "en": "Cholesterol",
+          "pattern": "холестерин общий",
+          "testIds": []
+        },
+        {
+          "ru": "ТТГ",
+          "en": "TSH",
+          "pattern": "^ттг",
+          "testIds": [
+            "test.tsh"
+          ]
+        },
+        {
+          "ru": "Общий анализ мочи",
+          "en": "Urinalysis",
+          "pattern": null,
+          "testIds": [
+            "test.urinalysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "specialty.hematology",
+      "ru": "гематолог",
+      "en": "Haematologist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "Эритроциты, гемоглобин",
+          "en": "Red blood cells, haemoglobin",
+          "pattern": "гемоглобин|эритроциты",
+          "testIds": []
+        },
+        {
+          "ru": "Ретикулоциты",
+          "en": "Reticulocytes",
+          "pattern": "ретикулоц",
+          "testIds": []
+        },
+        {
+          "ru": "Тромбоциты",
+          "en": "Platelets",
+          "pattern": "^тромбоциты",
+          "testIds": []
+        },
+        {
+          "ru": "Лейкоцитарная формула",
+          "en": "White blood cell differential",
+          "pattern": "нейтрофилы",
+          "testIds": []
+        },
+        {
+          "ru": "Ферритин",
+          "en": "Ferritin",
+          "pattern": "ферритин",
+          "testIds": [
+            "test.ferritin"
+          ]
+        },
+        {
+          "ru": "Сывороточное железо",
+          "en": "Serum iron",
+          "pattern": "железо",
+          "testIds": []
+        },
+        {
+          "ru": "Трансферрин",
+          "en": "Transferrin",
+          "pattern": "трансферрин",
+          "testIds": []
+        },
+        {
+          "ru": "Коагулограмма: МНО, АЧТВ, фибриноген",
+          "en": "Coagulation: INR, aPTT, fibrinogen",
+          "pattern": "мно|ачтв|фибриноген",
+          "testIds": []
+        },
+        {
+          "ru": "D-димер",
+          "en": "D-dimer",
+          "pattern": "d-димер",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "prototype.эндокринолог",
+      "ru": "эндокринолог",
+      "en": "Endocrinologist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "Глюкоза",
+          "en": "Glucose",
+          "pattern": "^глюкоза",
+          "testIds": []
+        },
+        {
+          "ru": "HbA1c",
+          "en": "HbA1c",
+          "pattern": "hba1c",
+          "testIds": [
+            "test.hba1c"
+          ]
+        },
+        {
+          "ru": "Инсулин",
+          "en": "Insulin",
+          "pattern": "^инсулин",
+          "testIds": []
+        },
+        {
+          "ru": "ТТГ, Т3, Т4",
+          "en": "TSH, T3, T4",
+          "pattern": "ттг|т4",
+          "testIds": []
+        },
+        {
+          "ru": "Анти-ТПО",
+          "en": "Anti-TPO",
+          "pattern": "тпо",
+          "testIds": []
+        },
+        {
+          "ru": "Половые гормоны",
+          "en": "Sex hormones",
+          "pattern": "тестостерон|эстрадиол",
+          "testIds": []
+        },
+        {
+          "ru": "Кортизол",
+          "en": "Cortisol",
+          "pattern": "кортизол",
+          "testIds": []
+        },
+        {
+          "ru": "Пролактин",
+          "en": "Prolactin",
+          "pattern": "пролактин",
+          "testIds": []
+        },
+        {
+          "ru": "Паратгормон",
+          "en": "Parathyroid hormone",
+          "pattern": "паратгормон",
+          "testIds": []
+        },
+        {
+          "ru": "Витамин D",
+          "en": "Vitamin D",
+          "pattern": "25\\(oh\\)",
+          "testIds": [
+            "test.vitamin-d-25-oh"
+          ]
+        },
+        {
+          "ru": "Кальций",
+          "en": "Calcium",
+          "pattern": "кальций",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "prototype.кардиолог",
+      "ru": "кардиолог",
+      "en": "Cardiologist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "Липидный профиль",
+          "en": "Lipid profile",
+          "pattern": "лпнп|холестерин",
+          "testIds": []
+        },
+        {
+          "ru": "Тропонины",
+          "en": "Troponins",
+          "pattern": "тропонин",
+          "testIds": []
+        },
+        {
+          "ru": "КФК-МВ",
+          "en": "CK-MB",
+          "pattern": "кфк",
+          "testIds": []
+        },
+        {
+          "ru": "NT-proBNP",
+          "en": "NT-proBNP",
+          "pattern": "bnp",
+          "testIds": []
+        },
+        {
+          "ru": "СРБ высокочувствительный",
+          "en": "High-sensitivity CRP",
+          "pattern": "срб|c-реакт|с-реакт",
+          "testIds": []
+        },
+        {
+          "ru": "Калий",
+          "en": "Potassium",
+          "pattern": "^калий",
+          "testIds": []
+        },
+        {
+          "ru": "Магний",
+          "en": "Magnesium",
+          "pattern": "^магний",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "prototype.гастроэнтеролог",
+      "ru": "гастроэнтеролог",
+      "en": "Gastroenterologist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "АЛТ, АСТ",
+          "en": "ALT, AST",
+          "pattern": "алат|асат",
+          "testIds": []
+        },
+        {
+          "ru": "Билирубин общий и прямой",
+          "en": "Total and direct bilirubin",
+          "pattern": "билирубин",
+          "testIds": []
+        },
+        {
+          "ru": "Щелочная фосфатаза",
+          "en": "Alkaline phosphatase",
+          "pattern": "фосфатаза",
+          "testIds": []
+        },
+        {
+          "ru": "ГГТ",
+          "en": "GGT",
+          "pattern": "ггт",
+          "testIds": []
+        },
+        {
+          "ru": "Альбумин",
+          "en": "Albumin",
+          "pattern": "альбумин",
+          "testIds": []
+        },
+        {
+          "ru": "Амилаза, липаза",
+          "en": "Amylase, lipase",
+          "pattern": "амилаза|липаза",
+          "testIds": []
+        },
+        {
+          "ru": "Маркеры вирусных гепатитов",
+          "en": "Viral hepatitis markers",
+          "pattern": "гепатит|hbs",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "prototype.нефролог",
+      "ru": "нефролог",
+      "en": "Nephrologist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "Креатинин",
+          "en": "Creatinine",
+          "pattern": "креатинин",
+          "testIds": []
+        },
+        {
+          "ru": "Мочевина",
+          "en": "Urea",
+          "pattern": "мочевина",
+          "testIds": []
+        },
+        {
+          "ru": "Мочевая кислота",
+          "en": "Uric acid",
+          "pattern": "мочевая кислота",
+          "testIds": []
+        },
+        {
+          "ru": "Цистатин С",
+          "en": "Cystatin C",
+          "pattern": "цистатин",
+          "testIds": []
+        },
+        {
+          "ru": "Калий, натрий, хлор",
+          "en": "Potassium, sodium, chloride",
+          "pattern": "калий|натрий|хлор",
+          "testIds": []
+        },
+        {
+          "ru": "Общий белок",
+          "en": "Total protein",
+          "pattern": "общий белок",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "prototype.ревматолог",
+      "ru": "ревматолог",
+      "en": "Rheumatologist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "СРБ",
+          "en": "CRP",
+          "pattern": "срб|c-реакт|с-реакт",
+          "testIds": [
+            "test.crp"
+          ]
+        },
+        {
+          "ru": "СОЭ",
+          "en": "ESR",
+          "pattern": "^соэ",
+          "testIds": []
+        },
+        {
+          "ru": "Ревматоидный фактор",
+          "en": "Rheumatoid factor",
+          "pattern": "ревматоид",
+          "testIds": []
+        },
+        {
+          "ru": "АНФ",
+          "en": "Antinuclear antibodies",
+          "pattern": "анф|антинуклеар",
+          "testIds": []
+        },
+        {
+          "ru": "АЦЦП",
+          "en": "Anti-CCP",
+          "pattern": "аццп",
+          "testIds": []
+        },
+        {
+          "ru": "Мочевая кислота",
+          "en": "Uric acid",
+          "pattern": "мочевая кислота",
+          "testIds": []
+        },
+        {
+          "ru": "АСЛ-О",
+          "en": "ASO",
+          "pattern": "асл",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "prototype.аллерголог-иммунолог",
+      "ru": "аллерголог-иммунолог",
+      "en": "Allergist-immunologist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "Эозинофилы",
+          "en": "Eosinophils",
+          "pattern": "эозинофилы",
+          "testIds": []
+        },
+        {
+          "ru": "Базофилы",
+          "en": "Basophils",
+          "pattern": "базофилы",
+          "testIds": []
+        },
+        {
+          "ru": "IgE общий и специфические",
+          "en": "Total and specific IgE",
+          "pattern": "ige",
+          "testIds": []
+        },
+        {
+          "ru": "Иммуноглобулины A, M, G",
+          "en": "Immunoglobulins A, M, G",
+          "pattern": "^igg|ig[amg] ",
+          "testIds": []
+        },
+        {
+          "ru": "Иммунограмма",
+          "en": "Immune profile",
+          "pattern": "иммунограм",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "specialty.infectious-diseases",
+      "ru": "инфекционист",
+      "en": "Infectious disease specialist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "Лейкоциты",
+          "en": "White blood cells",
+          "pattern": "^лейкоциты",
+          "testIds": []
+        },
+        {
+          "ru": "Лимфоциты",
+          "en": "Lymphocytes",
+          "pattern": "лимфоциты",
+          "testIds": []
+        },
+        {
+          "ru": "Нейтрофилы",
+          "en": "Neutrophils",
+          "pattern": "нейтрофилы",
+          "testIds": []
+        },
+        {
+          "ru": "СОЭ",
+          "en": "ESR",
+          "pattern": "^соэ",
+          "testIds": []
+        },
+        {
+          "ru": "ПЦР-тесты",
+          "en": "PCR tests",
+          "pattern": "пцр",
+          "testIds": []
+        },
+        {
+          "ru": "Антитела IgM, IgG к инфекциям",
+          "en": "IgM and IgG antibodies to infections",
+          "pattern": "антитела|igm",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "specialty.obstetrics-gynecology",
+      "ru": "гинеколог",
+      "en": "Gynaecologist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "ФСГ, ЛГ",
+          "en": "FSH, LH",
+          "pattern": "фсг|лг ",
+          "testIds": []
+        },
+        {
+          "ru": "Эстрадиол, прогестерон",
+          "en": "Estradiol, progesterone",
+          "pattern": "эстрадиол|прогестерон",
+          "testIds": []
+        },
+        {
+          "ru": "Тестостерон",
+          "en": "Testosterone",
+          "pattern": "тестостерон",
+          "testIds": []
+        },
+        {
+          "ru": "АМГ",
+          "en": "AMH",
+          "pattern": "амг",
+          "testIds": []
+        },
+        {
+          "ru": "Пролактин",
+          "en": "Prolactin",
+          "pattern": "пролактин",
+          "testIds": []
+        },
+        {
+          "ru": "ХГЧ",
+          "en": "hCG",
+          "pattern": "хгч",
+          "testIds": []
+        },
+        {
+          "ru": "Ферритин",
+          "en": "Ferritin",
+          "pattern": "ферритин",
+          "testIds": [
+            "test.ferritin"
+          ]
+        },
+        {
+          "ru": "СА-125",
+          "en": "CA-125",
+          "pattern": "са-125|ca-125",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "specialty.neurology",
+      "ru": "невролог",
+      "en": "Neurologist",
+      "noteRu": "Тиреоидная патология часто маскируется под неврологию, поэтому ТТГ и Т4 важны.",
+      "noteEn": "Thyroid conditions can resemble neurological problems; the prototype includes TSH and T4.",
+      "items": [
+        {
+          "ru": "ОАК, СОЭ, СРБ",
+          "en": "CBC, ESR, CRP",
+          "pattern": "лейкоцит|^соэ",
+          "testIds": []
+        },
+        {
+          "ru": "Глюкоза",
+          "en": "Glucose",
+          "pattern": "^глюкоза",
+          "testIds": []
+        },
+        {
+          "ru": "Калий, натрий, кальций",
+          "en": "Potassium, sodium, calcium",
+          "pattern": "калий|натрий|кальций",
+          "testIds": []
+        },
+        {
+          "ru": "Печёночные ферменты",
+          "en": "Liver enzymes",
+          "pattern": "алат|асат",
+          "testIds": []
+        },
+        {
+          "ru": "Витамин B12",
+          "en": "Vitamin B12",
+          "pattern": "b12",
+          "testIds": []
+        },
+        {
+          "ru": "Фолиевая кислота",
+          "en": "Folic acid",
+          "pattern": "фолиев",
+          "testIds": []
+        },
+        {
+          "ru": "Витамин D",
+          "en": "Vitamin D",
+          "pattern": "25\\(oh\\)",
+          "testIds": [
+            "test.vitamin-d-25-oh"
+          ]
+        },
+        {
+          "ru": "ТТГ, Т3, Т4",
+          "en": "TSH, T3, T4",
+          "pattern": "ттг|т4",
+          "testIds": []
+        },
+        {
+          "ru": "Сифилис, ВИЧ, боррелиоз",
+          "en": "Syphilis, HIV, Lyme disease",
+          "pattern": "сифилис|вич|боррел",
+          "testIds": []
+        },
+        {
+          "ru": "Ревмопробы, АНФ",
+          "en": "Rheumatology markers, ANA",
+          "pattern": "ревматоид|асл|анф",
+          "testIds": []
+        },
+        {
+          "ru": "Липидограмма",
+          "en": "Lipid profile",
+          "pattern": "холестерин",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "specialty.psychiatry",
+      "ru": "психиатр",
+      "en": "Psychiatrist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "ОАК",
+          "en": "CBC",
+          "pattern": "лейкоцит|гемоглобин",
+          "testIds": [
+            "test.cbc-differential-no-esr"
+          ]
+        },
+        {
+          "ru": "Биохимия: глюкоза, печень, почки",
+          "en": "Glucose, liver and kidney biochemistry",
+          "pattern": "^глюкоза|алат|креатинин",
+          "testIds": []
+        },
+        {
+          "ru": "ТТГ и гормоны щитовидной железы",
+          "en": "TSH and thyroid hormones",
+          "pattern": "ттг|т4",
+          "testIds": []
+        },
+        {
+          "ru": "Витамин B12, фолиевая кислота",
+          "en": "Vitamin B12, folic acid",
+          "pattern": "b12|фолиев",
+          "testIds": []
+        },
+        {
+          "ru": "Витамин D",
+          "en": "Vitamin D",
+          "pattern": "25\\(oh\\)",
+          "testIds": [
+            "test.vitamin-d-25-oh"
+          ]
+        },
+        {
+          "ru": "Сифилис, ВИЧ",
+          "en": "Syphilis, HIV",
+          "pattern": "сифилис|вич",
+          "testIds": []
+        },
+        {
+          "ru": "Литий в крови (при терапии)",
+          "en": "Blood lithium (during therapy)",
+          "pattern": "литий",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "specialty.pulmonology",
+      "ru": "пульмонолог",
+      "en": "Pulmonologist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "Общий анализ крови",
+          "en": "Complete blood count",
+          "pattern": "лейкоцит|гемоглобин",
+          "testIds": [
+            "test.cbc-differential-no-esr"
+          ]
+        },
+        {
+          "ru": "С-реактивный белок",
+          "en": "C-reactive protein",
+          "pattern": "срб|c-реакт|с-реакт",
+          "testIds": [
+            "test.crp"
+          ]
+        },
+        {
+          "ru": "Анализ мокроты (по показаниям)",
+          "en": "Sputum analysis (if indicated)",
+          "pattern": "мокрот",
+          "testIds": []
+        },
+        {
+          "ru": "Газы крови (по показаниям)",
+          "en": "Blood gases (if indicated)",
+          "pattern": "газы крови",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "prototype.дерматолог",
+      "ru": "дерматолог",
+      "en": "Dermatologist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "Соскоб, микроскопия",
+          "en": "Scraping, microscopy",
+          "pattern": "соскоб",
+          "testIds": []
+        },
+        {
+          "ru": "Посев или ПЦР при инфекции",
+          "en": "Culture or PCR for infection",
+          "pattern": "посев|пцр",
+          "testIds": []
+        },
+        {
+          "ru": "IgE (аллергия)",
+          "en": "IgE (allergy)",
+          "pattern": "ige",
+          "testIds": []
+        },
+        {
+          "ru": "Анализы крови при высыпаниях",
+          "en": "Blood tests for rashes",
+          "pattern": "лейкоцит",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "specialty.surgery",
+      "ru": "хирург",
+      "en": "Surgeon",
+      "noteRu": "Перед операцией: при отклонениях в анализе мочи операцию могут перенести.",
+      "noteEn": "The prototype notes that urine abnormalities may affect surgical scheduling.",
+      "items": [
+        {
+          "ru": "Общий анализ крови",
+          "en": "Complete blood count",
+          "pattern": "лейкоцит|гемоглобин",
+          "testIds": [
+            "test.cbc-differential-no-esr"
+          ]
+        },
+        {
+          "ru": "Глюкоза",
+          "en": "Glucose",
+          "pattern": "^глюкоза",
+          "testIds": []
+        },
+        {
+          "ru": "Креатинин",
+          "en": "Creatinine",
+          "pattern": "креатинин",
+          "testIds": []
+        },
+        {
+          "ru": "Печёночные показатели",
+          "en": "Liver markers",
+          "pattern": "алат|асат",
+          "testIds": []
+        },
+        {
+          "ru": "Электролиты",
+          "en": "Electrolytes",
+          "pattern": "калий|натрий",
+          "testIds": []
+        },
+        {
+          "ru": "Коагулограмма",
+          "en": "Coagulation panel",
+          "pattern": "мно|ачтв|фибриноген",
+          "testIds": []
+        },
+        {
+          "ru": "Группа крови и резус-фактор",
+          "en": "Blood group and Rh factor",
+          "pattern": "группа крови",
+          "testIds": []
+        },
+        {
+          "ru": "Общий анализ мочи",
+          "en": "Urinalysis",
+          "pattern": "моч[аи] общ",
+          "testIds": [
+            "test.urinalysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prototype.физиотерапевт",
+      "ru": "физиотерапевт",
+      "en": "Physiotherapist",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "Общий анализ крови",
+          "en": "Complete blood count",
+          "pattern": "лейкоцит|гемоглобин",
+          "testIds": [
+            "test.cbc-differential-no-esr"
+          ]
+        },
+        {
+          "ru": "Анализы на воспаление: СОЭ, СРБ",
+          "en": "Inflammation markers: ESR, CRP",
+          "pattern": "^соэ|срб",
+          "testIds": []
+        }
+      ]
+    },
+    {
+      "id": "prototype.диетолог",
+      "ru": "диетолог",
+      "en": "Dietitian",
+      "noteRu": "",
+      "noteEn": "",
+      "items": [
+        {
+          "ru": "Глюкоза, HbA1c",
+          "en": "Glucose, HbA1c",
+          "pattern": "^глюкоза|hba1c",
+          "testIds": []
+        },
+        {
+          "ru": "Липидный профиль",
+          "en": "Lipid profile",
+          "pattern": "холестерин",
+          "testIds": []
+        },
+        {
+          "ru": "Витамины",
+          "en": "Vitamins",
+          "pattern": "25\\(oh\\)|b12",
+          "testIds": []
+        }
+      ]
+    }
+  ]
+}

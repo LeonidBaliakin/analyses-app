@@ -2,6 +2,9 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medical_domain/medical_domain.dart';
 
+import '../../../presentation/context_chart_data.dart';
+import '../../charts/charts.dart';
+
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../presentation/record_fields.dart';
 import 'reports_view_model.dart';
@@ -166,6 +169,18 @@ class _ReportsPageState extends State<ReportsPage> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          ContextChart(
+            data: localResultContextChart(_all, series, _history!.period),
+            optionKey: 'result.${row.id}',
+            layers: true,
+          ),
+          MedicineContextView(
+            courses: _all.medications,
+            dates: series.results
+                .where((r) => _history!.period.includes(r.date))
+                .map((r) => r.date)
+                .toList(),
+          ),
           for (final result in series.results.where(
             (r) => _history!.period.includes(r.date),
           ))

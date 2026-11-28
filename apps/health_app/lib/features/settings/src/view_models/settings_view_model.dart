@@ -38,6 +38,14 @@ final class SettingsViewModel extends ChangeNotifier {
   Future<void> setThemeMode(AppThemeMode mode) =>
       _save(_preferences.copyWith(themeMode: mode));
 
+  Future<bool> saveChartVisibility(Map<String, bool> values) async {
+    if (_isBusy || _disposed) return false;
+    await _save(
+      _preferences.copyWith(chartVisibility: Map.unmodifiable(values)),
+    );
+    return _error == null;
+  }
+
   Future<bool> completeIntroduction() async {
     if (_preferences.introductionCompleted) return true;
     await _save(_preferences.copyWith(introductionCompleted: true));

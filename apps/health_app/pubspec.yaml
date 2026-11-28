@@ -1,7 +1,7 @@
 name: health_app
 description: Local-first health records application.
 publish_to: 'none'
-version: 0.1.7+8
+version: 0.1.8+9
 resolution: workspace
 
 environment:
@@ -54,5 +54,6 @@ flutter:
   generate: true
   assets:
     - assets/demo/original_demo.json
+    - assets/demo/specialty_checklists.json
     - assets/demo/share-qr.png
     - assets/icons/

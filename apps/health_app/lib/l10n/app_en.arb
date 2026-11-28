@@ -973,5 +973,62 @@
   "captureStartDate": "Start date",
   "captureEndDate": "End date",
   "chooseDate": "Choose date",
-  "chooseTime": "Choose time"
+  "chooseTime": "Choose time",
+  "chartShow": "Show chart",
+  "chartPreferenceError": "Could not save chart preferences. Select again to retry.",
+  "chartMedicines": "Medicines",
+  "chartIllnesses": "Illnesses and hospital stays",
+  "chartLatest": "Latest result",
+  "chartPrevious": "Previous",
+  "chartAnalysisDates": "Analysis dates",
+  "chartPriorCourses": "Already taking at the first analysis",
+  "chartMedicinesOnDates": "Medicines on analysis dates",
+  "chartNoMedicines": "No medicine intake recorded",
+  "visitChecklistTitle": "What {specialty} usually reviews",
+  "@visitChecklistTitle": {
+    "placeholders": {
+      "specialty": {
+        "type": "String"
+      }
+    }
+  },
+  "visitChecklistNotice": "For reference: tests this specialist usually reviews, as listed in the prototype. This is not a prescription; ask your doctor for the exact list.",
+  "visitChecklistRealNotice": "Explicitly linked records are shown without assigning an expiry date. An unlinked record does not mean the test was never performed.",
+  "visitChecklistUnavailable": "A reference checklist is not yet available for this specialty.",
+  "visitChecklistPresent": "Records available: {count}",
+  "@visitChecklistPresent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitChecklistMissing": "No data or old in demo: {count}",
+  "@visitChecklistMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitChecklistNoData": "No linked data",
+  "visitChecklistOld": "Old in demo · {date}",
+  "@visitChecklistOld": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "visitChecklistHasData": "Available · {date}",
+  "@visitChecklistHasData": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "visitChecklistShare": "Show to a doctor",
+  "visitChecklistFind": "Find missing tests",
+  "visitChecklistButton": "Which tests to bring →"
 }

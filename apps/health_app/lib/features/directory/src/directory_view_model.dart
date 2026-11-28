@@ -194,6 +194,14 @@ final class DirectoryViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void addRequestedTests(Set<String> ids, String fallbackQuery) {
+    final valid = catalog.testOptions(city).map((t) => t.id).toSet();
+    final accepted = ids.intersection(valid);
+    _testIds.addAll(accepted);
+    labQuery = accepted.isEmpty ? fallbackQuery : '';
+    notifyListeners();
+  }
+
   void toggleTest(String id) {
     if (!catalog.testOptions(city).any((t) => t.id == id)) return;
     if (!_testIds.remove(id)) _testIds.add(id);

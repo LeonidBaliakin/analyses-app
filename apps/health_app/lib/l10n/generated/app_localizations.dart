@@ -4649,6 +4649,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose time'**
   String get chooseTime;
+
+  /// No description provided for @chartShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show chart'**
+  String get chartShow;
+
+  /// No description provided for @chartPreferenceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save chart preferences. Select again to retry.'**
+  String get chartPreferenceError;
+
+  /// No description provided for @chartMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines'**
+  String get chartMedicines;
+
+  /// No description provided for @chartIllnesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Illnesses and hospital stays'**
+  String get chartIllnesses;
+
+  /// No description provided for @chartLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest result'**
+  String get chartLatest;
+
+  /// No description provided for @chartPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get chartPrevious;
+
+  /// No description provided for @chartAnalysisDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis dates'**
+  String get chartAnalysisDates;
+
+  /// No description provided for @chartPriorCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Already taking at the first analysis'**
+  String get chartPriorCourses;
+
+  /// No description provided for @chartMedicinesOnDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines on analysis dates'**
+  String get chartMedicinesOnDates;
+
+  /// No description provided for @chartNoMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicine intake recorded'**
+  String get chartNoMedicines;
+
+  /// No description provided for @visitChecklistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What {specialty} usually reviews'**
+  String visitChecklistTitle(String specialty);
+
+  /// No description provided for @visitChecklistNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'For reference: tests this specialist usually reviews, as listed in the prototype. This is not a prescription; ask your doctor for the exact list.'**
+  String get visitChecklistNotice;
+
+  /// No description provided for @visitChecklistRealNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicitly linked records are shown without assigning an expiry date. An unlinked record does not mean the test was never performed.'**
+  String get visitChecklistRealNotice;
+
+  /// No description provided for @visitChecklistUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A reference checklist is not yet available for this specialty.'**
+  String get visitChecklistUnavailable;
+
+  /// No description provided for @visitChecklistPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Records available: {count}'**
+  String visitChecklistPresent(int count);
+
+  /// No description provided for @visitChecklistMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No data or old in demo: {count}'**
+  String visitChecklistMissing(int count);
+
+  /// No description provided for @visitChecklistNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No linked data'**
+  String get visitChecklistNoData;
+
+  /// No description provided for @visitChecklistOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Old in demo · {date}'**
+  String visitChecklistOld(String date);
+
+  /// No description provided for @visitChecklistHasData.
+  ///
+  /// In en, this message translates to:
+  /// **'Available · {date}'**
+  String visitChecklistHasData(String date);
+
+  /// No description provided for @visitChecklistShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Show to a doctor'**
+  String get visitChecklistShare;
+
+  /// No description provided for @visitChecklistFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find missing tests'**
+  String get visitChecklistFind;
+
+  /// No description provided for @visitChecklistButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Which tests to bring →'**
+  String get visitChecklistButton;
 }
 
 class _AppLocalizationsDelegate

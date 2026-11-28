@@ -9,15 +9,29 @@ import '../device_access/device_access.dart';
 import 'src/directory_view_model.dart';
 
 export 'src/directory_view_model.dart';
+export 'src/visit_checklist.dart';
+import 'src/visit_checklist.dart';
+
+import 'package:medical_domain/medical_domain.dart';
 
 class DirectoryPage extends StatefulWidget {
   const DirectoryPage({
     this.doctors = false,
     this.model,
     this.requestLocationOnOpen = true,
+    this.loadChecklists,
+    this.checklistEvidence,
+    this.today,
+    this.onShare,
+    this.onFindTests,
     super.key,
   });
   final bool doctors;
+  final Future<List<VisitChecklist>> Function()? loadChecklists;
+  final List<ChecklistEvidence> Function()? checklistEvidence;
+  final CalendarDate Function()? today;
+  final VoidCallback? onShare;
+  final void Function(Set<String>, String)? onFindTests;
   final DirectoryViewModel? model;
 
   /// The app shell handles session prompts after onboarding and navigation.
@@ -54,6 +68,24 @@ class _DirectoryPageState extends State<DirectoryPage> {
     });
   }
 
+  void _showChecklist(String id, String name) {
+    if (widget.loadChecklists == null) return;
+    final now = DateTime.now();
+    showVisitChecklist(
+      context,
+      model: VisitChecklistViewModel(
+        load: widget.loadChecklists!,
+        specialtyId: id,
+        sourceSpecialty: name,
+        evidence: widget.checklistEvidence?.call() ?? [],
+        today:
+            widget.today?.call() ?? CalendarDate(now.year, now.month, now.day),
+      ),
+      onShare: widget.onShare,
+      onFindTests: widget.onFindTests,
+    );
+  }
+
   void _syncLocation() {
     final location = _device?.location;
     final coordinates = location?.coordinates;
@@ -82,6 +114,13 @@ class _DirectoryPageState extends State<DirectoryPage> {
     listenable: model,
     builder: (context, _) {
       final l = AppLocalizations.of(context), p = OrangePalette.of(context);
+      final query = widget.doctors ? model.doctorQuery : model.labQuery;
+      if (searchController.text != query) {
+        searchController.value = TextEditingValue(
+          text: query,
+          selection: TextSelection.collapsed(offset: query.length),
+        );
+      }
       final hits = model.hits(doctors: widget.doctors);
       return ReferencePage(
         children: [
@@ -225,6 +264,21 @@ class _DirectoryPageState extends State<DirectoryPage> {
                     ),
                   ],
                 ),
+                if (widget.doctors && widget.loadChecklists != null)
+                  for (final option
+                      in model
+                          .availableSpecialties(l.localeName)
+                          .where((o) => model.specialtyIds.contains(o.id)))
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () =>
+                            _showChecklist(option.id, option.label.ru),
+                        child: Text(
+                          '${option.label.inLanguage(l.localeName)} · ${l.visitChecklistButton}',
+                        ),
+                      ),
+                    ),
                 if (!widget.doctors)
                   Align(
                     alignment: Alignment.centerLeft,
@@ -338,7 +392,14 @@ class _DirectoryPageState extends State<DirectoryPage> {
                   Text(l.directoryOutsideCoverage)
                 else if (hits.isEmpty)
                   Text(l.directoryEmpty),
-                for (final hit in hits) _ProviderCard(hit: hit, model: model),
+                for (final hit in hits)
+                  _ProviderCard(
+                    hit: hit,
+                    model: model,
+                    onChecklist: widget.loadChecklists == null
+                        ? null
+                        : _showChecklist,
+                  ),
                 QuietFold(
                   key: const Key('directory-sources'),
                   title: Text(l.directorySource),
@@ -409,7 +470,12 @@ class _DirectoryPageState extends State<DirectoryPage> {
 }
 
 class _ProviderCard extends StatelessWidget {
-  const _ProviderCard({required this.hit, required this.model});
+  const _ProviderCard({
+    required this.hit,
+    required this.model,
+    this.onChecklist,
+  });
+  final void Function(String, String)? onChecklist;
   final DirectoryHit hit;
   final DirectoryViewModel model;
 
@@ -484,6 +550,18 @@ class _ProviderCard extends StatelessWidget {
               ),
             ],
           ),
+          if (doctor != null && onChecklist != null)
+            for (final source in doctor.sourceSpecialties)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => onChecklist!(
+                    model.catalog.specialtyId(doctor, source),
+                    source,
+                  ),
+                  child: Text(l.visitChecklistButton),
+                ),
+              ),
           const SizedBox(height: 10),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

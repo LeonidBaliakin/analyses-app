@@ -2485,4 +2485,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseTime => 'Choose time';
+
+  @override
+  String get chartShow => 'Show chart';
+
+  @override
+  String get chartPreferenceError =>
+      'Could not save chart preferences. Select again to retry.';
+
+  @override
+  String get chartMedicines => 'Medicines';
+
+  @override
+  String get chartIllnesses => 'Illnesses and hospital stays';
+
+  @override
+  String get chartLatest => 'Latest result';
+
+  @override
+  String get chartPrevious => 'Previous';
+
+  @override
+  String get chartAnalysisDates => 'Analysis dates';
+
+  @override
+  String get chartPriorCourses => 'Already taking at the first analysis';
+
+  @override
+  String get chartMedicinesOnDates => 'Medicines on analysis dates';
+
+  @override
+  String get chartNoMedicines => 'No medicine intake recorded';
+
+  @override
+  String visitChecklistTitle(String specialty) {
+    return 'What $specialty usually reviews';
+  }
+
+  @override
+  String get visitChecklistNotice =>
+      'For reference: tests this specialist usually reviews, as listed in the prototype. This is not a prescription; ask your doctor for the exact list.';
+
+  @override
+  String get visitChecklistRealNotice =>
+      'Explicitly linked records are shown without assigning an expiry date. An unlinked record does not mean the test was never performed.';
+
+  @override
+  String get visitChecklistUnavailable =>
+      'A reference checklist is not yet available for this specialty.';
+
+  @override
+  String visitChecklistPresent(int count) {
+    return 'Records available: $count';
+  }
+
+  @override
+  String visitChecklistMissing(int count) {
+    return 'No data or old in demo: $count';
+  }
+
+  @override
+  String get visitChecklistNoData => 'No linked data';
+
+  @override
+  String visitChecklistOld(String date) {
+    return 'Old in demo · $date';
+  }
+
+  @override
+  String visitChecklistHasData(String date) {
+    return 'Available · $date';
+  }
+
+  @override
+  String get visitChecklistShare => 'Show to a doctor';
+
+  @override
+  String get visitChecklistFind => 'Find missing tests';
+
+  @override
+  String get visitChecklistButton => 'Which tests to bring →';
 }

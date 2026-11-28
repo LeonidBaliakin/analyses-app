@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medical_domain/medical_domain.dart';
@@ -9,6 +7,7 @@ import '../../../../presentation/demo_catalog.dart';
 import '../../../../presentation/reference_labels.dart';
 import '../../../../presentation/reference_widgets.dart';
 import '../../../history/history.dart';
+import 'result_detail_view.dart';
 import '../demo_history.dart';
 
 Color _statusColor(BuildContext context, String status) {
@@ -170,175 +169,12 @@ Future<void> showResultDetails(
   BuildContext context,
   DemoCatalog catalog,
   DemoResult result,
-) {
-  final l = AppLocalizations.of(context), p = OrangePalette.of(context);
-  return showReferenceSheet(
-    context,
-    result.name,
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          systemTitle(context, result.systemId),
-          style: TextStyle(fontSize: 12, color: p.muted),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 12,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              '${result.current?.raw ?? '—'} ${result.unit}',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-                color: _statusColor(context, result.status),
-              ),
-            ),
-            StatusPill(
-              label: _statusLabel(context, result.status),
-              color: _statusColor(context, result.status),
-              background: result.status == 'ok'
-                  ? p.greenSoft
-                  : result.status == 'high'
-                  ? p.redSoft
-                  : p.blueSoft,
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          '${l.labReference}: ${result.reference}',
-          style: TextStyle(color: p.secondary, fontSize: 12),
-        ),
-        const SizedBox(height: 18),
-        if (result.points.isNotEmpty)
-          Container(
-            height: 190,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: p.paper,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              children: [
-                Expanded(
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: _HistoryPainter(result.points, p),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      result.points.first.date,
-                      style: TextStyle(fontSize: 10, color: p.muted),
-                    ),
-                    Text(
-                      result.points.last.date,
-                      style: TextStyle(fontSize: 10, color: p.muted),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 20),
-        SectionHeading(l.resultHistory),
-        const SizedBox(height: 8),
-        for (final point in result.points.reversed)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 9),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(point.date, style: const TextStyle(fontSize: 12)),
-                ),
-                Expanded(
-                  child: Text(
-                    catalog.labs[point.visit],
-                    style: TextStyle(fontSize: 11, color: p.muted),
-                  ),
-                ),
-                Text(
-                  '${point.raw} ${result.unit}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                    color: _statusColor(context, point.status),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 14),
-        Text(
-          l.sourceDisclaimer,
-          style: TextStyle(fontSize: 11, color: p.muted),
-        ),
-      ],
-    ),
-    orange: true,
-  );
-}
-
-class _HistoryPainter extends CustomPainter {
-  const _HistoryPainter(this.points, this.palette);
-  final List<DemoPoint> points;
-  final OrangePalette palette;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final values = points.map((p) => p.value),
-        min = values.reduce(math.min),
-        max = values.reduce(math.max);
-    final spread = max - min, pad = spread == 0 ? 1 : spread * .25;
-    Offset position(int i) => Offset(
-      12 +
-          (size.width - 24) *
-              (points.length == 1 ? 0.5 : i / (points.length - 1)),
-      size.height -
-          14 -
-          (size.height - 28) *
-              (points[i].value - min + pad) /
-              (spread + 2 * pad),
-    );
-    final grid = Paint()
-      ..color = palette.line
-      ..strokeWidth = 1;
-    for (var i = 0; i < 4; i++) {
-      final y = 14 + (size.height - 28) * i / 3;
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
-    }
-    final path = Path()..moveTo(position(0).dx, position(0).dy);
-    for (var i = 1; i < points.length; i++) {
-      path.lineTo(position(i).dx, position(i).dy);
-    }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = palette.accent
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeCap = StrokeCap.round,
-    );
-    for (var i = 0; i < points.length; i++) {
-      final c = points[i].status == 'high'
-          ? palette.red
-          : points[i].status == 'low'
-          ? palette.blue
-          : palette.green;
-      canvas.drawCircle(position(i), 5, Paint()..color = palette.card);
-      canvas.drawCircle(position(i), 3.5, Paint()..color = c);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_HistoryPainter oldDelegate) =>
-      oldDelegate.points != points || oldDelegate.palette != palette;
-}
+) => showReferenceSheet(
+  context,
+  result.name,
+  ResultDetailView(catalog: catalog, result: result),
+  orange: true,
+);
 
 Future<void> showHistory(
   BuildContext context,

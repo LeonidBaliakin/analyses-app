@@ -26,12 +26,17 @@ void main() {
         language: AppLanguage.ru,
         themeMode: AppThemeMode.dark,
         introductionCompleted: true,
+        chartVisibility: {'layer.med': false, 'profile.weight': true},
       ),
     );
     final result = await SharedPreferencesRepository(storage).read();
     expect(result.language, AppLanguage.ru);
     expect(result.themeMode, AppThemeMode.dark);
     expect(result.introductionCompleted, isTrue);
+    expect(result.chartVisibility, {
+      'layer.med': false,
+      'profile.weight': true,
+    });
     expect(storage.values.keys, [SharedPreferencesRepository.storageKey]);
   });
 
@@ -40,6 +45,7 @@ void main() {
     expect(result.language, AppLanguage.system);
     expect(result.themeMode, AppThemeMode.system);
     expect(result.introductionCompleted, isFalse);
+    expect(result.chartVisibility, isEmpty);
   });
 
   test('existing appearance preferences start the introduction once', () async {
@@ -58,6 +64,7 @@ void main() {
       final storage = FakePreferences();
       final repository = SharedPreferencesRepository(storage);
       for (final value in [
+        '{"language":"ru","themeMode":"dark","chartVisibility":{"layer.med":"false"}}',
         '{',
         '[]',
         '{}',

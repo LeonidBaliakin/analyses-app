@@ -10,6 +10,9 @@ import 'package:design_system/design_system.dart';
 import 'package:health_app/app/health_app.dart';
 import 'package:health_app/features/settings/settings.dart';
 import 'package:health_app/features/history/history.dart';
+import 'package:health_app/features/results/results.dart';
+import 'package:health_app/presentation/reference_widgets.dart';
+import 'package:health_app/data/catalog/visit_checklist_repository.dart';
 import 'package:health_app/l10n/generated/app_localizations.dart';
 import 'package:health_app/presentation/demo_catalog.dart';
 import 'package:health_app/presentation/reference_labels.dart';
@@ -27,6 +30,12 @@ void main() {
       ('settings', '/settings'),
       ('sharing', '/sharing'),
       ('history', '/history'),
+      ('result-context', '/'),
+      ('profile-medication-chart', '/profile'),
+      ('profile-weight-chart', '/profile'),
+      ('profile-illness-chart', '/profile'),
+      ('profile-hospitalization-chart', '/profile'),
+      ('doctor-checklist', '/doctors'),
       ('history-dark', '/history'),
       ('history-landscape', '/history'),
       ('history-events', '/history'),
@@ -74,6 +83,7 @@ void main() {
                 : 'packages/${Icons.add.fontPackage}/${Icons.add.fontFamily}',
           )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
           await icons.load();
+          await loadVisitChecklists();
           return DemoCatalog.load();
         });
         final repo = MemoryPreferencesRepository()
@@ -102,7 +112,9 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 150));
         });
         await tester.pumpAndSettle();
-        if ((entry.$1 == 'labs' || entry.$1 == 'doctors') &&
+        if ((entry.$1 == 'labs' ||
+                entry.$1 == 'doctors' ||
+                entry.$1 == 'doctor-checklist') &&
             find.byTooltip('Закрыть').evaluate().isNotEmpty) {
           await tester.tap(find.byTooltip('Закрыть').last);
           await tester.pumpAndSettle();
@@ -118,12 +130,46 @@ void main() {
             'history': 7,
             'lifestyle': 8,
             'complaints': 0,
-          }[entry.$1.substring(8)]!;
+          }[entry.$1.substring(8).replaceAll('-chart', '')]!;
           final field = find.text(
             profileTitle(tester.element(find.text('Профиль').first), index),
           );
           await tester.ensureVisible(field);
           await tester.tap(field);
+          await tester.pumpAndSettle();
+        }
+        if (entry.$1.endsWith('-chart')) {
+          final kind = entry.$1.substring(8).replaceAll('-chart', '');
+          final toggle = find.byKey(ValueKey('chart-toggle-profile.$kind'));
+          await tester.ensureVisible(toggle);
+          await tester.tap(toggle);
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(toggle);
+          await tester.pumpAndSettle();
+        }
+        if (entry.$1 == 'result-context') {
+          final result = catalog.results.firstWhere(
+            (r) => r.name.toLowerCase().startsWith('глюкоза'),
+          );
+          showResultDetails(
+            tester.element(find.byType(DemoPage).first),
+            catalog,
+            result,
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.byKey(ValueKey('chart-toggle-result.${result.id}')),
+          );
+          await tester.pumpAndSettle();
+        }
+        if (entry.$1 == 'doctor-checklist') {
+          final button = find.text('Какие анализы взять →').first;
+          await tester.ensureVisible(button);
+          await tester.tap(button);
+          await tester.pump(const Duration(milliseconds: 300));
+          await tester.runAsync(() async {
+            await Future<void>.delayed(const Duration(milliseconds: 100));
+          });
           await tester.pumpAndSettle();
         }
         if (entry.$1 == 'upload') {

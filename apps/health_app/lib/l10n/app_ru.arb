@@ -963,5 +963,62 @@
   "captureStartDate": "Дата начала",
   "captureEndDate": "Дата окончания",
   "chooseDate": "Выбрать дату",
-  "chooseTime": "Выбрать время"
+  "chooseTime": "Выбрать время",
+  "chartShow": "Показать на графике",
+  "chartPreferenceError": "Не удалось сохранить настройки графика. Повторите выбор.",
+  "chartMedicines": "Препараты",
+  "chartIllnesses": "Болезни и стационар",
+  "chartLatest": "Последний результат",
+  "chartPrevious": "Предыдущий",
+  "chartAnalysisDates": "Даты сдачи анализов",
+  "chartPriorCourses": "Уже принимали к первому анализу",
+  "chartMedicinesOnDates": "Препараты на даты анализов",
+  "chartNoMedicines": "Приём препаратов не указан",
+  "visitChecklistTitle": "Что обычно смотрит {specialty}",
+  "@visitChecklistTitle": {
+    "placeholders": {
+      "specialty": {
+        "type": "String"
+      }
+    }
+  },
+  "visitChecklistNotice": "Справочно: какие исследования обычно расшифровывает этот специалист. Список перенесён из прототипа. Это не назначение, точный список скажет врач.",
+  "visitChecklistRealNotice": "Показываем наличие явно связанных записей без оценки срока действия. Отсутствие связи не означает, что исследование не проводилось.",
+  "visitChecklistUnavailable": "Для этой специальности справочный список пока не добавлен.",
+  "visitChecklistPresent": "Есть записи: {count}",
+  "@visitChecklistPresent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitChecklistMissing": "Нет данных или старые в примере: {count}",
+  "@visitChecklistMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitChecklistNoData": "Нет связанных данных",
+  "visitChecklistOld": "Старые в примере · {date}",
+  "@visitChecklistOld": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "visitChecklistHasData": "Есть · {date}",
+  "@visitChecklistHasData": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "visitChecklistShare": "Показать врачу",
+  "visitChecklistFind": "Где сдать недостающие",
+  "visitChecklistButton": "Какие анализы взять →"
 }
