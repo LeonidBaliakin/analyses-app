@@ -1686,6 +1686,50 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 #tut .tbox-f>.btn{min-height:40px}
 #v-files :is(button,summary):focus-visible,.upload-mail summary:focus-visible{outline:2px solid #6944be;outline-offset:2px}
 @media(max-width:370px){.files-action{gap:5px;padding-inline:7px}.files-action .profile-symbol{width:25px;height:25px}.share-access{gap:8px;padding:6px}}
+
+/* First visit and launch controls */
+#firstHome[hidden],#demoSummary[hidden],#demoBar[hidden],.header-pop[hidden],.account-pop [hidden],#rsnFilter[hidden],#v-files .tblw[hidden]{display:none!important}
+.header-actions{display:flex;gap:8px}
+.header-actions .gear{display:grid;place-items:center}
+.header-actions .gear svg,.header-pop svg,.home-icon svg,.home-shortcut>svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.header-actions .gear[aria-expanded=true]{color:var(--accent);background:var(--soft,#efebfa)}
+.header-pop{position:absolute;right:max(12px,calc((100% - 1150px)/2));top:calc(100% + 7px);width:min(345px,calc(100vw - 24px));padding:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px #2117352c;color:var(--ink)}
+.header-pop h2{font-size:16px;margin:0}
+.notifications-empty{display:flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:24px 0 12px}
+.account-pop{width:min(205px,calc(100vw - 24px));padding:6px}
+.account-pop button{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:8px;background:transparent;text-align:left;color:inherit}
+.account-pop button:hover{background:var(--bg2,#efebfa)}
+#firstHome{max-width:620px}
+.home-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 10px}
+.home-heading h1{font-size:17px;margin:0}
+.home-heading a{font-size:13px;white-space:nowrap}
+.first-analysis{padding:20px;border-top:3px solid var(--accent)}
+.first-analysis h2{font-size:clamp(20px,5.5vw,27px);margin:12px 0 6px}
+.first-analysis p{margin:0 0 15px;color:var(--ink2)}
+.first-analysis .btn{min-height:44px;padding-inline:15px}
+.home-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:#eee8fa;color:#6541a9;flex:none}
+.home-shortcuts{display:grid;gap:8px;margin-top:12px}
+.home-shortcut{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:11px;text-align:left;width:100%;padding:9px 12px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:13px}
+.home-shortcut:hover,.more-option:hover{border-color:var(--accent)}
+.home-shortcut b,.home-shortcut small{display:block}
+.home-shortcut small{color:var(--ink2);margin-top:2px}
+.home-shortcut>svg{width:17px;height:17px;color:var(--accent)}
+.diary-shortcut .home-icon{background:#e1f3eb;color:#166944}
+.event-shortcut .home-icon{background:#fff0e3;color:#a9400b}
+.more-menu,.upload-launch{--launch-icon:#a9400b;--launch-icon-bg:#fff0e5}
+.more-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.more-option{display:flex;align-items:center;gap:9px;min-width:0;min-height:62px;padding:8px;color:inherit;text-align:left;font-weight:700;border:1px solid var(--line);border-radius:13px;background:var(--card);overflow-wrap:anywhere}
+.more-menu .ao-i,.upload-launch .ao-i{display:grid;place-items:center;flex:none;background:var(--launch-icon-bg);color:var(--launch-icon)}
+.more-menu .ao-i{width:34px;height:34px}
+.more-example{margin:14px 0 0;text-align:center}
+.upload-launch .ao{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;text-align:left;width:100%;gap:11px}
+.upload-launch .ao>svg{color:var(--launch-icon)}
+.upload-sheet.upload-launch .ao::after{content:none}
+.upload-sheet.upload-launch .ao-i{color:var(--launch-icon)}
+.mbox:has(.upload-launch) .mbox-h{background:linear-gradient(170deg,#9b79df,#7857bc);border-bottom:0}
+.mbox:has(.upload-launch) .mbox-h h3{color:#fff}
+.mbox:has(.upload-launch) .mbox-h .x{background:#ffffff36;color:#fff}
+@media(max-width:360px){.more-option{font-size:12px;gap:6px}.more-menu .ao-i{width:29px;height:29px}}
 </style></head>
 <body>
 <div class="app" id="app">
@@ -1693,19 +1737,43 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
   <div class="top-in">
     <div class="brand"><div class="brand-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v16.4M3.8 12h16.4M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/></svg></div><div><div class="brand-n">Orange of Health</div><small id="whoami">Кабинет пациента</small></div></div>
     <div class="spacer"></div>
-    <button class="gear" data-go="share" aria-label="Доступ по ссылке и QR" title="Доступ по ссылке и QR"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></button>
-    <button class="gear" data-go="profile" aria-label="Профиль" title="Профиль"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
-    <button class="gear" data-go="settings" aria-label="Настройки" title="Настройки"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <div class="header-actions">
+      <button class="gear" type="button" data-header-pop="notificationsPop" aria-label="Уведомления" aria-controls="notificationsPop" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+      <button class="gear" type="button" data-header-pop="accountPop" aria-label="Меню профиля" aria-controls="accountPop" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
+      <section class="header-pop" id="notificationsPop" aria-label="Уведомления" hidden>
+        <h2>Уведомления</h2><p class="notifications-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>Уведомлений пока нет</p>
+      </section>
+      <div class="header-pop account-pop" id="accountPop" hidden>
+        <button type="button" data-go="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Профиль</button>
+        <button type="button" id="headerLogin">Войти</button>
+        <button type="button" id="headerLogout" hidden>Выйти</button>
+      </div>
+    </div>
   </div>
 </header>
 <nav class="side" id="tabs" aria-label="Разделы"><span class="side-hov" id="sideHov" aria-hidden="true"></span><span class="side-ind" id="sideInd" aria-hidden="true"></span></nav>
 
 <main class="wrap">
   <div class="viewing" id="viewing" hidden><span>Вы смотрите анализы: <b id="viewName"></b> · только просмотр</span><button class="btn" id="viewBack">Вернуться к своим</button></div>
-  <div class="demo" id="demoBar"></div>
+  <div class="demo" id="demoBar" hidden></div>
 
   <!-- СВОДКА -->
-  <section class="view on" id="v-summary" aria-label="Сводка">
+  <section class="view on" id="v-summary" aria-label="Главная">
+    <div id="firstHome">
+      <div class="home-heading"><h1>Главная</h1><a class="link" href="?demo=1">Посмотреть пример</a></div>
+      <section class="card first-analysis" aria-labelledby="firstTitle">
+        <span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 5-5 4 3 6-7M16 8h3v3M7 4v4M5 6h4"/></svg></span>
+        <h2 id="firstTitle">Добавьте первый анализ</h2>
+        <p>Фото или PDF, в том числе с прошлой сдачи. После второй сдачи можно увидеть динамику.</p>
+        <button type="button" class="btn pri" id="firstAdd" aria-haspopup="dialog">Добавить анализ</button>
+      </section>
+      <div class="home-shortcuts">
+        <button class="home-shortcut " type="button" data-go="profile"><span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><span><b>Заполнить профиль</b><small>Пол, возраст и рост</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="home-shortcut diary-shortcut" type="button" data-diary aria-haspopup="dialog"><span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M6 13h3l2-4 3 6 2-3h2"/></svg></span><span><b>Дневник измерений</b><small>Давление, сахар и сон</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="home-shortcut event-shortcut" type="button" data-capture aria-haspopup="dialog"><span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 11h16m-8 2v5m-2.5-2.5h5"/></svg></span><span><b>Добавить событие</b><small>Болезнь, жалоба или приём препарата</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div id="demoSummary" hidden>
     <div class="visit-grid">
       <section class="visit17 card" aria-labelledby="visit-title">
         <div class="visit-head"><span class="visit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><div><h1 id="visit-title">Последняя сдача</h1><span class="visit-meta" id="visitDate"></span></div></div>
@@ -1749,6 +1817,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
     </div>
 
     <p class="foot">Сервис показывает только то, что написано в загруженных бланках: значения, единицы и референсные интервалы лабораторий. Он не ставит диагнозов и не даёт рекомендаций. Выводы делает врач.</p>
+    </div>
   </section>
 
   <!-- МОИ АНАЛИЗЫ -->
@@ -1770,6 +1839,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
     <input id="file" type="file" accept="image/*,application/pdf" hidden multiple>
     <div class="panel files-list">
       <h3>История сдач</h3>
+      <p class="why" id="uploadsEmpty" hidden>Здесь появятся ваши загруженные бланки.</p>
       <div class="tblw"><table class="up" id="upTable">
         <thead><tr><th>Дата</th><th>Лаборатория</th><th class="c-src">Как загружен</th><th class="r">Показ.</th><th>Статус</th><th><span class="desk">Файл</span></th></tr></thead>
         <tbody></tbody>
@@ -2133,17 +2203,21 @@ $('#modal').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.defaultPrevented&&$('#modal').classList.contains('on')){e.preventDefault();closeModal()}
 });
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const EXAMPLE=new URLSearchParams(location.search).get("demo")==="1";
+$("#firstHome").hidden=EXAMPLE;
+$("#demoSummary").hidden=!EXAMPLE;
+const store={get(k,d){try{const v=localStorage.getItem(EXAMPLE?"oh-example:"+k:k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(EXAMPLE?"oh-example:"+k:k,JSON.stringify(v))}catch(e){}}};
 
 /* роли и вкладки */
-const TABS={patient:[['summary','Сводка'],['files','Мои анализы'],['add','Добавить анализ'],['book','Где сдать'],['docs','Врачи рядом']]};
+const TABS={patient:[['summary','Главная'],['docs','Врачи рядом'],['add','Добавить анализ'],['book','Где сдать'],['more','Ещё']]};
 let role='patient';
 const NAVI={"summary": "<path d=\"M4 13h6V4H4zM14 20h6v-9h-6zM14 4v4h6V4zM4 20h6v-3H4z\"/>", "files": "<path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5M10 13h6M10 17h6\"/>", "book": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "profile": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\"/>", "share": "<rect x=\"4\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"4\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/><path d=\"M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2\"/>", "patients": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c2 .7 3 2.4 3 5.2\"/>"};
-const SHORT={summary:'Сводка',files:'Анализы',book:'Где сдать',profile:'Профиль',share:'Доступ',docs:'Врачи',add:'Добавить анализ'};NAVI.add=`<path d='M12 5v14M5 12h14'/>`;NAVI.docs=`<circle cx='9' cy='7' r='3.5'/><path d='M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6'/><path d='M17 10v6M14 13h6'/>`;
+NAVI.more='<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>';
+const SHORT={more:'Ещё',summary:'Главная',files:'Анализы',book:'Где сдать',profile:'Профиль',share:'Доступ',docs:'Врачи',add:'Добавить анализ'};NAVI.add=`<path d='M12 5v14M5 12h14'/>`;NAVI.docs=`<circle cx='9' cy='7' r='3.5'/><path d='M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6'/><path d='M17 10v6M14 13h6'/>`;
 let cur='summary';
 function renderTabs(active){const t=$('#tabs');const ind=$('#sideInd'),hov=$('#sideHov');t.innerHTML='';t.appendChild(hov);t.appendChild(ind);
   TABS[role].forEach(([id,l])=>{const b=document.createElement('button');b.className='sbtn';b.dataset.tab=id;b.setAttribute('aria-current',id===active?'page':'false');b.title=l;
-    b.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[id]}</svg><span>${SHORT[id]}</span>`;b.onclick=()=>id==='add'?openAdd():show(id);if(id==='add'){b.classList.add('fab');b.removeAttribute('aria-current')}b.onmouseenter=()=>{const r=b.getBoundingClientRect(),p=t.getBoundingClientRect();hov.style.transform=`translate(${r.left-p.left}px,${r.top-p.top}px)`;hov.style.width=r.width+'px';hov.style.height=r.height+'px';hov.classList.add('on')};t.appendChild(b)});
+    b.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[id]}</svg><span>${SHORT[id]}</span>`;b.onclick=()=>id==='add'?openAdd():id==='more'?openMore():show(id);if(id==='add'||id==='more')b.setAttribute('aria-haspopup','dialog');if(id==='add'){b.classList.add('fab');b.removeAttribute('aria-current')}b.onmouseenter=()=>{const r=b.getBoundingClientRect(),p=t.getBoundingClientRect();hov.style.transform=`translate(${r.left-p.left}px,${r.top-p.top}px)`;hov.style.width=r.width+'px';hov.style.height=r.height+'px';hov.classList.add('on')};t.appendChild(b)});
   t.onmouseleave=()=>hov.classList.remove('on');
   requestAnimationFrame(moveInd)}
 function moveInd(){const a=document.querySelector('.sbtn[aria-current="page"]'),ind=$('#sideInd');if(!a){ind.style.opacity=0;return}
@@ -2152,9 +2226,8 @@ function moveInd(){const a=document.querySelector('.sbtn[aria-current="page"]'),
 window.addEventListener('resize',moveInd);try{document.fonts.ready.then(moveInd)}catch(e){}window.addEventListener('load',moveInd);
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let pendingView;
-function show(id){clearTimeout(pendingView);document.querySelectorAll(".view.leave").forEach(el=>el.classList.remove("leave"));document.querySelectorAll('.gear').forEach(g=>g.classList.toggle('on',g.dataset.go===id));const next=$('#v-'+id),prev=document.querySelector('.view.on');cur=id;
-  document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===id?'page':'false'));moveInd();
-  if(!document.querySelector('.sbtn[data-tab="'+id+'"]'))renderTabs(id);
+function show(id){clearTimeout(pendingView);document.querySelectorAll(".view.leave").forEach(el=>el.classList.remove("leave"));document.querySelectorAll('.gear').forEach(g=>g.classList.toggle('on',g.dataset.go===id));const next=$('#v-'+id),prev=document.querySelector('.view.on');cur=id;const tab=['files','share','settings'].includes(id)?'more':id;
+  document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));moveInd();
   if(prev===next){return}
   const swap=()=>{if(prev){prev.classList.remove('on','leave')}next.classList.add('on','enter');window.scrollTo(0,0);setTimeout(()=>next.classList.remove('enter'),520)};
   if(prev&&!RM){prev.classList.add('leave');pendingView=setTimeout(swap,170)}else swap()}
@@ -2166,7 +2239,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 const DEF={name:'Алексей',phone:'+7 921 000-00-00',email:'',sex:'m',dob:'1981-04-12',h:'178',waist:'',preg:'no',cycle:'',city:'Санкт-Петербург',travel:'Турция, июль 2026',act:'2',stress:'Да, эпизодически',sleep:'6.5',food:'Обычное',smoke:'Не курю',alc:'Реже раза в неделю',alcv:'1–2 бокала вина или пива',
  dx:'Сахарный диабет 2 типа (с 2023 г.), дислипидемия',surg:'',fam:'Отец: диабет 2 типа',vac:'',other:'',
  alls:[{n:'Клещ домашней пыли',r:'Насморк, чихание'},{n:'Шерсть кошки',r:'Сыпь, крапивница'}],notif:['tg']};
-let P=Object.assign({},DEF,store.get('oh2-profile',{}));
+let P=Object.assign({},EXAMPLE?DEF:{},store.get('oh2-profile',{}));
 if(P.packsPerDay==null && P.cigs!=null && String(P.cigs).trim()!==''){
  const cigarettes=Number(P.cigs);
  if(Number.isFinite(cigarettes)&&cigarettes>=0)P.packsPerDay=String(cigarettes/20);
@@ -2177,8 +2250,8 @@ const EVDEF={
  ill:[{n:'Бронхит',f:'2023-07-10',t:'2023-07-24',tmax:'38.6',ab:'Амоксициллин, 7 дней'},{n:'ОРВИ',f:'2026-09-25',t:'2026-10-01',tmax:'38.2',ab:''}],
  cmp:[{n:'Слабость, быстро устаю',f:'2026-08-15'},{n:'Сухость во рту, часто хочется пить',f:'2026-09-01'}],
  hosp:[{n:'Пневмония',w:'Городская больница № 26',results:'08.11.2024 · Гемоглобин 142 г/л (демо)',f:'2024-11-05',t:'2024-11-15'}]};
-let EV=store.get('oh2-ev',null)||JSON.parse(JSON.stringify(EVDEF));
-['med','weight','ill','hosp','cmp'].forEach(k=>{if(!Array.isArray(EV[k]))EV[k]=k==='cmp'?JSON.parse(JSON.stringify(EVDEF.cmp)):[]});
+let EV=store.get('oh2-ev',null)||(EXAMPLE?JSON.parse(JSON.stringify(EVDEF)):{med:[],weight:[],ill:[],hosp:[],cmp:[]});
+['med','weight','ill','hosp','cmp'].forEach(k=>{if(!Array.isArray(EV[k]))EV[k]=EXAMPLE&&k==='cmp'?JSON.parse(JSON.stringify(EVDEF.cmp)):[]});
 const ALLR=['Сыпь, крапивница','Отёк (в том числе отёк Квинке)','Насморк, чихание','Затруднённое дыхание','Анафилаксия','Другое'];
 const ACT={1:'почти нет',2:'1–2 раза в неделю',3:'3–4 раза в неделю',4:'5+ раз в неделю'};
 function age(d){if(!d)return null;const b=new Date(d);let a=LAST.getFullYear()-b.getFullYear();const md=new Date(LAST.getFullYear(),b.getMonth(),b.getDate());if(LAST<md)a--;return a}
@@ -2225,9 +2298,41 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-perm]');if
 function renderPerms(){const h=$('#perms');if(!h)return;h.innerHTML=Object.keys(PERMS).map(k=>{const ok=PERM[k]==='yes';return `<div class="permr${ok?'':' need'}"><span class="permi">${svgI(PIC[k],18)}</span><span><b>${PERMS[k][0][0].toUpperCase()+PERMS[k][0].slice(1)}</b><small>${PERMS[k][1]}${PERM[k]==='no'?' · сейчас отклонено':''}</small></span>${ok?'<span class="chip c-ok">разрешено</span>':`<button class="btn permgo" type="button" data-askperm="${k}">Разрешить</button>`}</div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-askperm]');if(b){PERM[b.dataset.askperm]=undefined;askPerm(b.dataset.askperm,()=>toast('Разрешение получено'))}});
 let LOG=store.get('oh2-login',false);
-function updLogin(){$('#logoutBtn').hidden=!LOG;$('#whoami').textContent=LOG?(P.name||'Вы')+' · '+(P.phone||P.email||''):'Гость · демо-данные';
-  $('#demoBar').className=LOG?'demo':'demo guest';$('#demoBar').innerHTML=LOG?'Демо: значения условные, в рабочей версии здесь будут ваши анализы.':'<span><b>Вы смотрите демо-данные.</b> Войдите, чтобы загрузить свои анализы и сохранять изменения.</span><button class="btn pri" type="button" id="demoLogin">Войти</button>';
-  const d=$('#demoLogin');if(d)d.onclick=()=>openLogin();renderShared();renderSettings()}
+function updLogin(){
+  $('#logoutBtn').hidden=!LOG;
+  $('#headerLogout').hidden=!LOG;
+  $('#headerLogin').hidden=LOG;
+  $('#whoami').textContent=LOG?(P.name||'Вы'):(EXAMPLE?'Гость · демо-данные':'');
+  $('#whoami').hidden=!LOG&&!EXAMPLE;
+  $('#demoBar').hidden=!EXAMPLE;
+  $('#demoBar').innerHTML=EXAMPLE?'<span>Вы смотрите демо-данные.</span><a class="link" href="?">К своим данным</a>':'';
+  renderShared();
+  renderSettings();
+}
+const headerActions=$('.header-actions');
+function closeHeaderPop(){
+  headerActions.querySelectorAll('[data-header-pop]').forEach(button=>{
+    button.setAttribute('aria-expanded','false');
+    document.getElementById(button.dataset.headerPop).hidden=true;
+  });
+}
+headerActions.addEventListener('click',event=>{
+  const button=event.target.closest('[data-header-pop]');
+  if(button){
+    const open=button.getAttribute('aria-expanded')==='false';
+    closeHeaderPop();
+    button.setAttribute('aria-expanded',String(open));
+    document.getElementById(button.dataset.headerPop).hidden=!open;
+  }else if(event.target.closest('button'))closeHeaderPop();
+});
+document.addEventListener('click',event=>{if(!headerActions.contains(event.target))closeHeaderPop()});
+headerActions.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  const button=headerActions.querySelector('[aria-expanded="true"]');
+  if(button){closeHeaderPop();button.focus()}
+});
+$('#headerLogin').onclick=()=>openLogin();
+$('#headerLogout').onclick=()=>$('#logoutBtn').click();
 function openLogin(note){loginCb=null;openChildModal('Вход и регистрация',`${note?`<p class="lnote">${note}</p>`:''}<div class="opts"><button class="opt" type="button" aria-pressed="true" data-lg="phone">По телефону</button><button class="opt" type="button" aria-pressed="false" data-lg="email">По почте</button></div>
   <div class="field" style="margin-top:12px"><label for="lgIn" id="lgL">Номер телефона</label><input id="lgIn" type="tel" placeholder="+7 900 000-00-00"></div>
   <div class="field" id="lgCodeF" hidden style="margin-top:10px"><label for="lgCode">Код из SMS</label><input id="lgCode" inputmode="numeric" placeholder="0000"></div>
@@ -2805,7 +2910,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-blank]');i
   const fv=e.target.closest('[data-file]');if(fv){openChildModal(files[fv.dataset.file].name,`<div class="filebox">${fileView(fv.dataset.file)}</div>`);$('#modal .mbox').classList.add('wide')}});
 
 function renderUploads(){const tb=$('#upTable tbody');
-  const base=DATES.map((d,i)=>({d,lab:LABS[i],src:SRC[i],n:ALL.filter(m=>m.pts.some(p=>p.i===i)).length,st:'Проверено',bi:i})).reverse();
+  const base=EXAMPLE?DATES.map((d,i)=>({d,lab:LABS[i],src:SRC[i],n:ALL.filter(m=>m.pts.some(p=>p.i===i)).length,st:'Проверено',bi:i})).reverse():[];
+  const empty=!base.length&&!pending.length;
+  $('#uploadsEmpty').hidden=!empty;
+  tb.closest('.tblw').hidden=empty;
   tb.innerHTML=pending.concat(base).map(u=>`<tr><td class="num">${u.d}</td><td>${u.lab?`<span class="labtag">${esc(u.lab)}</span>`:'<span class="why">определится при распознавании</span>'}</td><td class="c-src"><span class="fname" title="${esc(u.src)}">${esc(u.src)}</span></td><td class="num r">${u.n??'…'}</td><td>${u.btn?`<button class="btn pri" data-check="${u.id}">Проверить</button>`:`<span class="chip ${u.st==='Проверено'?'c-ok':'c-none'}">${u.st==='Проверено'?'<span class="mob">✓</span><span class="desk">Проверено</span>':u.st}</span>`}</td><td>${u.id?`<button class="link flink" data-file="${u.id}" aria-label="Открыть файл"><span class="desk">открыть</span><span class="mob"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span></button>`:`<button class="link flink" data-blank="${u.bi}" aria-label="Открыть бланк"><span class="desk">открыть</span><span class="mob"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span></button>`}</td></tr>`).join('')}
 $('#file').onchange=e=>{navigateFromModal('files');[...e.target.files].forEach(f=>{const id='f'+Date.now()+Math.random().toString(36).slice(2,6);files[id]={name:f.name,type:f.type,url:URL.createObjectURL(f)};pending.unshift({id,d:'—',src:f.name,n:null,st:'Распознаётся…'})});renderUploads();setTimeout(openCtxAsk,350);
   setTimeout(()=>{pending.forEach(p=>{if(p.st==='Распознаётся…'){p.st='Нужна проверка';p.n=3;p.d='10.11.26';p.lab='ИНВИТРО';p.btn=true}});renderUploads()},1400);e.target.value=''};
@@ -2960,7 +3068,7 @@ sysBody=function(g){const n=g.rows.length;const v=validInfo(g);const also=SPEC_A
    +(n?`<div class="mhead"><span>Показатель</span><span>Последнее</span><span class="hide-s">Норма лаборатории <button class="info" data-modal="ref" aria-label="Что значит норма">?</button></span><span class="hide-s">Предыдущее</span><span></span></div>`+g.rows.map(rowHTML).join('')
    :`<div class="nodata">В загруженных файлах таких анализов нет. <button class="link" data-addfrom>Добавить анализ</button></div>`)
    +`<div class="spline">Обычно расшифровкой этих исследований занимаются: <b>${specOf(g.gi,null).join(', ')}</b>.${also?` Также смотрят: ${esc(also)}.`:''} Терапевт поможет понять, в чём проблема, подскажет, к кому обратиться дальше, и поможет составить план обследования. <button class="link" data-findspec="${g.gi}">Найти рядом →</button></div>`};
-document.addEventListener('click',e=>{if(e.target.closest('[data-addfrom]'))openAdd(true,true)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-addfrom]'))openAdd(true)});
 document.addEventListener('click',e=>{const r=e.target.closest('[data-renew]');if(!r)return;const g=G[+r.dataset.renew];
   if(g.rows.length){g.rows.forEach(m=>BASK.add(g.gi+','+m.ri));saveB();try{renderBook()}catch(_){}}
   navigateFromModal('book');if(g.rows.length)toast('Добавили в список «Где сдать»: '+g.title)});
@@ -2996,9 +3104,9 @@ function renderShared(){const h=$('#sharedBody');if(!h)return;
   const outN=latestTests().filter(m=>m.st==='high'||m.st==='low').length;
   h.innerHTML=`<div class="acl">${SH.map((r,i)=>acRow(r.st!=='Открыт',esc(r.n)+' <span class="rel">'+esc(r.rel)+'</span>',['Доступ открыт: '+esc(r.o),r.c?'Доступ закрыт: '+esc(r.c):'',r.st==='Открыт'?'Последний анализ: '+esc(r.last)+(i===0?' · '+outN+' не в норме':r.out?' · '+r.out+' не в норме':''):'Данные скрыты'],r.st,r.st==='Открыт'?`<button class="btn pri" data-viewp="${i}">Открыть анализы</button>`:r.st==='Запрошен'?'<button class="btn" disabled>Ждём ответа</button>':`<button class="btn" data-reqp="${i}">Запросить доступ снова</button>`)).join('')}</div>
   <p class="why" style="margin-top:10px">Демо: у всех открытых людей показываются одни и те же демо-анализы.</p>`}
-document.addEventListener('click',e=>{const v=e.target.closest('[data-viewp]');if(v){const r=SH[+v.dataset.viewp];$('#viewName').textContent=r.n+(r.rel==='пациент'?'':' ('+r.rel+')');$('#viewing').hidden=false;document.body.classList.add('viewmode');show('summary');toast('Режим просмотра: менять данные нельзя')}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-viewp]');if(v){const r=SH[+v.dataset.viewp];$('#viewName').textContent=r.n+(r.rel==='пациент'?'':' ('+r.rel+')');$('#viewing').hidden=false;document.body.classList.add('viewmode');$('#firstHome').hidden=true;$('#demoSummary').hidden=false;show('summary');toast('Режим просмотра: менять данные нельзя')}
   const q=e.target.closest('[data-reqp]');if(q){SH[+q.dataset.reqp].st='Запрошен';renderShared();toast('Запрос отправлен. Человек получит уведомление и решит, открыть ли доступ.')}});
-$('#viewBack').onclick=()=>{$('#viewing').hidden=true;document.body.classList.remove('viewmode');show('settings')};
+$('#viewBack').onclick=()=>{$('#viewing').hidden=true;document.body.classList.remove('viewmode');$('#firstHome').hidden=EXAMPLE;$('#demoSummary').hidden=!EXAMPLE;show('settings')};
 
 /* как увидит специалист */
 const svRow=(m,cls)=>`<tr class="${cls||''}"><td class="sv-n">${esc(m.n)}</td><td class="num sv-v" style="${m.st!=='ok'?'font-weight:700;color:var(--'+(m.st==='high'?'hi':'lo')+')':''}">${esc(m.cur.raw)} ${esc(U(m.u))}${m.st==='high'?' ↑':m.st==='low'?' ↓':''}</td><td class="num sv-r">${esc(refText(m))}</td><td class="num sv-d">${m.cur.d}</td><td class="num sv-p">${m.prev?esc(m.prev.raw)+' <span class="why">· '+m.prev.d+'</span>':'—'}</td></tr>`;
@@ -3607,7 +3715,9 @@ let ts=0;
 const tourSteps=[
  ['profile','[data-psec="base"]','Начните с профиля','Укажите дату рождения и рост. Остальные данные можно внести позже.','Открыть основные данные'],
  ['files','#filesAdd','Добавьте анализ','Загрузите фото, скриншот или PDF. Перед сохранением сверьте показатели с бланком.','Открыть способы загрузки'],
- ['summary','#visitHistory','Сравните результаты','На сводке видна последняя сдача. В истории можно сравнить анализы по датам.','Открыть историю'],
+ EXAMPLE
+  ? ['summary','#visitHistory','Сравните результаты','На Главной видна последняя сдача. В истории можно сравнить анализы по датам.','Открыть историю']
+  : ['summary','.home-heading a','Сравнивайте анализы по датам','После второй сдачи можно будет сравнить показатели. Пример истории доступен на Главной.',''],
  ['book','#labs .lab','Выберите лабораторию','Соберите список анализов и сравните лаборатории по цене и расстоянию.',''],
  ['docs','#specs .spec [data-sptk]','Найдите специалиста','Посмотрите, какие анализы взять на приём. Из карточки можно перейти к записи на сайте клиники.','Посмотреть список анализов'],
  ['share','.share-access','Поделитесь анализами','На приёме покажите QR-код или отправьте ссылку. Срок доступа настраивается здесь же.','']
@@ -3681,7 +3791,7 @@ function finishGuide(){
  show('files');
  function beginUpload(){
   add.focus({preventScroll:true});
-  openAdd(false);
+  openAdd();
  }
  if(filesView.classList.contains('on'))beginUpload();
  else{
@@ -3712,7 +3822,7 @@ function startAfterLogin(action){
  setTimeout(action,60);
 }
 document.addEventListener('click',e=>{
- if(!tourAfterNavigation||!e.target.closest('.gear[data-go],.sbtn[data-tab]:not([data-tab="add"])'))return;
+ if(!tourAfterNavigation||!e.target.closest('.header-pop [data-go],.sbtn[data-tab]:not([data-tab="add"])'))return;
  tourAfterNavigation=false;
  queueFirstTour();
 });
@@ -3750,33 +3860,49 @@ $('#tut').addEventListener('keydown',e=>{
 });
 /* кнопка «Добавить анализ» */
 const LAB_UPLOAD_EMAIL='a.ivanov@in.orange-health.ru';
-function openAdd(showRecords=true,back=false){
- const records=showRecords?`<div class="upload-other">
-  <h4>Другие записи</h4>
-  <div class="files-actions">
-   <button class="files-action" type="button" data-capture><span class="profile-symbol">${svgI('<rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 11h16m-8 2v5m-2.5-2.5h5"/>',18)}</span><span>Добавить событие</span></button>
-   <button class="files-action" type="button" data-diary><span class="profile-symbol">${svgI('<path d="M5 4h14v16H5zM8 15l3-4 3 2 3-4"/>',18)}</span><span>Дневник измерений</span></button>
-  </div>
- </div>`:'';
- openModal('Добавить анализ',`
- <div class="upload-sheet">
-  <div class="addopts">
-   <button type="button" class="ao" data-up="camera"><span class="ao-i">${svgI(PIC.camera,24)}</span><span><b>Камера</b><small>Сфотографируйте бланк целиком</small></span></button>
-   <button type="button" class="ao" data-up="gallery"><span class="ao-i">${svgI(PIC.gallery,24)}</span><span><b>Галерея</b><small>Выберите фото или скриншот</small></span></button>
-   <button type="button" class="ao" data-up="files"><span class="ao-i">${svgI(PIC.files,24)}</span><span><b>Файл или PDF</b><small>Из почты или кабинета лаборатории</small></span></button>
-  </div>
-  <p class="why upload-tip">Перед сохранением можно сверить значения с бланком.</p>
-  <details class="quiet-fold upload-mail">
-   <summary>Переслать письмо лаборатории</summary>
-   <div class="quiet-fold-body">
-    <div class="upload-address"><span class="code">${LAB_UPLOAD_EMAIL}</span><button class="btn" type="button" data-copy-lab-email aria-label="Скопировать адрес лаборатории" title="Скопировать адрес">${svgI('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 15V6a2 2 0 0 1 2-2h9"/>',18)}</button></div>
-    <p class="why">В демо адрес показан для примера.</p>
-   </div>
-  </details>
-  ${records}
- </div>`,{back});
+const launchIcons={
+  event:'<rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 11h16m-8 2v5m-2.5-2.5h5"/>',diary:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M6 13h3l2-4 3 6 2-3h2"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
+  settings:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--launch-icon-bg)"/><circle cx="15" cy="12" r="2" fill="var(--launch-icon-bg)"/><circle cx="8" cy="17" r="2" fill="var(--launch-icon-bg)"/>',
+  support:'<path d="M4 13v-2a8 8 0 0 1 16 0v4a4 4 0 0 1-4 4h-3"/><rect x="4" y="11" width="4" height="6" rx="1"/><rect x="16" y="11" width="4" height="6" rx="1"/>'
+};
+function openMore(){
+  const items=[
+    ['Анализы',NAVI.files,'data-tab-to="files"'],
+    ['Поделиться',NAVI.share,'data-tab-to="share"'],
+    ['События',launchIcons.event,'data-capture'],
+    ['Дневник измерений',launchIcons.diary,'data-diary'],
+    ['Настройки',launchIcons.settings,'data-tab-to="settings"'],
+    ['Поддержка',launchIcons.support,'data-more-support']
+  ];
+  const buttons=items.map(([label,icon,action])=>`<button type="button" class="more-option" ${action}><span class="ao-i">${svgI(icon,22)}</span><span>${label}</span></button>`).join('');
+  openModal('Ещё',`<div class="more-menu">${buttons}</div><p class="more-example"><a class="link" href="${EXAMPLE?'?':'?demo=1'}">${EXAMPLE?'К своим данным':'Посмотреть пример'}</a></p>`);
 }
-$('#filesAdd').onclick=()=>openAdd(false);
+function openAdd(back=false){
+  const items=[
+    ['camera',PIC.camera,'Сфотографировать бланк','Снимите весь бланк целиком'],
+    ['gallery',PIC.gallery,'Из галереи','Фото или скриншот'],
+    ['files',PIC.files,'Файл или PDF','Из почты или кабинета лаборатории'],
+    ['email',launchIcons.mail,'Отправить по почте','Перешлите письмо из лаборатории']
+  ];
+  const options=items.map(([key,icon,label,detail])=>`<button type="button" class="ao" ${key==='email'?'data-up-email':`data-up="${key}"`}><span class="ao-i">${svgI(icon,24)}</span><span><b>${label}</b><small>${detail}</small></span>${svgI('<path d="m9 6 6 6-6 6"/>',17)}</button>`).join('');
+  openModal('Добавить анализ',`<div class="upload-sheet upload-launch"><div class="addopts">${options}</div><p class="why upload-tip">Перед сохранением можно сверить значения с бланком.</p></div>`,{back});
+}
+$('#filesAdd').onclick=()=>openAdd();
+$('#firstAdd').onclick=()=>openAdd();
+document.addEventListener('click',event=>{
+  if(event.target.closest('[data-more-support]')){
+    navigateFromModal('settings');
+    const support=$('.support-fields').closest('details');
+    support.open=true;
+    setTimeout(()=>support.scrollIntoView({block:'nearest'}),250);
+  }
+  if(event.target.closest('[data-up-email]')){
+    openChildModal('Отправить по почте',`<p>Перешлите письмо с бланком на адрес ниже.</p>
+      <div class="upload-address"><span class="code">${LAB_UPLOAD_EMAIL}</span><button class="btn" type="button" data-copy-lab-email aria-label="Скопировать адрес" title="Скопировать адрес">${svgI('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 15V6a2 2 0 0 1 2-2h9"/>',18)}</button></div>
+      <p class="why">Адрес приведён для примера.</p>`);
+  }
+});
 async function copyLabEmail(){
  try{
   await navigator.clipboard.writeText(LAB_UPLOAD_EMAIL);
@@ -3987,12 +4113,13 @@ function rsnBindPicker(root,onPick){
   $('#cqSave').addEventListener('click',()=>{const p=pending[0];if(p&&pick){RSN[p.id]=pick;saveRsn();renderUploads()}})}}
 /* метка в списке загрузок и фильтр */
 {const _r=renderUploads;renderUploads=function(){_r.apply(this,arguments);
-  const base=DATES.map((d,i)=>({k:'d'+i})).reverse();const list=pending.map(p=>({k:p.id})).concat(base);
+  const base=EXAMPLE?DATES.map((d,i)=>({k:'d'+i})).reverse():[];const list=pending.map(p=>({k:p.id})).concat(base);
   const rows=[...document.querySelectorAll('#upTable tbody tr')];
   rows.forEach((tr,i)=>{const k=list[i]&&list[i].k;if(!k)return;const r=RSN[k];tr.dataset.rsn=r||'';
     tr.cells[0].insertAdjacentHTML('beforeend',`<button type="button" class="rsnt${r?'':' none'}" data-rsnedit="${k}">${r==='По назначению врача'?'Назначил врач':r?esc(r):'+ повод'}</button>`);
     tr.hidden=!!RSNF&&r!==RSNF});
   const host=$('#upTable').closest('.tblw');let f=$('#rsnFilter');if(!f){host.insertAdjacentHTML('beforebegin','<div class="rsnf" id="rsnFilter"></div>');f=$('#rsnFilter')}
+  f.hidden=!list.length;
   const cnt={};list.forEach(x=>{const r=RSN[x.k];if(r)cnt[r]=(cnt[r]||0)+1});
   f.innerHTML=`<span class="why">Повод:</span><button type="button" class="rsnc${RSNF?'':' on'}" data-rsnf="">Все</button>`+Object.keys(cnt).map(r=>`<button type="button" class="rsnc${RSNF===r?' on':''}" data-rsnf="${esc(r)}">${esc(r)} <span class="rsnn">${cnt[r]}</span></button>`).join('')}}
 document.addEventListener('click',e=>{
