@@ -17,6 +17,7 @@ const homeGlyphs = {
   grip: '<circle cx="9" cy="5" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="19" r="1"/>'
 };
 const homeSpecialWidgets = [
+  {key:'diary', name:'Дневник измерений', description:'Сахар, давление и сон', icon:launchIcons.diary},
   {key:'latest', name:'Последняя сдача', description:'Результаты и сравнение', icon:homeGlyphs.clock},
   {key:'events', name:'События к сдаче', description:'Болезни, препараты и жалобы', icon:launchIcons.event},
   {key:'history', name:'История анализов', description:'Таблица результатов', icon:NAVI.files}
@@ -246,7 +247,35 @@ function historyCardContent(){
     <span class="home-history-previews">${previews}</span>
     <span class="home-history-action">Открыть историю ${svgI(homeGlyphs.arrow,14)}</span>`;
 }
+function homeDiaryCard(widget){
+  const records=Array.isArray(P.diary)?P.diary:[];
+  const latest=Object.keys(diaryKinds).flatMap(kind=>{
+    const entry=records.filter(r=>r.kind===kind&&r.day&&r.values?.length>=diaryKinds[kind].fields.length)
+      .reduce((best,r)=>!best||r.day+(r.time||'')>best.day+(best.time||'')?r:best,null);
+    if(!entry)return [];
+    const values=entry.values.map(homeNumeric);
+    const value=kind==='pressure'?values.join('/')+' мм рт. ст.':values[0]+(kind==='sleep'?' ч':' ммоль/л');
+    return `<span class="home-history-caption"><b>${esc(diaryKinds[kind].name)}</b> · ${esc(value)} · ${esc(dfmt(entry.day))}</span>`;
+  });
+  return `<button type="button" class="home-history home-diary-face" data-diary aria-haspopup="dialog">
+    <span class="home-history-top"><span class="home-history-icon" style="background:#e1f2e9;color:#246343">${svgI(widget.icon,20)}</span>
+      <span class="home-history-title">${esc(widget.name)}</span>
+    </span>
+    <span style="display:block;margin:8px 0 10px">${latest.join('')||'<span class="home-history-caption">Пока нет записей. Можно добавить сахар, давление или сон.</span>'}</span>
+    <span class="home-history-action">Открыть дневник ${svgI(homeGlyphs.arrow,14)}</span>
+  </button>`;
+}
+
+let displayedDiarySize=P.diary?.length||0;
+new MutationObserver(()=>{
+  const size=P.diary?.length||0;
+  if(size===displayedDiarySize)return;
+  displayedDiarySize=size;
+  const card=homeTiles.querySelector('[data-home-tile="diary"] .home-diary-face');
+  if(card)card.outerHTML=homeDiaryCard(homeWidgetByKey.get('diary'));
+}).observe($('#mB'),{childList:true});
 function homeWidgetFace(widget){
+  if (widget.key==='diary') return homeDiaryCard(widget);
   if (widget.metric) return homeMetricFace(widget);
   if (widget.system) return homeSystemFace(widget);
   if (homeSourceCards[widget.key] && EXAMPLE) return '';
