@@ -45,7 +45,7 @@ const savedHomeWidgets = store.get('oh-home-widgets',EXAMPLE?homeExampleWidgets:
 let homeOrder = [...new Set(Array.isArray(savedHomeWidgets)?savedHomeWidgets:[])].filter(key => homeWidgetByKey.has(key));
 let homeMode = store.get('oh-home-mode','classic') === 'personal' ? 'personal' : 'classic';
 let homeEditing = false;
-let homeInTour = false;
+let homeGuideMode = null;
 let homeExpandedSystem = null;
 let homeSystemPreview = store.get('oh-home-system-preview','chart')==='comparison'?'comparison':'chart';
 const homeStatusLabel = {ok:'в референсе', high:'выше', low:'ниже', none:'нет референса'};
@@ -55,8 +55,41 @@ const homeChartStyles=document.createElement('style');
 homeChartStyles.textContent=`
   .more-menu{grid-auto-rows:1fr}
   .more-menu .more-option{margin:0;min-height:62px}
+  #blocks .tiles{gap:10px}
+  #homeTiles{--home-columns:4;--home-gap:10px;gap:var(--home-gap);position:relative}
+  #homeTiles > .home-widget{--home-span:2}
+  #homeTiles > :is(.metric-widget,.system-widget:not(.is-expanded)){--home-span:1}
+  @media(max-width:720px){
+    #homeTiles{--home-columns:2}
+    #homeTiles > .visit-widget{--home-span:1}
+  }
+  #homeTiles.is-packed{height:var(--home-height,0px)}
+  #homeTiles.is-packed > .home-widget{
+    --home-column-width:calc((100% - (var(--home-columns) - 1)*var(--home-gap))/var(--home-columns));
+    position:absolute;
+    grid-area:auto;
+    inset-block-start:var(--home-top,0px);
+    inset-inline-start:calc(var(--home-column,0)*(var(--home-column-width) + var(--home-gap)));
+    width:calc(var(--home-span)*var(--home-column-width) + (var(--home-span) - 1)*var(--home-gap));
+    height:auto;
+  }
+  .metric-widget .metric-face{display:flex;flex-direction:column;justify-content:flex-start}
+  #homeTiles .metric-face,#homeTiles .visit-widget .visit17{height:auto}
   .widget-trend{display:block;width:100%;height:auto;overflow:visible;margin:3px 0 6px}
   .widget-trend text{font-variant-numeric:tabular-nums}
+  #visitHistory svg.widget-trend{width:100%;height:auto;fill:none;stroke:none}
+  .home-history-preview .widget-trend{max-height:102px}
+  #demoSummary .sec:has(.classic-preview-choice){flex-wrap:wrap;justify-content:space-between;gap:8px}
+  #demoSummary .sec:has(.classic-preview-choice) h2{width:auto}
+  .classic-preview-choice{max-width:100%;min-height:36px;border:1px solid var(--line);border-radius:9px;padding:4px 7px;background:var(--card);color:var(--ink);font-size:12px;font-weight:700}
+  #blocks .tile .tile-f .why{color:var(--ink2)}
+  #blocks .tile-h .bic,#blocks .tile-h .bic svg{width:34px;height:34px}
+  #homeTiles .system-widget-header>svg{width:34px;height:34px;flex-basis:34px}
+  #homeTiles .system-widget-toggle svg{width:24px;height:24px}
+  .home-history .home-history-icon{width:40px;height:40px}
+  .home-history .home-history-icon svg{width:24px;height:24px}
+  .home-dashboard-actions .btn svg{width:20px;height:20px}
+  .visit-widget .visit-icon svg{width:20px;height:20px}
   .system-widget-preview:has(.widget-trend){padding-bottom:4px}
   .system-widget-preview-label{display:block;font-size:11px;font-weight:750;color:var(--ink2)}
   .system-widget-comparison{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px;padding:10px 0 7px;text-align:center}
@@ -89,16 +122,18 @@ function hasHomeData(){
 function syncHomeMode(){
   const shared = document.body.classList.contains('viewmode');
   const hasData=hasHomeData();
-  const personal = !shared && !homeInTour && homeMode === 'personal' && hasData;
-  homeModes.hidden = shared || homeInTour;
+  const visibleMode=homeGuideMode||homeMode;
+  const personal = !shared && visibleMode === 'personal' && hasData;
+  homeModes.hidden = shared;
   homeView.hidden = !personal;
   $('#firstHome').hidden = EXAMPLE || personal || shared;
   $('#demoSummary').hidden = !shared && (!EXAMPLE || personal);
   const settingsCard=$('#v-settings [data-home-config]')?.closest('.panel');
   if(settingsCard)settingsCard.hidden=!hasData;
   homeModes.querySelectorAll('[data-home-mode]').forEach(button=>{
-    button.setAttribute('aria-pressed', String(button.dataset.homeMode === homeMode));
+    button.setAttribute('aria-pressed', String(button.dataset.homeMode === visibleMode));
   });
+  if(personal)packHomeTiles();
   if (!$('#demoSummary').hidden) requestAnimationFrame(eqHeads);
 }
 function setHomeMode(mode){
@@ -108,8 +143,8 @@ function setHomeMode(mode){
   store.set('oh-home-mode',homeMode);
   syncHomeMode();
 }
-function setHomeGuide(active){
-  homeInTour=active;
+function setHomeGuide(active,mode='classic'){
+  homeGuideMode=active?mode:null;
   syncHomeMode();
 }
 
@@ -182,11 +217,11 @@ function widgetTrendPlot(series,dates,{id,title,width,height,metric}){
   const datesSVG=dates.map((d,i)=>`<text x="${x(i)}" y="${height-4}" text-anchor="middle" fill="var(--ink3)" font-size="9.5">${esc(d)}</text>`).join('');
   return `<svg class="widget-trend" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}"><line x1="${left-2}" x2="${right+2}" y1="${baseline}" y2="${baseline}" stroke="var(--line)"/>${reference}${curves}${datesSVG}</svg>`;
 }
-function homeChart(m,{compact=false,history=false}={}){
-  const series=compact||history?m.pts.slice(-3):m.pts;
+function homeChart(m,{compact=false,context='personal'}={}){
+  const series=compact?m.pts.slice(-3):m.pts;
   if(series.length<2)return '';
-  const dates=series.map((p,i)=>compact||history||series.some((q,j)=>i!==j&&q.d.slice(3)===p.d.slice(3))?p.d.slice(0,5):p.d.slice(3));
-  return widgetTrendPlot([series],dates,{metric:m,id:`${history?'history':compact?'compact':'full'}-${m.gi}-${m.ri}`,title:`${m.n} по датам сдач. ${series.map(p=>p.d+': '+homeNumeric(p.raw)).join(', ')}`,width:compact||history?170:385,height:compact||history?69:113});
+  const dates=series.map((p,i)=>compact||series.some((q,j)=>i!==j&&q.d.slice(3)===p.d.slice(3))?p.d.slice(0,5):p.d.slice(3));
+  return widgetTrendPlot([series],dates,{metric:m,id:`${context}-${compact?'compact':'full'}-${m.gi}-${m.ri}`,title:`${m.n} по датам сдач. ${series.map(p=>p.d+': '+homeNumeric(p.raw)).join(', ')}`,width:compact?170:385,height:compact?69:113});
 }
 function homeMetricFace(widget){
   const m = widget.metric;
@@ -202,7 +237,7 @@ function homeMetricFace(widget){
 function homeSystemFace(widget){
   const {system:g,color,key} = widget;
   const latestRows = EXAMPLE ? g.rows.filter(m=>m.cur) : [];
-  const chartMetric = latestRows.find(m=>m.pts.length>1) || latestRows[0];
+  const chartMetric = systemHighlight(latestRows);
   const latestDate=latestRows.length?DATES[Math.max(...latestRows.map(m=>m.cur.i))]:'';
   const abnormal=latestRows.filter(m=>m.st==='high'||m.st==='low').length;
   const preview=chartMetric?systemPreviewPlot(chartMetric):'';
@@ -258,24 +293,50 @@ function toggleHomeSystem(key){
   });
 }
 
-function systemPreviewPlot(m){
+function systemHighlight(rows){
+  return rows.find(m=>m.pts.length>1)||rows[0];
+}
+function systemPreviewPlot(m,context='personal'){
   const label=m.gi===0&&m.ri===0?'HbA1c':m.n;
   const readings=m.pts.slice(-2);
   const comparison=readings.map((p,i)=>`<span><b style="color:${i===readings.length-1?homeColors[m.lo!=null||m.hi!=null?p.st:'none']:'var(--ink2)'}">${esc(homeNumeric(p.raw))}</b><small>${esc(p.d.slice(0,5))}</small></span>`).join('<i aria-hidden="true">→</i>');
   return `<span class="system-widget-preview">
     <span class="system-widget-preview-label">${esc(label)}${U(m.u)?` · ${esc(U(m.u))}`:''}</span>
-    ${homeSystemPreview==='chart'&&m.pts.length>2?homeChart(m,{compact:true}):`<span class="system-widget-comparison">${comparison}</span>`}
+    ${homeSystemPreview==='chart'&&m.pts.length>2?homeChart(m,{compact:true,context}):`<span class="system-widget-comparison">${comparison}</span>`}
   </span>`;
 }
-function historyCardContent(){
+function renderClassicSystemPreviews(){
+  for(const button of document.querySelectorAll('#blocks [data-sys]')){
+    button.querySelector('.system-widget-preview')?.remove();
+    const metric=systemHighlight(G[Number(button.dataset.sys)].rows.filter(m=>m.cur));
+    if(metric)button.querySelector('.tile-f').insertAdjacentHTML('beforebegin',systemPreviewPlot(metric,'classic'));
+  }
+}
+const classicPreviewChoices=document.createElement('select');
+classicPreviewChoices.className='classic-preview-choice';
+classicPreviewChoices.setAttribute('aria-label','Вид карточек систем');
+classicPreviewChoices.innerHTML='<option value="chart">График</option><option value="comparison">Две последние сдачи</option>';
+classicPreviewChoices.value=homeSystemPreview;
+$('#demoSummary .sec').append(classicPreviewChoices);
+function setSystemPreview(value){
+  homeSystemPreview=value;
+  store.set('oh-home-system-preview',value);
+  classicPreviewChoices.value=value;
+  renderClassicSystemPreviews();
+}
+classicPreviewChoices.addEventListener('change',()=>{
+  setSystemPreview(classicPreviewChoices.value);
+  renderHome();
+});
+function historyCardContent(context){
   const previews=[G[0].rows[1],G[1].rows[0]].filter(m=>m?.pts.length>1).map(m=>`
     <span class="home-history-preview"><b>${esc(m.n)}${U(m.u)?` · <small class="history-unit">${esc(U(m.u))}</small>`:''}</b>
-      ${homeChart(m,{history:true})}</span>`).join('');
+      ${homeChart(m,{compact:true,context:`${context}-history`})}</span>`).join('');
   const count=new Intl.NumberFormat('ru').format(DATES.length);
   const form={one:'сдача',few:'сдачи',many:'сдач',other:'сдачи'};
   const countLabel=count+' '+form[new Intl.PluralRules('ru').select(DATES.length)];
   return `<span class="home-history-top">
-      <span class="home-history-icon">${svgI(NAVI.files,20)}</span>
+      <span class="home-history-icon">${svgI(NAVI.files,24)}</span>
       <span><span class="home-history-title">История анализов</span><span class="home-history-caption">${countLabel} · ${DATES[0]} – ${DATES.at(-1)}</span></span>
     </span>
     <span class="home-history-previews">${previews}</span>
@@ -283,7 +344,7 @@ function historyCardContent(){
 }
 function homeDiaryCard(widget){
   return `<button type="button" class="home-history home-diary-face" data-diary aria-haspopup="dialog">
-    <span class="home-history-top"><span class="home-history-icon">${svgI(widget.icon,20)}</span>
+    <span class="home-history-top"><span class="home-history-icon">${svgI(widget.icon,24)}</span>
       <span class="home-history-title">${esc(widget.name)}</span>
     </span>
     <span class="home-diary-content">${homeDiaryRows()}</span>
@@ -325,10 +386,45 @@ function homeWidgetFace(widget){
   if (widget.metric) return homeMetricFace(widget);
   if (widget.system) return homeSystemFace(widget);
   if (homeSourceCards[widget.key] && EXAMPLE) return '';
-  if (widget.key==='history'&&EXAMPLE) return `<button type="button" class="home-history" data-home-history aria-haspopup="dialog">${historyCardContent()}</button>`;
+  if (widget.key==='history'&&EXAMPLE) return `<button type="button" class="home-history" data-home-history aria-haspopup="dialog">${historyCardContent('personal')}</button>`;
   return `<div class="home-widget-summary"><h3 class="home-widget-title">${esc(widget.name)}</h3>
     <p>Появится после добавления анализов.</p></div>`;
 }
+function packHomeTiles(){
+  if(!homeTiles.clientWidth)return;
+  homeTiles.classList.add('is-packed');
+  const style=getComputedStyle(homeTiles);
+  const gap=parseFloat(style.getPropertyValue('--home-gap'));
+  const columns=Array.from({length:Number(style.getPropertyValue('--home-columns'))},()=>[]);
+  const tiles=Array.from(homeTiles.children,tile=>({tile,height:tile.getBoundingClientRect().height,span:Number(getComputedStyle(tile).getPropertyValue('--home-span'))}));
+  let contentHeight=0;
+  for(const {tile,height,span} of tiles){
+    let top=Infinity,left=0;
+    for(let col=0;col+span<=columns.length;col++){
+      const occupied=columns.slice(col,col+span).flat().sort((a,b)=>a.top-b.top);
+      let candidate=0;
+      for(const slot of occupied){
+        if(candidate+height+gap<=slot.top)break;
+        candidate=Math.max(candidate,slot.bottom);
+      }
+      if(candidate<top){top=candidate;left=col}
+    }
+    const slot={top,bottom:top+height+gap};
+    for(const col of columns.slice(left,left+span))col.push(slot);
+    tile.style.setProperty('--home-top',top+'px');
+    tile.style.setProperty('--home-column',left);
+    contentHeight=Math.max(contentHeight,top+height);
+  }
+  homeTiles.style.setProperty('--home-height',contentHeight+'px');
+}
+let homePackingFrame=0;
+const homePackingObserver=new ResizeObserver(()=>{
+  if(homePackingFrame)return;
+  homePackingFrame=requestAnimationFrame(()=>{
+    homePackingFrame=0;
+    packHomeTiles();
+  });
+});
 function renderHomeWidgets(){
   if(!homeOrder.includes(homeExpandedSystem))homeExpandedSystem=null;
   homeSource.append(...Object.values(homeSourceCards));
@@ -350,6 +446,9 @@ function renderHomeWidgets(){
   }
   $('#homeOrder').hidden=!homeOrder.length;
   refreshHomeMoves();
+  homePackingObserver.disconnect();
+  homePackingObserver.observe(homeTiles);
+  for(const tile of homeTiles.children)homePackingObserver.observe(tile);
 }
 function refreshHomeMoves(){
   const cards = Array.from(homeTiles.children);
@@ -430,8 +529,7 @@ function openHomeConfig(){
     }
     if(event.target.closest('[data-home-save]')){
       homeOrder=[...chosen];
-      homeSystemPreview=config.querySelector('[name="home-system-preview"]:checked').value;
-      store.set('oh-home-system-preview',homeSystemPreview);
+      setSystemPreview(config.querySelector('[name="home-system-preview"]:checked').value);
       store.set('oh-home-widgets',homeOrder);
       setHomeMode('personal');
       renderHome();
@@ -461,6 +559,7 @@ function moveHomeTile(card,to){
   homeOrder=Array.from(homeTiles.children,c=>c.dataset.homeTile);
   store.set('oh-home-widgets',homeOrder);
   refreshHomeMoves();
+  packHomeTiles();
   homeStatus.textContent=`${homeWidgetByKey.get(card.dataset.homeTile).name}. Место ${to+1} из ${cards.length}.`;
 }
 let homePress=null;
@@ -593,5 +692,163 @@ document.addEventListener('click',event=>{
     if(shift.disabled)(card.querySelector('[data-home-shift]:not(:disabled)')||$('#homeOrderDone')).focus({preventScroll:true});
   }
 });
-if(EXAMPLE)$('#visitHistory').innerHTML=historyCardContent();
+if(EXAMPLE)$('#visitHistory').innerHTML=historyCardContent('classic');
+renderClassicSystemPreviews();
 renderHome();
+
+
+// UI compatibility with the published Pages shell.
+(function(){
+ const uploadTable=$('#upTable');
+ if(uploadTable.tHead.rows[0].cells.length!==6)return;
+ document.querySelector('#tut .tsp')?.remove();
+ const styles=document.createElement('style');
+ styles.textContent="#tut{padding:0;overflow:hidden;background:transparent;backdrop-filter:none;z-index:1500}\n#tut::before{content:\"\";position:absolute;inset:0;background:rgb(46 46 52 / 44%);backdrop-filter:blur(2px);clip-path:var(--tour-mask,none)}\n.tour-target{position:absolute;border-radius:12px;background:transparent;border:2px solid #ffa45e;box-shadow:0 0 0 2px #fff8;cursor:pointer}\n#tut .tour-target[hidden]{display:none}\n#tut .tbox{position:absolute;max-width:350px;width:calc(100% - 16px);max-height:65dvh;overflow:auto;background:rgb(249 249 251 / 93%);color:#282630;border:1px solid #d1cfd6;border-radius:15px;box-shadow:0 8px 26px #15141c26}\n#tut .tbox-h,#tut .tbox-b,#tut .tbox-f{background:none;color:inherit}\n#tut .tbox-h{padding:14px 16px 0}#tut .tbox-b{padding:8px 16px 12px;font-size:14px}\n#tut .tbox-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 12px 12px;border:0}\n#tut .tbox-f .btn{min-height:44px;padding:6px 4px;white-space:normal;font-size:12px;line-height:1.2}\n#tut #tPrev{grid-column:2}#tut #tNext{grid-column:3;background:#ffac65;color:#321900;border-color:transparent}\n#tP{display:flex;gap:4px;margin-top:7px}#tP i{height:3px;width:16px;border-radius:3px;background:#c8c5ce}#tP i.active{background:#b64a15}\n#tut #tSkip,#tut #tPrev{color:#292733;background:#fff;border-color:#cfcbd5}\n#tut button:focus-visible{outline:2px solid #6944be;outline-offset:2px}\n#tut .tour-try{min-height:44px;margin:0 16px 5px;border-color:#cec3e2;background:#f1ebfa;color:#4f308c;font-weight:750}\n#tut .tour-try[hidden]{display:none}\n";
+ document.head.append(styles);
+ const columns=uploadTable.tHead.rows[0];
+ columns.deleteCell(3);
+ for(const column of columns.cells)column.scope='col';
+ columns.cells[4].setAttribute('aria-label','Файл');
+
+ const renderExistingUploads=renderUploads;
+ renderUploads=function(){
+  renderExistingUploads.apply(this,arguments);
+  Array.from(uploadTable.tBodies[0].rows).forEach((row,i)=>{
+   const entry=pending[i];
+   row.deleteCell(3);
+   const cell=row.cells[3];
+   if(!entry||entry.st==='Проверено'){
+    cell.innerHTML='<span class="chip c-ok">Проверено</span>';
+    return;
+   }
+   const button=document.createElement('button');
+   button.type='button';
+   button.className='btn pri';
+   button.dataset.check=entry.id;
+   button.textContent='Нужна проверка';
+   button.disabled=!entry.btn;
+   if(button.disabled){
+    button.title='Распознаём бланк';
+    button.setAttribute('aria-label','Нужна проверка. Идёт распознавание');
+   }
+   cell.replaceChildren(button);
+  });
+ };
+ renderUploads();
+
+ window.removeEventListener('resize',placeGuide);
+ window.removeEventListener('scroll',placeGuide);
+ tourSteps.splice(0,tourSteps.length,...[
+ ['files','#filesAdd','Добавьте анализ','Подойдёт фото, скриншот или PDF, даже с прошлой сдачи. Перед сохранением сверьте значения с бланком.','Добавить анализ'],
+ EXAMPLE
+  ? ['summary','#visitHistory','Посмотрите динамику','Откройте историю, чтобы сравнить сдачи по датам. Нажмите на показатель в таблице, чтобы открыть его график.','Открыть историю']
+  : ['summary','#firstHome .home-heading a','Посмотрите динамику','После второй сдачи вы сможете сравнить результаты. На примере видно, как устроены таблица и графики.','Посмотреть пример'],
+ EXAMPLE
+  ? ['summary','#personalHome [data-home-config]','Настройте «Мой экран»','Выберите показатели и виджеты для Главной. В разделе «Порядок» их можно переставить.','Настроить виджеты','personal']
+  : ['summary','[data-home-mode="personal"]','Настройте «Мой экран»','После первой записи здесь можно выбрать нужные показатели и виджеты.',''],
+ ['files','.files-action[data-diary]','Ведите дневник измерений','Записывайте сахар, давление и сон. Повторные измерения отображаются на графиках в виджете дневника.','Открыть дневник'],
+ ['files','.files-action[data-capture]','Отмечайте события','Добавьте болезнь, жалобу или курс препарата, чтобы видеть, что происходило между сдачами.','Добавить событие'],
+ ['profile','[data-psec="base"]','Заполните профиль','В «Основном» можно указать дату рождения и рост. Остальные данные можно дополнить позже.','Открыть основные данные'],
+ ['book','#bq','Найдите, где сдать анализ','Введите название анализа. В списке лабораторий можно сравнить расстояние и доступные цены.',''],
+ ['docs','#sqs','Найдите врача рядом','Введите специальность или фамилию. Для записи можно перейти из карточки на сайт клиники.',''],
+ ['share','.share-access','Поделитесь результатами','Покажите QR-код на приёме или отправьте ссылку. Когда будете готовы, добавьте свой бланк.','']
+]);
+ guideTarget=function guideTarget(){
+ const [section,selector]=tourSteps[ts];
+ return document.querySelector(`#v-${section}.on`)?.querySelector(selector);
+}
+placeGuide=function placeGuide(){
+ if(!guide.classList.contains('on'))return;
+ const target=guideTarget();
+ if(!target||!target.getClientRects().length)return;
+ const bounds=target.getBoundingClientRect();
+ const w=document.documentElement.clientWidth,h=innerHeight;
+ const x=Math.max(2,bounds.left-4),y=Math.max(2,bounds.top-4);
+ const right=Math.min(w-2,bounds.right+4),bottom=Math.min(h-2,bounds.bottom+4);
+ if(right<=x||bottom<=y){spot.hidden=true;guide.style.removeProperty('--tour-mask');return;}
+ const radius=Math.min(12,(right-x)/2,(bottom-y)/2);
+ const hole=`M ${x+radius} ${y} H ${right-radius} Q ${right} ${y} ${right} ${y+radius} V ${bottom-radius} Q ${right} ${bottom} ${right-radius} ${bottom} H ${x+radius} Q ${x} ${bottom} ${x} ${bottom-radius} V ${y+radius} Q ${x} ${y} ${x+radius} ${y} Z`;
+ guide.style.setProperty('--tour-mask',`path(evenodd, "M0 0H${w}V${h}H0Z ${hole}")`);
+ spot.hidden=false;
+ Object.assign(spot.style,{left:x+'px',top:y+'px',width:Math.max(0,right-x)+'px',height:Math.max(0,bottom-y)+'px'});
+ const top=bottom+12+guideCard.offsetHeight<h-8?bottom+12:y-guideCard.offsetHeight-12;
+ guideCard.style.top=Math.max(8,Math.min(h-guideCard.offsetHeight-8,top))+'px';
+ guideCard.style.left=Math.max(8,Math.min(w-guideCard.offsetWidth-8,x))+'px';
+}
+drawTut=function drawTut(animate=false){
+ cancelAnimationFrame(tourFrame);
+ const [page,,title,body,action,mode]=tourSteps[ts];
+ setHomeGuide(true,mode);
+ if(!$('#v-'+page).classList.contains('on')||cur!==page)show(page);
+ $('#tS').textContent='Шаг '+(ts+1)+' из '+tourSteps.length;
+ $('#tT').textContent=title;$('#tB').textContent=body;
+ $('#tP').innerHTML=tourSteps.map((_,i)=>'<i class="'+(i===ts?'active':'')+'"></i>').join('');
+ const prev=$('#tPrev'),next=$('#tNext');
+ if(!ts&&document.activeElement===prev)next.focus();
+ prev.hidden=ts===0;next.textContent=ts===tourSteps.length-1?'Добавить анализ':'Дальше';
+ const tryButton=$('#tTry');
+ tryButton.hidden=true;tryButton.textContent=action;
+ spot.hidden=true;
+ spot.classList.remove('is-action');
+ guide.style.removeProperty('--tour-mask');
+ if(!guideCard.style.top){guideCard.style.top='30%';guideCard.style.left='max(8px, calc(50% - 175px))'}
+ let positioned=false;
+ const until=performance.now()+800;
+ function align(){
+  const target=guideTarget();
+  if(target&&target.getClientRects().length){
+   if(!positioned){
+    const canOpen=Boolean(action&&target.matches('button,a[href]'));
+    tryButton.hidden=!canOpen;
+    spot.classList.toggle('is-action',canOpen);
+    target.scrollIntoView({block:'center',behavior:'instant'});
+    if(animate&&!RM){
+     const easing=getComputedStyle(guide).getPropertyValue('--ease-out').trim();
+     guideCard.getAnimations().forEach(animation=>animation.cancel());
+     guideCard.animate([{opacity:.65,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:180,easing});
+    }
+    positioned=true;
+   }
+   placeGuide();
+   if(!target.closest('.view.enter'))return;
+  }
+  if(performance.now()<until)tourFrame=requestAnimationFrame(align);
+ }
+ tourFrame=requestAnimationFrame(align);
+}
+openTut=function openTut(){
+ tourTrigger=document.activeElement;tourOrigin=cur;ts=0;
+ guide.classList.add('on');$('#app').inert=true;drawTut();$('#tNext').focus();
+}
+
+ advanceGuide=function advanceGuide(animate=false){if(ts===tourSteps.length-1)finishGuide();else{ts++;drawTut(animate)}}
+
+ $('#tNext').onclick=e=>advanceGuide(e.detail>0);
+$('#tPrev').onclick=e=>{if(ts){ts--;drawTut(e.detail>0)}};
+openGuideTarget=function openGuideTarget(){
+ const button=guideTarget();
+ if(!spot.classList.contains('is-action')||!button)return;
+ if(button.matches('a[href]')){window.open(button.href,'_blank','noopener');return;}
+ dismissGuide();
+ button.focus({preventScroll:true});
+ button.click();
+ const modal=$('#modal');
+ function resume(){
+  if(modal.classList.contains('on')||document.body.classList.contains('preview'))return;
+  tourResume?.disconnect();tourResume=null;
+  guide.classList.add('on');$('#app').inert=true;advanceGuide();$('#tNext').focus();
+ }
+ tourResume=new MutationObserver(resume);
+ tourResume.observe(modal,{attributes:true,attributeFilter:['class']});
+ tourResume.observe(document.body,{attributes:true,attributeFilter:['class']});
+ resume();
+}
+spot.onclick=openGuideTarget;
+$('#tTry').onclick=openGuideTarget;
+window.addEventListener('resize',placeGuide);
+window.addEventListener('scroll',placeGuide,{passive:true});
+$('#tSkip').onclick=closeTut;$('#tutOpen').onclick=openTut;
+
+ $('#visitTour').onclick=openTut;
+ queueFirstTour();
+})();
