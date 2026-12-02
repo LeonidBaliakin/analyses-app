@@ -48,6 +48,7 @@ let homeEditing = false;
 let homeGuideMode = null;
 let homeExpandedSystem = null;
 let homeSystemPreview = store.get('oh-home-system-preview','chart')==='comparison'?'comparison':'chart';
+let personalSystemFormats = store.get('oh-home-system-formats',{});
 const homeStatusLabel = {ok:'в референсе', high:'выше', low:'ниже', none:'нет референса'};
 const homeColors = {ok:'#11804e', high:'#ab5300', low:'#275d9b', none:'#6f647f'};
 
@@ -96,12 +97,30 @@ homeChartStyles.textContent=`
   .system-widget-comparison b{display:block;font-size:clamp(13px,3.7vw,20px);font-variant-numeric:tabular-nums}
   .system-widget-comparison small{display:block;color:var(--ink3);font-size:10px}
   .system-widget-comparison > i{color:var(--accent);font-style:normal}
-  .home-preview-choice{min-width:0;border:0;margin:0 0 10px;padding:0}
-  .home-preview-choice legend{font-size:12px;font-weight:750;margin-bottom:5px}
-  .home-preview-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .home-preview-options label{display:flex;align-items:center;gap:6px;padding:6px 8px;min-height:42px;border:1px solid var(--line);border-radius:9px;font-size:12px;cursor:pointer}
-  .home-preview-options label:has(input:checked){color:var(--ink);background:var(--accent-soft);border-color:var(--accent)}
-  .home-preview-options input{accent-color:var(--accent);flex:none}
+  .home-system-config{--format-column:58px;--include-column:68px}
+  .home-system-config .home-system-row,.home-system-columns{display:grid;grid-template-columns:minmax(0,1fr) calc(2*var(--format-column)) var(--include-column);gap:0;align-items:center}
+  .home-system-columns{font-size:11px;font-weight:750;color:var(--ink2);padding:4px 5px 4px 11px}
+  .home-system-formats,.home-system-columns .format-headings{display:grid;grid-template-columns:repeat(2,var(--format-column));text-align:center}
+  .home-system-columns .format-headings>span,.home-system-columns .include-heading{display:grid;place-items:center;min-height:28px;margin-inline:2px;padding:2px;line-height:1.12;border-radius:7px;background:var(--accent-soft)}
+  .home-system-format+.home-system-format{border-inline-start:1px solid var(--line)}
+  .home-system-columns .include-heading{background:var(--line)}
+  .home-system-config .home-config-row{padding:6px 4px 6px 10px;cursor:default}
+  .home-system-name{display:flex;min-width:0;gap:8px;align-items:center;padding-right:4px;overflow-wrap:anywhere}
+  .home-system-format,.home-system-include{display:grid;place-items:center;min-height:44px;cursor:pointer}
+  .home-system-format input{appearance:none;display:grid;place-items:center;margin:0;border:1px solid #8b8299;border-radius:4px;background:var(--card);color:#fff}
+  .home-system-format input:checked{background:var(--accent);border-color:var(--accent)}
+  .home-system-format input:checked::after{content:"";width:9px;height:5px;border-left:2px solid;border-bottom:2px solid;transform:rotate(-45deg) translateY(-1px)}
+  .home-system-include{border-left:1px solid var(--line)}
+  .home-help-button.btn{display:grid;place-items:center;width:40px;min-width:40px;height:40px;padding:0;color:var(--accent)}
+  .home-help-button[hidden]{display:none!important}
+  @media(max-width:520px){
+    .home-system-config{--format-column:51px;--include-column:62px}
+  }
+  @media(max-width:370px){
+    .home-system-config{--format-column:46px;--include-column:56px}
+    .home-system-columns{font-size:10px}
+    .home-system-name .home-config-icon{width:25px;height:25px}
+  }
   #homeTiles [data-home-tile="diary"]{grid-column:span 2}
   .home-diary-face .home-history-icon{background:#e1f2e9;color:#246343}
   .home-diary-content{display:block;margin:12px 0 10px}
@@ -115,6 +134,10 @@ homeChartStyles.textContent=`
   .home-diary-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
 `;
 document.head.append(homeChartStyles);
+const helpIcon='<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 1-1 1.7M12 17h.01"/>';
+const homeHelpButton=`<button class="btn home-help-button" type="button" data-home-help aria-label="Как пользоваться экраном «Мой экран»" title="Как пользоваться экраном «Мой экран»" aria-haspopup="dialog">${svgI(helpIcon,20)}</button>`;
+homeView.querySelector('.home-dashboard-actions').insertAdjacentHTML('beforeend',homeHelpButton);
+$('#firstHome .home-heading').insertAdjacentHTML('beforeend',homeHelpButton);
 
 function hasHomeData(){
   return EXAMPLE||Boolean(P.diary?.length)||Object.values(EV).some(entries=>Array.isArray(entries)&&entries.length)||pending.some(upload=>upload.st==='Проверено');
@@ -130,6 +153,7 @@ function syncHomeMode(){
   $('#demoSummary').hidden = !shared && (!EXAMPLE || personal);
   const settingsCard=$('#v-settings [data-home-config]')?.closest('.panel');
   if(settingsCard)settingsCard.hidden=!hasData;
+  $('#firstHome [data-home-help]').hidden=shared||visibleMode!=='personal';
   homeModes.querySelectorAll('[data-home-mode]').forEach(button=>{
     button.setAttribute('aria-pressed', String(button.dataset.homeMode === visibleMode));
   });
@@ -298,11 +322,13 @@ function systemHighlight(rows){
 }
 function systemPreviewPlot(m,context='personal'){
   const label=m.gi===0&&m.ri===0?'HbA1c':m.n;
+  const format=context==='classic'?homeSystemPreview:personalSystemFormats?.[m.gi];
   const readings=m.pts.slice(-2);
+  const showChart=format!=='comparison'&&m.pts.length>=(context==='classic'?3:2);
   const comparison=readings.map((p,i)=>`<span><b style="color:${i===readings.length-1?homeColors[m.lo!=null||m.hi!=null?p.st:'none']:'var(--ink2)'}">${esc(homeNumeric(p.raw))}</b><small>${esc(p.d.slice(0,5))}</small></span>`).join('<i aria-hidden="true">→</i>');
   return `<span class="system-widget-preview">
     <span class="system-widget-preview-label">${esc(label)}${U(m.u)?` · ${esc(U(m.u))}`:''}</span>
-    ${homeSystemPreview==='chart'&&m.pts.length>2?homeChart(m,{compact:true,context}):`<span class="system-widget-comparison">${comparison}</span>`}
+    ${showChart?homeChart(m,{compact:true,context}):`<span class="system-widget-comparison">${comparison}</span>`}
   </span>`;
 }
 function renderClassicSystemPreviews(){
@@ -326,7 +352,6 @@ function setSystemPreview(value){
 }
 classicPreviewChoices.addEventListener('change',()=>{
   setSystemPreview(classicPreviewChoices.value);
-  renderHome();
 });
 function historyCardContent(context){
   const previews=[G[0].rows[1],G[1].rows[0]].filter(m=>m?.pts.length>1).map(m=>`
@@ -464,13 +489,27 @@ function renderHome(){
 }
 
 function configRow(widget,checked){
-  return `<label class="home-config-row" ${widget.color?`style="--widget-color:${widget.color}"`:''}>
-    <span class="home-config-icon">${widget.system?widget.icon:svgI(widget.icon,17)}</span>
+  return `<label class="home-config-row">
+    <span class="home-config-icon">${svgI(widget.icon,17)}</span>
     <span class="home-config-label">${esc(widget.name)}<small>${esc(widget.description)}</small></span>
     <input type="checkbox" data-home-option="${widget.key}" ${checked?'checked':''}>
   </label>`;
 }
-function openHomeConfig(){
+function systemConfigRow(widget,checked){
+  const {gi}=widget.system;
+  const format=personalSystemFormats?.[gi]==='comparison'?'comparison':'chart';
+  const choice=(value,label)=>`<label class="home-system-format" title="${label}"><input type="radio" name="home-format-${gi}" data-home-format="${gi}" value="${value}" aria-label="${label}" ${format===value?'checked':''}></label>`;
+  return `<div class="home-config-row home-system-row" style="--widget-color:${widget.color}">
+    <span class="home-system-name"><span class="home-config-icon" aria-hidden="true">${widget.icon}</span>
+      <span class="home-config-label"><b id="home-config-system-${gi}">${esc(widget.name)}</b><small>${esc(widget.description)}</small></span>
+    </span>
+    <span class="home-system-formats" role="radiogroup" aria-labelledby="home-config-system-${gi}">
+      ${choice('chart','График')}${choice('comparison','Две последние сдачи')}
+    </span>
+    <label class="home-system-include" title="Добавить на экран"><input type="checkbox" data-home-option="${widget.key}" aria-label="Добавить ${esc(widget.name)}" ${checked?'checked':''}></label>
+  </div>`;
+}
+function openHomeConfig({back=false}={}){
   if(!hasHomeData())return;
   const chosen=new Set(homeOrder);
   openModal('Добавить виджеты',`<div class="home-config">
@@ -479,13 +518,10 @@ function openHomeConfig(){
       <button type="button" class="opt" data-home-catalog="metrics" aria-pressed="false">Показатели</button>
     </div>
     <div data-home-catalog-view="widgets">
-      <section class="home-config-group"><h4>По системам</h4>
-        <fieldset class="home-preview-choice"><legend>Вид компактных карточек</legend><div class="home-preview-options">
-          <label><input type="radio" name="home-system-preview" value="chart" ${homeSystemPreview==='chart'?'checked':''}>График</label>
-          <label><input type="radio" name="home-system-preview" value="comparison" ${homeSystemPreview==='comparison'?'checked':''}>Две последние сдачи</label>
-        </div></fieldset>
-        <div class="home-config-list">${homeSystemWidgets.map(w=>configRow(w,chosen.has(w.key))).join('')}</div></section>
       <section class="home-config-group"><h4>Другие виджеты</h4><div class="home-config-list">${homeSpecialWidgets.map(w=>configRow(w,chosen.has(w.key))).join('')}</div></section>
+      <section class="home-config-group home-system-config"><h4>По системам</h4>
+        <div class="home-system-columns" aria-hidden="true"><span></span><span class="format-headings"><span>График</span><span>2 сдачи</span></span><span class="include-heading">На экране</span></div>
+        <div class="home-config-list">${homeSystemWidgets.map(w=>systemConfigRow(w,chosen.has(w.key))).join('')}</div></section>
     </div>
     <div data-home-catalog-view="metrics" hidden>
       <input type="search" class="home-metric-search" placeholder="Найти показатель" aria-label="Найти показатель">
@@ -493,7 +529,7 @@ function openHomeConfig(){
       <section class="home-config-group"><h4>Показатели</h4><div class="home-config-list home-metric-options"></div></section>
     </div>
     <div class="row-end"><button class="btn pri" type="button" data-home-save>Готово</button></div>
-  </div>`);
+  </div>`,{back});
   const config = $('#mB .home-config');
   const search = config.querySelector('.home-metric-search');
   const metricList = config.querySelector('.home-metric-options');
@@ -529,7 +565,9 @@ function openHomeConfig(){
     }
     if(event.target.closest('[data-home-save]')){
       homeOrder=[...chosen];
-      setSystemPreview(config.querySelector('[name="home-system-preview"]:checked').value);
+      const comparisonChoices=config.querySelectorAll('[data-home-format][value="comparison"]:checked');
+      personalSystemFormats=Object.fromEntries(Array.from(comparisonChoices,input=>[input.dataset.homeFormat,'comparison']));
+      store.set('oh-home-system-formats',personalSystemFormats);
       store.set('oh-home-widgets',homeOrder);
       setHomeMode('personal');
       renderHome();
@@ -538,6 +576,72 @@ function openHomeConfig(){
   });
   search.addEventListener('input',renderMetrics);
   renderMetrics();
+}
+
+const homeTourSeenKey='oh-home-tour-seen';
+function openHomeOverview(){
+  if(guide.classList.contains('on'))return;
+  const modal=$('#modal');
+  const config=selector=>$('#mB .home-config')?.querySelector(selector);
+  const systemKey=homeOrder.find(key=>key.startsWith('system:'))||homeSystemWidgets[0]?.key;
+  const row=()=>config(`.home-system-row:has([data-home-option="${systemKey}"])`);
+  const expand=()=>homeTiles.querySelector('[data-home-expand]');
+  const step=(title,body,target,action,options={})=>({title,body,target,action,...options});
+  const steps=hasHomeData()?[
+    step('Настройте «Мой экран»','Выберите, что будет на Главной. Настройки можно менять в любое время.',()=>homeView.querySelector('[data-home-config]'),'Настроить'),
+    step('Добавьте полезный виджет','Здесь можно выбрать дневник, события или историю анализов. Попробуйте переключить галочку у дневника.',()=>config('[data-home-option="diary"]'),'Переключить дневник',{tab:'widgets',stay:true}),
+    step('Выберите отдельные показатели','Откройте вкладку «Показатели», чтобы найти нужное по названию и добавить его на Главную.',()=>config('[data-home-catalog="metrics"]'),'Открыть показатели',{tab:'widgets'}),
+    step('Добавьте показатель','Отметьте галочкой показатель, за которым хотите следить. Для остальных есть поиск над списком.',()=>config('.home-metric-options [data-home-option]'),'Переключить показатель',{tab:'metrics',stay:true}),
+    step('Выберите формат системы','Нажмите на одну из двух галочек. По умолчанию виден график. «2 сдачи» показывает два последних результата.',()=>row()?.querySelector('.home-system-formats'),'Переключить формат',{tab:'widgets',stay:true}),
+    step('Добавьте систему на Главную','Галочка «На экране» управляет тем, будет ли видна эта карточка на Главной.',()=>row()?.querySelector('[data-home-option]'),'Переключить видимость',{tab:'widgets',stay:true}),
+    step('Сохраните выбор','«Готово» обновит Главную. «Дальше» продолжит обучение без сохранения.',()=>config('[data-home-save]'),'Сохранить виджеты',{tab:'widgets'}),
+    step('Раскройте карточку','Диагональные стрелки раскрывают график и показатели системы. Нажатие на заголовок открывает подробности.',expand,'Развернуть или свернуть',{stay:true}),
+    step('Поменяйте порядок','Удерживайте карточку и перетащите её или откройте режим «Порядок», чтобы увидеть стрелки.',()=>$('#homeOrder'),'Открыть порядок'),
+    step('Передвиньте виджет','Попробуйте стрелку, чтобы переместить карточку. Изменение порядка сохраняется сразу.',()=>homeTiles.querySelector('[data-home-shift]:not(:disabled)'),'Передвинуть виджет',{editing:true,stay:true})
+  ]:[
+    step('Добавьте первый анализ','После первой записи на «Моём экране» можно выбрать нужные виджеты. Начните с фото или PDF анализа.',()=>$('#firstAdd'),'Добавить анализ',{upload:true})
+  ];
+  function closeConfig(){
+    if(!modal.classList.contains('on')||!config('.row-end'))return;
+    closeModal({all:true});
+  }
+  store.set(homeTourSeenKey,true);
+  openTut(null,{
+    steps:steps.map(({title,body,target,action})=>['summary',target,title,body,action,'personal']),
+    prepare(index){
+      const {tab,editing}=steps[index];
+      setHomeEditing(Boolean(editing&&homeOrder.length));
+      if(tab){
+        if(!config('.row-end')||!modal.classList.contains('on')||modal.classList.contains('closing'))openHomeConfig();
+        config(`[data-home-catalog="${tab}"][aria-pressed="false"]`)?.click();
+        modal.inert=true;
+      }else{
+        closeConfig();
+      }
+    },
+    activate(index,target,event){
+      const {stay,upload}=steps[index];
+      if(upload){endGuide();target.click();return}
+      if(target.matches('.home-system-formats')){
+        const [chart,comparison]=target.querySelectorAll('input');
+        const clicked=event.currentTarget===spot
+          ? (event.clientX<comparison.parentElement.getBoundingClientRect().left?chart:comparison)
+          : target.querySelector('input:not(:checked)');
+        clicked?.click();
+        return;
+      }
+      target.click();
+      if(stay)drawTut();else advanceGuide(true);
+    },
+    close(){
+      closeConfig();
+      modal.inert=false;
+      setHomeEditing(false);
+    }
+  });
+}
+function maybeOpenHomeOverview(){
+  if(cur==='summary'&&homeMode==='personal'&&!homeGuideMode&&!document.body.classList.contains('viewmode')&&!$('#modal.on')&&!$('#tut.on')&&!store.get(homeTourSeenKey,false))openHomeOverview();
 }
 
 function setHomeEditing(next){
@@ -670,11 +774,15 @@ homeView.addEventListener('keydown',event=>{
 });
 homeModes.addEventListener('click',event=>{
   const mode=event.target.closest('[data-home-mode]');
-  if(mode)setHomeMode(mode.dataset.homeMode);
+  if(mode){
+    setHomeMode(mode.dataset.homeMode);
+    maybeOpenHomeOverview();
+  }
 });
 document.addEventListener('click',event=>{
   const target=event.target;
   if(!target.closest)return;
+  if(target.closest('[data-home-help]'))openHomeOverview();
   if(target.closest('[data-home-config]'))openHomeConfig();
   if(target.closest('[data-home-upload]'))openAdd();
   if(target.closest('[data-home-history]'))openHistory();
@@ -695,6 +803,7 @@ document.addEventListener('click',event=>{
 if(EXAMPLE)$('#visitHistory').innerHTML=historyCardContent('classic');
 renderClassicSystemPreviews();
 renderHome();
+document.addEventListener('DOMContentLoaded',maybeOpenHomeOverview,{once:true});
 
 
 // UI compatibility with the published Pages shell.
@@ -753,8 +862,11 @@ renderHome();
  ['docs','#sqs','Найдите врача рядом','Введите специальность или фамилию. Для записи можно перейти из карточки на сайт клиники.',''],
  ['share','.share-access','Поделитесь результатами','Покажите QR-код на приёме или отправьте ссылку. Когда будете готовы, добавьте свой бланк.','']
 ]);
- guideTarget=function guideTarget(){
- const [section,selector]=tourSteps[ts];
+let customTour=null;
+function activeTourSteps(){return customTour?.steps||tourSteps}
+guideTarget=function guideTarget(){
+ const [section,selector]=activeTourSteps()[ts];
+ if(typeof selector==='function')return selector();
  return document.querySelector(`#v-${section}.on`)?.querySelector(selector);
 }
 placeGuide=function placeGuide(){
@@ -777,28 +889,32 @@ placeGuide=function placeGuide(){
 }
 drawTut=function drawTut(animate=false){
  cancelAnimationFrame(tourFrame);
- const [page,,title,body,action,mode]=tourSteps[ts];
+ const steps=activeTourSteps();
+ const [page,,title,body,action,mode]=steps[ts];
  setHomeGuide(true,mode);
  if(!$('#v-'+page).classList.contains('on')||cur!==page)show(page);
- $('#tS').textContent='Шаг '+(ts+1)+' из '+tourSteps.length;
+ customTour?.prepare(ts);
+ $('#tS').textContent='Шаг '+(ts+1)+' из '+steps.length;
  $('#tT').textContent=title;$('#tB').textContent=body;
- $('#tP').innerHTML=tourSteps.map((_,i)=>'<i class="'+(i===ts?'active':'')+'"></i>').join('');
+ $('#tP').innerHTML=steps.map((_,i)=>'<i class="'+(i===ts?'active':'')+'"></i>').join('');
  const prev=$('#tPrev'),next=$('#tNext');
- if(!ts&&document.activeElement===prev)next.focus();
- prev.hidden=ts===0;next.textContent=ts===tourSteps.length-1?'Добавить анализ':'Дальше';
+ if((!ts&&document.activeElement===prev)||!guide.contains(document.activeElement))next.focus({preventScroll:true});
+ prev.hidden=ts===0;next.textContent=ts===steps.length-1?(customTour?'Готово':'Добавить анализ'):'Дальше';
  const tryButton=$('#tTry');
+ if(document.activeElement===tryButton)next.focus({preventScroll:true});
  tryButton.hidden=true;tryButton.textContent=action;
  spot.hidden=true;
  spot.classList.remove('is-action');
  guide.style.removeProperty('--tour-mask');
- if(!guideCard.style.top){guideCard.style.top='30%';guideCard.style.left='max(8px, calc(50% - 175px))'}
+ if(!guideCard.style.top||customTour){guideCard.style.top='30%';guideCard.style.left='max(8px, calc(50% - 175px))'}
  let positioned=false;
+ const followUntil=performance.now()+(customTour&&!RM?330:0);
  const until=performance.now()+800;
  function align(){
   const target=guideTarget();
   if(target&&target.getClientRects().length){
    if(!positioned){
-    const canOpen=Boolean(action&&target.matches('button,a[href]'));
+    const canOpen=Boolean(action&&(customTour||target.matches('button,a[href]'))&&!target.matches(':disabled'));
     tryButton.hidden=!canOpen;
     spot.classList.toggle('is-action',canOpen);
     target.scrollIntoView({block:'center',behavior:'instant'});
@@ -810,24 +926,38 @@ drawTut=function drawTut(animate=false){
     positioned=true;
    }
    placeGuide();
-   if(!target.closest('.view.enter'))return;
+   if(!target.closest('.view.enter')&&performance.now()>=followUntil)return;
   }
   if(performance.now()<until)tourFrame=requestAnimationFrame(align);
  }
  tourFrame=requestAnimationFrame(align);
 }
-openTut=function openTut(){
+endGuide=function endGuide(){
+ tourResume?.disconnect();tourResume=null;dismissGuide();
+ tourAfterNavigation=false;
+ if(customTour)customTour.close();
+ else store.set('oh10-tour',1);
+ customTour=null;
+ setHomeGuide(false);
+}
+openTut=function openTut(event,custom=null){
+ if(guide.classList.contains('on'))return;
+ customTour=custom;
  tourTrigger=document.activeElement;tourOrigin=cur;ts=0;
  guide.classList.add('on');$('#app').inert=true;drawTut();$('#tNext').focus();
 }
 
- advanceGuide=function advanceGuide(animate=false){if(ts===tourSteps.length-1)finishGuide();else{ts++;drawTut(animate)}}
+advanceGuide=function advanceGuide(animate=false){
+ if(ts<activeTourSteps().length-1){ts++;drawTut(animate);return}
+ if(customTour)closeTut();else finishGuide();
+}
 
  $('#tNext').onclick=e=>advanceGuide(e.detail>0);
 $('#tPrev').onclick=e=>{if(ts){ts--;drawTut(e.detail>0)}};
-openGuideTarget=function openGuideTarget(){
+openGuideTarget=function openGuideTarget(event){
  const button=guideTarget();
  if(!spot.classList.contains('is-action')||!button)return;
+ if(customTour){customTour.activate(ts,button,event);return}
  if(button.matches('a[href]')){window.open(button.href,'_blank','noopener');return;}
  dismissGuide();
  button.focus({preventScroll:true});
@@ -847,6 +977,7 @@ spot.onclick=openGuideTarget;
 $('#tTry').onclick=openGuideTarget;
 window.addEventListener('resize',placeGuide);
 window.addEventListener('scroll',placeGuide,{passive:true});
+$('#mB').addEventListener('scroll',()=>{if(customTour)placeGuide()},{passive:true});
 $('#tSkip').onclick=closeTut;$('#tutOpen').onclick=openTut;
 
  $('#visitTour').onclick=openTut;
