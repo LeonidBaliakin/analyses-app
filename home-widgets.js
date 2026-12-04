@@ -19,7 +19,7 @@ const homeGlyphs = {
 const homeSpecialWidgets = [
   {key:'latest', name:'Последняя сдача', description:'Результаты и сравнение', icon:homeGlyphs.clock},
   {key:'events', name:'События к сдаче', description:'Болезни, препараты и жалобы', icon:launchIcons.event},
-  {key:'history', name:'История анализов', description:'Таблица результатов', icon:NAVI.files},
+  {key:'history', name:'Динамика анализов', description:'Таблица результатов', icon:NAVI.files},
   {key:'diary', name:'Дневник измерений', description:'Сахар, давление и сон', icon:launchIcons.diary}
 ];
 const homeSystemWidgets = G.map(g => ({
@@ -84,8 +84,8 @@ homeChartStyles.textContent=`
   #demoSummary .sec:has(.classic-preview-choice) h2{width:auto}
   .classic-preview-choice{max-width:100%;min-height:36px;border:1px solid var(--line);border-radius:9px;padding:4px 7px;background:var(--card);color:var(--ink);font-size:12px;font-weight:700}
   #blocks .tile .tile-f .why{color:var(--ink2)}
-  #blocks .tile-h .bic,#blocks .tile-h .bic svg{width:34px;height:34px}
-  #homeTiles .system-widget-header>svg{width:34px;height:34px;flex-basis:34px}
+  #blocks .tile-h .bic,#blocks .tile-h .bic svg{width:42px;height:42px}
+  #homeTiles .system-widget-header>svg{width:42px;height:42px;flex-basis:42px}
   #homeTiles .system-widget-toggle svg{width:24px;height:24px}
   .home-history .home-history-icon{width:40px;height:40px}
   .home-history .home-history-icon svg{width:24px;height:24px}
@@ -99,11 +99,14 @@ homeChartStyles.textContent=`
   .system-widget-comparison > i{color:var(--accent);font-style:normal}
   .home-system-config{--format-column:58px;--include-column:68px}
   .home-system-config .home-system-row,.home-system-columns{display:grid;grid-template-columns:minmax(0,1fr) calc(2*var(--format-column)) var(--include-column);gap:0;align-items:center}
-  .home-system-columns{font-size:11px;font-weight:750;color:var(--ink2);padding:4px 5px 4px 11px}
+  .home-system-columns{font-size:11px;font-weight:750;color:var(--ink2);padding:4px 5px 5px 11px}
+  .home-format-caption{grid-column:2;grid-row:1;text-align:center;color:var(--ink2);padding-block:1px 4px;border-bottom:1px solid var(--line)}
   .home-system-formats,.home-system-columns .format-headings{display:grid;grid-template-columns:repeat(2,var(--format-column));text-align:center}
-  .home-system-columns .format-headings>span,.home-system-columns .include-heading{display:grid;place-items:center;min-height:28px;margin-inline:2px;padding:2px;line-height:1.12;border-radius:7px;background:var(--accent-soft)}
+  .home-system-columns .format-headings{grid-column:2;grid-row:2}
+  .home-system-columns .format-headings>span,.home-system-columns .include-heading{display:grid;align-content:center;text-align:center;min-height:29px;padding:2px;line-height:1.12}
+  .home-system-columns .format-headings>span{white-space:nowrap}
   .home-system-format+.home-system-format{border-inline-start:1px solid var(--line)}
-  .home-system-columns .include-heading{background:var(--line)}
+  .home-system-columns .include-heading{grid-column:3;grid-row:2;border-inline-start:1px solid var(--line)}
   .home-system-config .home-config-row{padding:6px 4px 6px 10px;cursor:default}
   .home-system-name{display:flex;min-width:0;gap:8px;align-items:center;padding-right:4px;overflow-wrap:anywhere}
   .home-system-format,.home-system-include{display:grid;place-items:center;min-height:44px;cursor:pointer}
@@ -137,10 +140,22 @@ document.head.append(homeChartStyles);
 const helpIcon='<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 1-1 1.7M12 17h.01"/>';
 const homeHelpButton=`<button class="btn home-help-button" type="button" data-home-help aria-label="Как пользоваться экраном «Мой экран»" title="Как пользоваться экраном «Мой экран»" aria-haspopup="dialog">${svgI(helpIcon,20)}</button>`;
 homeView.querySelector('.home-dashboard-actions').insertAdjacentHTML('beforeend',homeHelpButton);
-$('#firstHome .home-heading').insertAdjacentHTML('beforeend',homeHelpButton);
+$('#firstHome').insertAdjacentHTML('beforeend',homeHelpButton);
 
 function hasHomeData(){
-  return EXAMPLE||Boolean(P.diary?.length)||Object.values(EV).some(entries=>Array.isArray(entries)&&entries.length)||pending.some(upload=>upload.st==='Проверено');
+  return EXAMPLE||Boolean(P.diary?.length)||Object.values(EV).some(entries=>Array.isArray(entries)&&entries.length)||pending.some(upload=>upload.st==='Проверено')||Boolean(ownLabReport.dates.length);
+}
+let classicUsesSample;
+function renderClassicHome(){
+  classicUsesSample=sampleLabs();
+  renderBlocks();
+  if($('#q').value)$('#q').oninput();
+  renderClassicSystemPreviews();
+  $('#visitHistory').innerHTML=historyCardContent('classic');
+}
+function refreshHomeData(){
+  renderClassicHome();
+  renderHome();
 }
 function syncHomeMode(){
   const shared = document.body.classList.contains('viewmode');
@@ -149,11 +164,16 @@ function syncHomeMode(){
   const personal = !shared && visibleMode === 'personal' && hasData;
   homeModes.hidden = shared;
   homeView.hidden = !personal;
-  $('#firstHome').hidden = EXAMPLE || personal || shared;
-  $('#demoSummary').hidden = !shared && (!EXAMPLE || personal);
+  const ownResults=Boolean(ownLabReport.dates.length);
+  $('#firstHome').hidden=EXAMPLE||shared;
+  $('.first-analysis').hidden=EXAMPLE||shared||ownResults||personal;
+  $('#homeShortcutArea').hidden=EXAMPLE||shared;
+  $('#demoSummary').hidden=!shared&&(personal||(!EXAMPLE&&!ownResults));
+  $('#demoSummary .visit-print').hidden=!sampleLabs();
+  if(classicUsesSample!==sampleLabs())renderClassicHome();
   const settingsCard=$('#v-settings [data-home-config]')?.closest('.panel');
   if(settingsCard)settingsCard.hidden=!hasData;
-  $('#firstHome [data-home-help]').hidden=shared||visibleMode!=='personal';
+  $('#firstHome [data-home-help]').hidden=shared||visibleMode!=='personal'||personal;
   homeModes.querySelectorAll('[data-home-mode]').forEach(button=>{
     button.setAttribute('aria-pressed', String(button.dataset.homeMode === visibleMode));
   });
@@ -248,8 +268,10 @@ function homeChart(m,{compact=false,context='personal'}={}){
   return widgetTrendPlot([series],dates,{metric:m,id:`${context}-${compact?'compact':'full'}-${m.gi}-${m.ri}`,title:`${m.n} по датам сдач. ${series.map(p=>p.d+': '+homeNumeric(p.raw)).join(', ')}`,width:compact?170:385,height:compact?69:113});
 }
 function homeMetricFace(widget){
-  const m = widget.metric;
-  const hasReading=EXAMPLE&&m.cur;
+  const base=widget.metric;
+  const rows=summaryGroups()[base.gi].rows;
+  const m=EXAMPLE?base:rows.find(metric=>metric.ri===base.ri)||rows.find(metric=>metric.catalogIndex===base.ri)||base;
+  const hasReading=Boolean(m.cur&&(EXAMPLE||m!==base));
   const status=hasReading&&(m.lo!=null||m.hi!=null)?m.st:'none';
   return `<button type="button" class="metric-face" ${hasReading?`data-home-detail="${m.gi},${m.ri}" aria-haspopup="dialog"`:'data-home-upload aria-haspopup="dialog"'}>
     <h3 class="home-widget-title">${esc(m.gi===0&&m.ri===0?'HbA1c':m.n)}</h3>
@@ -259,10 +281,11 @@ function homeMetricFace(widget){
     </button>`;
 }
 function homeSystemFace(widget){
-  const {system:g,color,key} = widget;
-  const latestRows = EXAMPLE ? g.rows.filter(m=>m.cur) : [];
+  const {system,color,key} = widget;
+  const g=summaryGroups()[system.gi];
+  const latestRows=g.rows.filter(m=>m.cur);
   const chartMetric = systemHighlight(latestRows);
-  const latestDate=latestRows.length?DATES[Math.max(...latestRows.map(m=>m.cur.i))]:'';
+  const latestDate=latestRows.length?(EXAMPLE?DATES:ownLabReport.dates)[Math.max(...latestRows.map(m=>m.cur.i))]:'';
   const abnormal=latestRows.filter(m=>m.st==='high'||m.st==='low').length;
   const preview=chartMetric?systemPreviewPlot(chartMetric):'';
   const title = `<button type="button" class="system-widget-hit" ${latestRows.length?`data-home-detail="${g.gi}"`:'data-home-upload'} aria-haspopup="dialog">
@@ -271,7 +294,7 @@ function homeSystemFace(widget){
     </span>
     ${preview}
     <span class="system-widget-brief">${latestRows.length?`<span>${latestRows.length} показ. · ${latestDate}</span>
-        <b class="${abnormal?'abnormal':''}">${abnormal?abnormal+' вне референса':'В пределах референса'}</b>`:'Нет результатов'}</span>
+        <b class="${abnormal?'abnormal':''}">${abnormal?abnormal+' вне референса':latestRows.some(m=>m.st==='none')?'Есть результаты':'В пределах референса'}</b>`:'Нет результатов'}</span>
   </button>`;
   if(!chartMetric) return title;
   const expanded=homeExpandedSystem===key;
@@ -334,7 +357,7 @@ function systemPreviewPlot(m,context='personal'){
 function renderClassicSystemPreviews(){
   for(const button of document.querySelectorAll('#blocks [data-sys]')){
     button.querySelector('.system-widget-preview')?.remove();
-    const metric=systemHighlight(G[Number(button.dataset.sys)].rows.filter(m=>m.cur));
+    const metric=systemHighlight(summaryGroups()[Number(button.dataset.sys)].rows.filter(m=>m.cur));
     if(metric)button.querySelector('.tile-f').insertAdjacentHTML('beforebegin',systemPreviewPlot(metric,'classic'));
   }
 }
@@ -354,18 +377,23 @@ classicPreviewChoices.addEventListener('change',()=>{
   setSystemPreview(classicPreviewChoices.value);
 });
 function historyCardContent(context){
-  const previews=[G[0].rows[1],G[1].rows[0]].filter(m=>m?.pts.length>1).map(m=>`
+  const sample=sampleLabs();
+  const dates=sample?DATES:ownLabReport.dates;
+  const metrics=sample?[G[0].rows[1],G[1].rows[0]]:ownLabReport.groups.flatMap(g=>g.rows)
+    .sort((a,b)=>b.cur.i-a.cur.i||b.pts.length-a.pts.length).slice(0,2);
+  const previews=metrics.filter(m=>m?.cur).map(m=>`
     <span class="home-history-preview"><b>${esc(m.n)}${U(m.u)?` · <small class="history-unit">${esc(U(m.u))}</small>`:''}</b>
-      ${homeChart(m,{compact:true,context:`${context}-history`})}</span>`).join('');
-  const count=new Intl.NumberFormat('ru').format(DATES.length);
+      ${homeChart(m,{compact:true,context:`${context}-history`})||`<strong style="color:${homeColors[m.st]}">${esc(homeNumeric(m.cur.raw))}</strong>`}</span>`).join('');
+  const count=new Intl.NumberFormat('ru').format(dates.length);
   const form={one:'сдача',few:'сдачи',many:'сдач',other:'сдачи'};
-  const countLabel=count+' '+form[new Intl.PluralRules('ru').select(DATES.length)];
+  const countLabel=count+' '+form[new Intl.PluralRules('ru').select(dates.length)];
+  const caption=dates.length>1?dates[0]+' – '+dates.at(-1):dates[0]||'';
   return `<span class="home-history-top">
       <span class="home-history-icon">${svgI(NAVI.files,24)}</span>
-      <span><span class="home-history-title">История анализов</span><span class="home-history-caption">${countLabel} · ${DATES[0]} – ${DATES.at(-1)}</span></span>
+      <span><span class="home-history-title">Динамика анализов</span><span class="home-history-caption">${caption?countLabel+' · '+caption:'Пока нет сдач'}</span></span>
     </span>
-    <span class="home-history-previews">${previews}</span>
-    <span class="home-history-action">Открыть историю ${svgI(homeGlyphs.arrow,14)}</span>`;
+    ${previews?`<span class="home-history-previews">${previews}</span>`:''}
+    <span class="home-history-action">Открыть таблицу ${svgI(homeGlyphs.arrow,14)}</span>`;
 }
 function homeDiaryCard(widget){
   return `<button type="button" class="home-history home-diary-face" data-diary aria-haspopup="dialog">
@@ -411,7 +439,7 @@ function homeWidgetFace(widget){
   if (widget.metric) return homeMetricFace(widget);
   if (widget.system) return homeSystemFace(widget);
   if (homeSourceCards[widget.key] && EXAMPLE) return '';
-  if (widget.key==='history'&&EXAMPLE) return `<button type="button" class="home-history" data-home-history aria-haspopup="dialog">${historyCardContent('personal')}</button>`;
+  if (widget.key==='history'&&(EXAMPLE||ownLabReport.dates.length)) return `<button type="button" class="home-history" data-home-history aria-haspopup="dialog">${historyCardContent('personal')}</button>`;
   return `<div class="home-widget-summary"><h3 class="home-widget-title">${esc(widget.name)}</h3>
     <p>Появится после добавления анализов.</p></div>`;
 }
@@ -500,7 +528,7 @@ function systemConfigRow(widget,checked){
   const format=personalSystemFormats?.[gi]==='comparison'?'comparison':'chart';
   const choice=(value,label)=>`<label class="home-system-format" title="${label}"><input type="radio" name="home-format-${gi}" data-home-format="${gi}" value="${value}" aria-label="${label}" ${format===value?'checked':''}></label>`;
   return `<div class="home-config-row home-system-row" style="--widget-color:${widget.color}">
-    <span class="home-system-name"><span class="home-config-icon" aria-hidden="true">${widget.icon}</span>
+      <span class="home-system-name"><span class="home-config-icon" aria-hidden="true">${widget.icon}</span>
       <span class="home-config-label"><b id="home-config-system-${gi}">${esc(widget.name)}</b><small>${esc(widget.description)}</small></span>
     </span>
     <span class="home-system-formats" role="radiogroup" aria-labelledby="home-config-system-${gi}">
@@ -520,7 +548,7 @@ function openHomeConfig({back=false}={}){
     <div data-home-catalog-view="widgets">
       <section class="home-config-group"><h4>Другие виджеты</h4><div class="home-config-list">${homeSpecialWidgets.map(w=>configRow(w,chosen.has(w.key))).join('')}</div></section>
       <section class="home-config-group home-system-config"><h4>По системам</h4>
-        <div class="home-system-columns" aria-hidden="true"><span></span><span class="format-headings"><span>График</span><span>2 сдачи</span></span><span class="include-heading">На экране</span></div>
+        <div class="home-system-columns" aria-hidden="true"><span class="home-format-caption">Что отобразить</span><span class="format-headings"><span>График</span><span title="Две последние сдачи">2 сдачи</span></span><span class="include-heading"><span>Добавить<br>виджет</span></span></div>
         <div class="home-config-list">${homeSystemWidgets.map(w=>systemConfigRow(w,chosen.has(w.key))).join('')}</div></section>
     </div>
     <div data-home-catalog-view="metrics" hidden>
@@ -592,14 +620,14 @@ function openHomeOverview(){
     step('Добавьте полезный виджет','Здесь можно выбрать дневник, события или историю анализов. Попробуйте переключить галочку у дневника.',()=>config('[data-home-option="diary"]'),'Переключить дневник',{tab:'widgets',stay:true}),
     step('Выберите отдельные показатели','Откройте вкладку «Показатели», чтобы найти нужное по названию и добавить его на Главную.',()=>config('[data-home-catalog="metrics"]'),'Открыть показатели',{tab:'widgets'}),
     step('Добавьте показатель','Отметьте галочкой показатель, за которым хотите следить. Для остальных есть поиск над списком.',()=>config('.home-metric-options [data-home-option]'),'Переключить показатель',{tab:'metrics',stay:true}),
-    step('Выберите формат системы','Нажмите на одну из двух галочек. По умолчанию виден график. «2 сдачи» показывает два последних результата.',()=>row()?.querySelector('.home-system-formats'),'Переключить формат',{tab:'widgets',stay:true}),
-    step('Добавьте систему на Главную','Галочка «На экране» управляет тем, будет ли видна эта карточка на Главной.',()=>row()?.querySelector('[data-home-option]'),'Переключить видимость',{tab:'widgets',stay:true}),
+    step('Выберите формат системы','Нажмите на одну из двух галочек. По умолчанию виден график. «2 последние сдачи» показывает два последних результата.',()=>row()?.querySelector('.home-system-formats'),'Переключить формат',{tab:'widgets',stay:true}),
+    step('Добавьте систему на Главную','Галочка «Добавить виджет» управляет тем, будет ли видна эта карточка на Главной.',()=>row()?.querySelector('[data-home-option]'),'Переключить видимость',{tab:'widgets',stay:true}),
     step('Сохраните выбор','«Готово» обновит Главную. «Дальше» продолжит обучение без сохранения.',()=>config('[data-home-save]'),'Сохранить виджеты',{tab:'widgets'}),
     step('Раскройте карточку','Диагональные стрелки раскрывают график и показатели системы. Нажатие на заголовок открывает подробности.',expand,'Развернуть или свернуть',{stay:true}),
     step('Поменяйте порядок','Удерживайте карточку и перетащите её или откройте режим «Порядок», чтобы увидеть стрелки.',()=>$('#homeOrder'),'Открыть порядок'),
     step('Передвиньте виджет','Попробуйте стрелку, чтобы переместить карточку. Изменение порядка сохраняется сразу.',()=>homeTiles.querySelector('[data-home-shift]:not(:disabled)'),'Передвинуть виджет',{editing:true,stay:true})
   ]:[
-    step('Добавьте первый анализ','После первой записи на «Моём экране» можно выбрать нужные виджеты. Начните с фото или PDF анализа.',()=>$('#firstAdd'),'Добавить анализ',{upload:true})
+    step('Добавьте первый анализ','После первой записи на «Моём экране» можно выбрать нужные виджеты. Начните с фото, PDF или ручного ввода.',()=>$('#firstAdd'),'Добавить анализ',{upload:true})
   ];
   function closeConfig(){
     if(!modal.classList.contains('on')||!config('.row-end'))return;
@@ -800,16 +828,14 @@ document.addEventListener('click',event=>{
     if(shift.disabled)(card.querySelector('[data-home-shift]:not(:disabled)')||$('#homeOrderDone')).focus({preventScroll:true});
   }
 });
-if(EXAMPLE)$('#visitHistory').innerHTML=historyCardContent('classic');
-renderClassicSystemPreviews();
-renderHome();
+refreshHomeData();
 document.addEventListener('DOMContentLoaded',maybeOpenHomeOverview,{once:true});
 
 
 // UI compatibility with the published Pages shell.
 (function(){
  const uploadTable=$('#upTable');
- if(uploadTable.tHead.rows[0].cells.length!==6)return;
+ if(uploadTable.tHead.rows[0].cells.length!==6||uploadTable.tHead.querySelector('.lab-source-cell'))return;
  document.querySelector('#tut .tsp')?.remove();
  const styles=document.createElement('style');
  styles.textContent="#tut{padding:0;overflow:hidden;background:transparent;backdrop-filter:none;z-index:1500}\n#tut::before{content:\"\";position:absolute;inset:0;background:rgb(46 46 52 / 44%);backdrop-filter:blur(2px);clip-path:var(--tour-mask,none)}\n.tour-target{position:absolute;border-radius:12px;background:transparent;border:2px solid #ffa45e;box-shadow:0 0 0 2px #fff8;cursor:pointer}\n#tut .tour-target[hidden]{display:none}\n#tut .tbox{position:absolute;max-width:350px;width:calc(100% - 16px);max-height:65dvh;overflow:auto;background:rgb(249 249 251 / 93%);color:#282630;border:1px solid #d1cfd6;border-radius:15px;box-shadow:0 8px 26px #15141c26}\n#tut .tbox-h,#tut .tbox-b,#tut .tbox-f{background:none;color:inherit}\n#tut .tbox-h{padding:14px 16px 0}#tut .tbox-b{padding:8px 16px 12px;font-size:14px}\n#tut .tbox-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 12px 12px;border:0}\n#tut .tbox-f .btn{min-height:44px;padding:6px 4px;white-space:normal;font-size:12px;line-height:1.2}\n#tut #tPrev{grid-column:2}#tut #tNext{grid-column:3;background:#ffac65;color:#321900;border-color:transparent}\n#tP{display:flex;gap:4px;margin-top:7px}#tP i{height:3px;width:16px;border-radius:3px;background:#c8c5ce}#tP i.active{background:#b64a15}\n#tut #tSkip,#tut #tPrev{color:#292733;background:#fff;border-color:#cfcbd5}\n#tut button:focus-visible{outline:2px solid #6944be;outline-offset:2px}\n#tut .tour-try{min-height:44px;margin:0 16px 5px;border-color:#cec3e2;background:#f1ebfa;color:#4f308c;font-weight:750}\n#tut .tour-try[hidden]{display:none}\n";
@@ -851,7 +877,7 @@ document.addEventListener('DOMContentLoaded',maybeOpenHomeOverview,{once:true});
  ['files','#filesAdd','Добавьте анализ','Подойдёт фото, скриншот или PDF, даже с прошлой сдачи. Перед сохранением сверьте значения с бланком.','Добавить анализ'],
  EXAMPLE
   ? ['summary','#visitHistory','Посмотрите динамику','Откройте историю, чтобы сравнить сдачи по датам. Нажмите на показатель в таблице, чтобы открыть его график.','Открыть историю']
-  : ['summary','#firstHome .home-heading a','Посмотрите динамику','После второй сдачи вы сможете сравнить результаты. На примере видно, как устроены таблица и графики.','Посмотреть пример'],
+  : ['summary','#firstHome a','Посмотрите динамику','После второй сдачи вы сможете сравнить результаты. На примере видно, как устроены таблица и графики.','Посмотреть пример'],
  EXAMPLE
   ? ['summary','#personalHome [data-home-config]','Настройте «Мой экран»','Выберите показатели и виджеты для Главной. В разделе «Порядок» их можно переставить.','Настроить виджеты','personal']
   : ['summary','[data-home-mode="personal"]','Настройте «Мой экран»','После первой записи здесь можно выбрать нужные показатели и виджеты.',''],

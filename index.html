@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="local-labs.css?v=20261203.1">
 <style>
 :root{
   /* Стиль исходного прототипа Orange of Health: лавандовая бумага, фиолетовые шапки блоков, пастельные статусы, шкалы-«пилюли» */
@@ -323,7 +324,7 @@ table.up td{padding:8px;border-bottom:1px solid var(--line)}
 
 
 /* ===== v4: стеклянная навигация справа, анимация разделов, плитки систем, мобильная версия ===== */
-body{background:radial-gradient(900px 500px at 85% -10%,#E3DAFB 0%,transparent 60%),radial-gradient(700px 500px at -10% 30%,#FDE9DC 0%,transparent 55%),var(--paper);background-attachment:fixed}
+body{min-height:100dvh;background:radial-gradient(900px 540px at 85% -12%,#EAE2FA 0%,transparent 70%),radial-gradient(700px 560px at -10% 30%,#FAE9E0 0%,transparent 67%),var(--paper);background-attachment:fixed}
 .top{background:rgba(244,242,249,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .wrap{padding-right:116px}
 .side{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:22px;
@@ -592,10 +593,6 @@ body.preview .pv{display:block}
 .pv:not(.doctor-screen)>.hm-box{display:contents}
 .pv:not(.doctor-screen) .viewer-screen-only{display:none}
 .pv:not(.doctor-screen) .pv-bar{padding:10px 16px}
-.viewer-pan{display:flex;gap:4px;margin-left:auto}
-.viewer-pan[hidden]{display:none}
-.viewer-pan .btn{padding:4px 8px}
-.viewer-pan .btn:disabled{opacity:.45}
 .viewer-orientation{white-space:nowrap}
 .viewer-orientation:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .viewer-orientation svg{vertical-align:middle;margin-right:4px}
@@ -1463,33 +1460,41 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .record-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .btn[data-capture],.btn[data-diary]{background:#fff1e6;color:#893900;border-color:#eab387;margin:0}
 #tut{padding:0;overflow:hidden;background:transparent;backdrop-filter:none;z-index:1500}
-#tut::before{content:"";position:absolute;inset:0;background:rgb(16 13 29 / 70%);backdrop-filter:blur(3px);clip-path:var(--tour-mask)}
+#tut::before{content:"";position:absolute;inset:0;background:rgb(46 46 52 / 44%);backdrop-filter:blur(2px);clip-path:var(--tour-mask,none)}
 .tour-target{position:absolute;border-radius:12px;background:transparent;border:2px solid #ffa45e;box-shadow:0 0 0 2px #fff8;cursor:pointer}
-#tut .tbox{position:absolute;max-width:350px;width:calc(100% - 16px);max-height:65dvh;overflow:auto;background:#252034;color:#fff;border:1px solid #625669;border-radius:15px}
+#tut .tour-target[hidden]{display:none}
+#tut .tbox{position:absolute;max-width:350px;width:calc(100% - 16px);max-height:65dvh;overflow:auto;background:rgb(249 249 251 / 93%);color:#282630;border:1px solid #d1cfd6;border-radius:15px;box-shadow:0 8px 26px #15141c26}
 #tut .tbox-h,#tut .tbox-b,#tut .tbox-f{background:none;color:inherit}
 #tut .tbox-h{padding:14px 16px 0}#tut .tbox-b{padding:8px 16px 12px;font-size:14px}
-#tut .tbox-f{padding:8px 12px 12px;border:0;flex-wrap:nowrap}
-#tut .tbox-f button{flex:0 1 auto}#tut #tNext{background:#ffac65;color:#321900;border-color:transparent}
-#tP{display:flex;gap:4px;margin-top:7px}#tP i{height:3px;width:16px;border-radius:3px;background:#766d81}#tP i.active{background:#ffac65}
-#tut #tSkip,#tut #tPrev{color:#292237;background:#f9f7fc;border-color:#cfc6da}
-#tut button:focus-visible{outline:3px solid #ffd5aa;outline-offset:2px}
+#tut .tbox-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 12px 12px;border:0}
+#tut .tbox-f .btn{min-height:44px;padding:6px 4px;white-space:normal;font-size:12px;line-height:1.2}
+#tut #tPrev{grid-column:2}#tut #tNext{grid-column:3;background:#ffac65;color:#321900;border-color:transparent}
+#tP{display:flex;gap:4px;margin-top:7px}#tP i{height:3px;width:16px;border-radius:3px;background:#c8c5ce}#tP i.active{background:#b64a15}
+#tut #tSkip,#tut #tPrev{color:#292733;background:#fff;border-color:#cfcbd5}
+#tut button:focus-visible{outline:2px solid #6944be;outline-offset:2px}
 </style><style>
 .hm-h{gap:8px;padding:6px 12px;background:var(--accent-soft);color:#56359c;border-bottom:1px solid var(--line);border-start-start-radius:inherit;border-start-end-radius:inherit}
 .hm-h h3{min-width:0;margin:0;color:var(--ink);font-size:clamp(14px,3.5vw,17px)}
 .hm-h .hm-n{opacity:1;white-space:nowrap}.hm-h .x,.mbox .x{width:44px;height:44px;flex:none}
 .hm-h .x{color:#56359c;background:var(--card)}.hm-h .hm-r{box-shadow:none;color:#56359c;min-height:32px;padding-inline:8px}
-.history-title-brief{display:none}
 #pv.doctor-screen .hm-h{gap:4px;min-height:34px;padding:1px 8px;position:relative;z-index:8;flex:none}
-#pv.doctor-screen .hm-h h3{margin-right:auto;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pv.doctor-screen .hm-h .hm-n{margin-right:4px;font-size:11px}
+#pv.doctor-screen .hm-h h3{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:14px;line-height:1.2}
+#pvTitle svg{flex:none;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.8}
+#pv.doctor-screen .hm-box{position:relative;container-type:inline-size}
 #pv.doctor-screen #pvBack,#pv.doctor-screen .viewer-icon,#pv.doctor-screen .search-trigger{
  display:inline-grid;place-items:center;flex:none;width:40px;height:40px;min-height:0;padding:0;border-radius:9px;color:#56359c;
 }
-#pv.doctor-screen #reportFilters{padding:0;gap:3px;border:0;flex-wrap:nowrap;flex:none}
-#pv.doctor-screen .hm-h :is(#pvBack,.viewer-orientation){width:32px;height:32px;border-color:transparent;background:transparent;border-radius:7px}
-#pv.doctor-screen .hm-h :is(#pvBack,.viewer-orientation):hover{background:var(--card)}
-#pv.doctor-screen .hm-h :is(#pvBack,.viewer-orientation,.viewer-period-menu>summary):focus-visible{outline-offset:-2px}
-#pv.doctor-screen .hm-h .viewer-orientation svg{width:16px;height:16px}
+#pv.doctor-screen #pvBack{width:36px;height:36px;border-color:transparent;background:transparent;border-radius:7px}
+#pv.doctor-screen #pvBack:hover{background:var(--card)}
+#pv.doctor-screen #pvBack:focus-visible{outline-offset:-2px}
+#pv.doctor-screen .viewer-orientation{position:absolute;inset-inline-end:8px;bottom:calc(54px + env(safe-area-inset-bottom));z-index:7;background:color-mix(in srgb,var(--card) 85%,transparent);border-color:var(--line);box-shadow:var(--sh);isolation:isolate}
+#pv.doctor-screen .viewer-orientation::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid var(--accent);border-radius:inherit;opacity:0}
+#pv.doctor-screen .viewer-orientation:is(:hover,:focus-visible){background:var(--card)}
+#pv.doctor-screen:has(.viewer-period-menu[open],.viewer-legend-menu[open],.search-trigger[aria-expanded="true"]) .viewer-orientation{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  body.preview #pv.doctor-screen .viewer-orientation::after{animation:history-orientation-pulse 1.6s cubic-bezier(.23,1,.32,1) 2}
+}
+@keyframes history-orientation-pulse{20%{opacity:.45}80%,100%{transform:scale(1.16);opacity:0}}
 .viewer-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .viewer-icon:hover{background:var(--accent-soft)}
 #reportReset[hidden]{display:none!important}
@@ -1500,7 +1505,6 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .viewer-period-menu>summary::after{content:"";width:6px;height:6px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 2px 3px 0}
 .viewer-period-menu[open]>summary::after{transform:rotate(225deg);margin-bottom:-3px}
 .viewer-period-panel{position:absolute;z-index:1;inset-inline-end:8px;top:calc(100% + 4px);width:min(305px,calc(100% - 16px));max-height:min(340px,calc(var(--viewer-height,100dvh) - 58px));overflow:auto;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:11px;box-shadow:var(--sh)}
-.hm-f .viewer-periods{display:grid;gap:3px;margin-bottom:5px}
 .viewer-periods button,.viewer-period-panel .viewer-date-toggle{display:block;width:100%;min-height:38px;border:1px solid transparent;background:var(--card);border-radius:8px;color:#56359c;font-size:13px;font-weight:700;text-align:left;padding:5px 9px}
 .viewer-periods button:hover,.viewer-period-panel .viewer-date-toggle:hover,.viewer-periods button[aria-pressed="true"],.viewer-period-panel .viewer-date-toggle.is-selected{background:var(--accent-soft);border-color:#d8c9ef;color:#39245f}
 .viewer-period-panel .viewer-date-toggle{border-color:var(--line)}
@@ -1508,14 +1512,21 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .viewer-date-form label{display:grid;gap:3px;min-width:0;font-size:12px;font-weight:650;color:var(--ink2)}
 .viewer-date-form input{width:100%;min-width:0;min-height:36px;padding:5px 7px;background:var(--card);font:inherit;color:var(--ink)}
 .viewer-date-form .btn{grid-column:1/-1;min-height:36px;color:#fff;background:#5d3ca6;border-color:#5d3ca6;font-weight:700}
-@media(max-width:590px){
- #pv.doctor-screen #pvCount,#pv.doctor-screen:not(.viewer-landscape) .history-title-full{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- #pv.doctor-screen:not(.viewer-landscape) .history-title-brief{display:inline}
-}
-@media(max-height:590px){
- #pv.doctor-screen.viewer-rotated:not(.viewer-landscape) :is(#pvCount,.history-title-full){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- #pv.doctor-screen.viewer-rotated:not(.viewer-landscape) .history-title-brief{display:inline}
-}
+#pv.doctor-screen .analysis-events>summary{display:none}
+#pv.doctor-screen .viewer-events-title{margin:0 0 8px;font-size:14px;color:var(--ink)}
+#pv.doctor-screen .search-trigger[aria-expanded="false"]+.report-search-stack .report-selection,
+#pv.doctor-screen:has(.viewer-period-menu[open],.viewer-legend-menu[open]) .report-search-stack{display:none}
+#pv.doctor-screen .analysis-events:not([open]){display:none}
+#pv.doctor-screen .hleg-pdf,#historyShare[hidden],#reportFilters[hidden]{display:none}
+#pv.doctor-screen .viewer-actionbar:has(#reportFilters) #doctorSearch{margin-inline-start:auto}
+.viewer-period-trigger svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#pv .viewer-period-trigger{min-height:40px;max-width:none;padding-inline:9px}
+#pv .viewer-period-trigger::after{content:none}
+#pv .viewer-period-panel{top:auto;bottom:calc(100% + 6px);width:min(420px,calc(100% - 16px));max-height:min(345px,calc(var(--viewer-height,100dvh) - 96px));padding:12px}
+.viewer-filter-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.viewer-filter-heading h4{margin:0;font-size:16px;color:var(--ink)}
+.viewer-period-caption,.viewer-filter-count{margin:3px 0;color:var(--ink2);font-size:12px}
+.viewer-periods{display:grid;gap:4px;margin:10px 0 6px}
 .viewer-actionbar{display:flex;flex:none;align-items:center;gap:4px;padding:2px 8px max(2px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);position:relative;z-index:6;bottom:var(--viewer-keyboard,0px);border-end-start-radius:inherit;border-end-end-radius:inherit}
 .viewer-actionbar .svsearch{position:relative;inset:auto}
 #pv.doctor-screen .viewer-actionbar .search-trigger{background:#5d3ca6;border-color:#5d3ca6;color:#fff}
@@ -1527,8 +1538,8 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .htab .hl:focus-visible{outline-offset:0;border-radius:3px}
 .analysis-events{border-color:#e0d3f6;background:#f9f5ff;padding:10px 12px}
 .analysis-events summary{min-height:24px;color:#39245f}
-#pv.doctor-screen .analysis-events:not([open]){margin:4px 8px;padding:3px 8px;border-radius:8px}.analysis-events summary small{font-weight:600;color:var(--ink2)}.event-highlights{display:block;margin:3px 0 0 13px;font-size:12px;line-height:1.4;font-weight:600;color:var(--ink2)}
-@media(max-width:480px){.hm-h .hm-n{font-size:10.5px}.hm-f .viewer-orientation{font-size:11px}.hleg-r{display:none}}
+.analysis-events summary small{font-weight:600;color:var(--ink2)}.event-highlights{display:block;margin:3px 0 0 13px;font-size:12px;line-height:1.4;font-weight:600;color:var(--ink2)}
+@media(max-width:480px){.hleg-r{display:none}}
 </style>
 <style>
 .profile-intro{margin:3px 0 12px;color:var(--ink2);font-size:13px;line-height:1.45}
@@ -1601,8 +1612,11 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 #pv.doctor-screen .htab th{font-size:12px}
 #pv.doctor-screen .htab th[data-latest-date]{background:#eee7fb;color:#39245f}
 #pv.doctor-screen .htab td[data-latest-date]:not(.c-h):not(.c-l){background:#faf7fe;font-weight:650}
-#pv.doctor-screen .htab .hl-n{width:auto;font-size:12.5px;hyphens:auto}
-#pv.doctor-screen .htab .hl{flex-direction:row;flex-wrap:wrap;gap:0 4px}
+@media screen{
+  #pv.doctor-screen .htab .hl{display:block}
+  #pv.doctor-screen .htab .hl-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;width:auto;font-size:12.5px;hyphens:auto;overflow-wrap:anywhere}
+  #pv.doctor-screen .htab .hl-u{font-weight:400;hyphens:none}
+}
 #pv.doctor-screen .htab td{padding-block:4px}
 #pv.doctor-screen .htab th{padding-block:4px;line-height:1.25}
 @media screen and (min-width:360px) and (max-width:760px){#pv.doctor-screen .htab .hn{width:166px;min-width:166px;max-width:166px}}
@@ -1619,7 +1633,6 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .pdf-actions .btn{min-height:42px;justify-content:start;text-align:left}
 #pvNote{position:absolute;bottom:calc(100% + 6px);inset-inline:8px;max-width:400px;margin:0;padding:7px 9px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--sh)}
 #pvNote:empty{display:none}
-.pv .viewer-pan .btn{min-width:34px;min-height:40px;padding:2px 5px}
 #v-profile :is(button,summary):focus-visible,#v-settings :is(button,summary,input,select,textarea):focus-visible,#v-share :is(button,summary,input,select):focus-visible,.browse-selection summary:focus-visible{outline:2px solid #6944be;outline-offset:2px}
 #ptiles .tile-b:focus-visible{outline-offset:-3px}
 #v-files thead th{font-size:11px}
@@ -1679,14 +1692,13 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 }
 #tut .tour-target{pointer-events:none}
 #tut .tour-target.is-action{pointer-events:auto;cursor:pointer}
-#tut .tour-try{min-height:40px;margin:0 16px 5px;border-color:#7e6992;background:#392e4c;color:#fff;font-weight:700}
+#tut .tour-try{min-height:44px;margin:0 16px 5px;border-color:#cec3e2;background:#f1ebfa;color:#4f308c;font-weight:750}
 #tut .tour-try[hidden]{display:none}
-#tut .tbox-f>.btn{min-height:40px}
 #v-files :is(button,summary):focus-visible,.upload-mail summary:focus-visible{outline:2px solid #6944be;outline-offset:2px}
 @media(max-width:370px){.files-action{gap:5px;padding-inline:7px}.files-action .profile-symbol{width:25px;height:25px}.share-access{gap:8px;padding:6px}}
 
 /* First visit and launch controls */
-#firstHome[hidden],#demoSummary[hidden],#demoBar[hidden],.header-pop[hidden],.account-pop [hidden],#rsnFilter[hidden],#v-files .tblw[hidden]{display:none!important}
+#firstHome[hidden],#homeShortcutArea[hidden],.first-analysis[hidden],#demoSummary .visit-print[hidden],#demoSummary[hidden],#demoBar[hidden],.header-pop[hidden],.account-pop [hidden],#rsnFilter[hidden],#v-files .tblw[hidden]{display:none!important}
 .header-actions{display:flex;gap:8px}
 .header-actions .gear{display:grid;place-items:center}
 .header-actions .gear svg,.header-pop svg,.home-icon svg,.home-shortcut>svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -1707,7 +1719,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .first-analysis .btn{min-height:44px;padding-inline:15px}
 .home-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:#eee8fa;color:#6541a9;flex:none}
 .home-shortcuts{display:grid;gap:8px;margin-top:12px}
-.home-shortcut{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:11px;text-align:left;width:100%;padding:9px 12px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:13px}
+.home-shortcut{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:11px;text-align:left;width:100%;margin:0;padding:9px 12px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:13px}
 .home-shortcut:hover,.more-option:hover{border-color:var(--accent)}
 .home-shortcut b,.home-shortcut small{display:block}
 .home-shortcut small{color:var(--ink2);margin-top:2px}
@@ -1715,11 +1727,13 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .diary-shortcut .home-icon{background:#e1f3eb;color:#166944}
 .event-shortcut .home-icon{background:#fff0e3;color:#a9400b}
 .more-menu,.upload-launch{--launch-icon:#a9400b;--launch-icon-bg:#fff0e5}
-.more-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.more-option{display:flex;align-items:center;gap:9px;min-width:0;min-height:62px;padding:8px;color:inherit;text-align:left;font-weight:700;border:1px solid var(--line);border-radius:13px;background:var(--card);overflow-wrap:anywhere}
+.more-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}
+.more-option{display:flex;align-items:center;gap:9px;min-width:0;min-height:62px;margin:0;padding:8px;color:inherit;text-align:left;font-weight:700;border:1px solid var(--line);border-radius:13px;background:var(--card);overflow-wrap:anywhere}
 .more-menu .ao-i,.upload-launch .ao-i{display:grid;place-items:center;flex:none;background:var(--launch-icon-bg);color:var(--launch-icon)}
 .more-menu .ao-i{width:34px;height:34px}
-.more-example{margin:14px 0 0;text-align:center}
+.more-option.more-example{background:var(--accent-soft);color:var(--accent);text-decoration:none}
+.more-option.more-example .ao-i{background:var(--card);color:inherit}
+.more-option.more-example:is(:hover,:focus-visible){border-color:var(--accent)}
 .upload-launch .ao{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;text-align:left;width:100%;gap:11px}
 .upload-launch .ao>svg{color:var(--launch-icon)}
 .upload-sheet.upload-launch .ao::after{content:none}
@@ -1730,7 +1744,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 @media(max-width:360px){.more-option{font-size:12px;gap:6px}.more-menu .ao-i{width:29px;height:29px}}
 
 .home-dashboard{margin:0 0 14px}
-.home-modes{width:100%;display:flex;gap:4px;padding:4px;border-radius:14px;background:#e8e0f5;margin:0 0 14px}
+.home-modes{width:100%;display:flex;gap:4px;padding:4px;border-radius:14px;background:#e8e0f5;margin:12px 0 14px}
 .home-modes button{flex:1;min-height:42px;border:0;border-radius:10px;padding:5px 8px;background:none;color:var(--ink2);font-weight:700}
 .home-modes button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #34215214}
 .home-dashboard .home-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:3px 0 12px}
@@ -1738,7 +1752,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .home-dashboard-head .btn{min-height:40px;display:inline-flex;align-items:center;gap:6px}
 .home-dashboard-head .home-dashboard-actions{display:flex;gap:7px;align-items:center}
 .home-dashboard-head .home-order-button{padding-inline:9px}
-#firstHome .home-heading{justify-content:flex-end}
+#firstHome.home-heading{justify-content:flex-end}
 #homeTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
 .home-widget{grid-column:span 2;min-width:0;border-radius:16px;border:1px solid var(--line);background:var(--card);overflow:hidden;position:relative;box-shadow:var(--sh)}
 .home-widget.metric-widget{grid-column:span 1;height:100%}
@@ -1771,7 +1785,9 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .home-chart-title small{color:var(--ink2)}
 .home-chart{display:block;width:100%;max-height:148px;overflow:visible;margin-block:2px 4px}
 .home-chart text{font-family:inherit;font-size:9.5px;font-variant-numeric:tabular-nums}
-.home-chart .home-chart-value{font-weight:800}
+.trend-over,.trend-within,.trend-below,.trend-neutral{color:var(--ink3)}
+.trend-over{color:#ab5300}.trend-within{color:#11804e}.trend-below{color:#275d9b}
+.trend-chart-value{font-weight:800}
 .system-metric{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr);gap:7px;align-items:center;width:100%;padding:6px 0;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;text-align:left}
 .system-metric .system-metric-name{font-size:11.5px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
 .system-metric-name .metric-status{display:inline-block;margin-left:4px;white-space:nowrap}
@@ -1919,13 +1935,19 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 #modal .mbox:has(.capture-entry) .mbox-h #dict10{display:grid;place-items:center;gap:0;width:44px;height:44px;flex:none;padding:0;border:1px solid #ffffff60;border-radius:50%;background:#ffffff29;color:white}
 #modal .mbox:has(.capture-entry) #dict10 svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8}
 #modal .mbox:has(.capture-entry) #dict10:hover,#modal .mbox:has(.capture-entry) #dict10[aria-pressed=true]{background:#fff;color:#5e3ea7}
-#ptiles .tile.profile-filled{background:#eff9f1;border-color:#b8dcc2}
-#ptiles .tile.profile-partial{background:#fffae7;border-color:#e7cd76}
+#ptiles .tile.profile-filled{background:#eff9f1;border-color:#a5d1b3;box-shadow:inset 3px 0 #4b9c68}
+#ptiles .tile.profile-partial{background:#fffae7;border-color:#e3c46b;box-shadow:inset 3px 0 #bd9028}
 #ptiles .profile-filled .tile-h .bic{background:#d9f0e0;color:#1e7043}
 #ptiles .profile-partial .tile-h .bic{background:#f8edc2;color:#7b550c}
 #ptiles .profile-partial .chip.c-warn{background:#f5e8b7;color:#704c08}
 #specs .lab.best{box-shadow:none}
+#specs .lab.fast{border-color:#7957ca}
+#specs .b-fast{background:#6747b4;color:#fff}
 #specs .spec .badges{margin-top:6px}
+
+.home-diary-face .home-history-icon{background:#e1f2e9;color:#246343}
+.home-diary-content{display:block;margin:8px 0 10px}
+.home-diary-content .home-history-caption + .home-history-caption{margin-top:4px}
 </style></head>
 <body>
 <div class="app" id="app">
@@ -1959,6 +1981,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
       <button type="button" data-home-mode="classic" aria-pressed="true">Классический</button>
       <button type="button" data-home-mode="personal" aria-pressed="false">Мой экран</button>
     </div>
+    <div class="home-heading" id="firstHome"><a class="link" href="?demo=1">Посмотреть пример</a></div>
     <section id="personalHome" class="home-dashboard" aria-label="Мой экран" hidden>
       <div class="home-dashboard-head">
         <h2 id="homeDashboardHeading">Мои виджеты</h2>
@@ -1972,20 +1995,12 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
       <div id="homeTiles"></div>
       <p id="homeDashboardStatus" class="sr-only-dashboard" aria-live="polite"></p>
     </section>
-    <div id="firstHome">
-      <div class="home-heading"><a class="link" href="?demo=1">Посмотреть пример</a></div>
       <section class="card first-analysis" aria-labelledby="firstTitle">
         <span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 5-5 4 3 6-7M16 8h3v3M7 4v4M5 6h4"/></svg></span>
         <h2 id="firstTitle">Добавьте первый анализ</h2>
         <p>Фото или PDF, в том числе с прошлой сдачи. После второй сдачи можно увидеть динамику.</p>
         <button type="button" class="btn pri" id="firstAdd" aria-haspopup="dialog">Добавить анализ</button>
       </section>
-      <div class="home-shortcuts">
-        <button class="home-shortcut " type="button" data-go="profile"><span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><span><b>Заполнить профиль</b><small>Пол, возраст и рост</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-        <button class="home-shortcut diary-shortcut" type="button" data-diary aria-haspopup="dialog"><span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M6 13h3l2-4 3 6 2-3h2"/></svg></span><span><b>Дневник измерений</b><small>Давление, сахар и сон</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-        <button class="home-shortcut event-shortcut" type="button" data-capture aria-haspopup="dialog"><span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 11h16m-8 2v5m-2.5-2.5h5"/></svg></span><span><b>Добавить событие</b><small>Болезнь, жалоба или приём препарата</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      </div>
-    </div>
     <div id="demoSummary" hidden>
     <div class="visit-grid" id="homeWidgetSource" hidden>
       <section class="visit17 card" id="latestVisitWidget" aria-labelledby="visit-title">
@@ -2011,7 +2026,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
     </div>
 
     <div class="visit-launch">
-      <button type="button" class="home-history" id="visitHistory" aria-haspopup="dialog">История анализов</button>
+      <button type="button" class="home-history" id="visitHistory" aria-haspopup="dialog">Динамика анализов</button>
     </div>
 
     <div class="sec">
@@ -2031,12 +2046,19 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 
     <p class="foot">Сервис показывает только то, что написано в загруженных бланках: значения, единицы и референсные интервалы лабораторий. Он не ставит диагнозов и не даёт рекомендаций. Выводы делает врач.</p>
     </div>
+    <div id="homeShortcutArea">
+      <div class="home-shortcuts">
+        <button class="home-shortcut " type="button" data-go="profile"><span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><span><b>Заполнить профиль</b><small>Пол, возраст и рост</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="home-shortcut diary-shortcut" type="button" data-diary aria-haspopup="dialog"><span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M6 13h3l2-4 3 6 2-3h2"/></svg></span><span><b>Дневник измерений</b><small>Давление, сахар и сон</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="home-shortcut event-shortcut" type="button" data-capture aria-haspopup="dialog"><span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 11h16m-8 2v5m-2.5-2.5h5"/></svg></span><span><b>Добавить событие</b><small>Болезнь, жалоба или приём препарата</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
   </section>
 
   <!-- МОИ АНАЛИЗЫ -->
-  <section class="view" id="v-files" aria-label="Мои анализы">
+  <section class="view" id="v-files" aria-label="История анализов">
     <div class="files-heading">
-      <h2>Мои анализы</h2>
+      <h2>История анализов</h2>
       <button class="btn pri" type="button" id="filesAdd" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить анализ</button>
     </div>
     <div class="files-actions">
@@ -2054,7 +2076,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
       <h3>История сдач</h3>
       <p class="why" id="uploadsEmpty" hidden>Здесь появятся ваши загруженные бланки.</p>
       <div class="tblw"><table class="up" id="upTable">
-        <thead><tr><th>Дата</th><th>Лаборатория</th><th class="c-src">Как загружен</th><th class="r">Показ.</th><th>Статус</th><th><span class="desk">Файл</span></th></tr></thead>
+        <thead><tr><th scope="col">Дата</th><th scope="col">Лаборатория</th><th scope="col" class="c-src">Как загружен</th><th scope="col">Статус</th><th scope="col" class="lab-source-cell">Исходный анализ</th><th scope="col" class="lab-delete-cell" aria-label="Удаление"></th></tr></thead>
         <tbody></tbody>
       </table></div>
     </div>
@@ -2175,7 +2197,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
       <details class="quiet-fold">
         <summary>Поддержка</summary>
         <div class="quiet-fold-body support-fields">
-          <div class="field"><label for="supT">Тема</label><select id="supT"><option>Не распознался анализ</option><option>Ошибка в приложении</option><option>Вопрос по доступу врачу</option><option>Идея или пожелание</option><option>Другое</option></select></div>
+          <div class="field"><label for="supT">Тема</label><select id="supT"><option>Не распознался анализ</option><option>Ошибка в приложении</option><option>Вопрос по доступу врачу</option><option>Идея или пожелание</option><option>Новый тип измерения</option><option>Другое</option></select></div>
           <div class="field"><label for="supM">Сообщение</label><textarea id="supM" placeholder="Опишите, что произошло"></textarea></div>
           <button class="btn pri" type="button" id="supSend">Отправить</button>
         </div>
@@ -2193,19 +2215,21 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 <div class="pv table-viewer" id="pv">
   <div class="hm-box">
     <div class="pv-bar hm-h">
-      <h3 id="pvTitle">История анализов</h3>
-      <span class="hm-n" id="pvCount"></span>
-      <div class="hm-f" id="reportFilters" role="group" aria-label="Фильтры истории" hidden></div>
-      <button class="x" id="pvBack" type="button" aria-label="Закрыть историю анализов" title="Закрыть">×</button>
+      <h3 id="pvTitle">Динамика анализов</h3>
+      <button class="x" id="pvBack" type="button" aria-label="Закрыть динамику анализов" title="Закрыть">×</button>
     </div>
     <div class="pv-in hwrap" id="pvBody" tabindex="0" role="region" aria-label="Результаты анализов"></div>
+    <button class="btn viewer-orientation viewer-icon viewer-screen-only" type="button" data-viewer-orientation aria-label="Смотреть горизонтально" title="Смотреть горизонтально">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3 11a9 9 0 0 1 5-7m-5 3v4h4M21 13a9 9 0 0 1-5 7m5-3v-4h-4"/></svg>
+    </button>
     <div class="hleg viewer-actionbar" role="group" aria-label="Действия в истории">
       <button class="btn viewer-graph viewer-icon viewer-screen-only" type="button" data-open-event-graph aria-controls="pvBody" aria-expanded="false" aria-label="Открыть график" title="Открыть график"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 4 3 4-6"/></svg></button>
       <details class="viewer-legend-menu viewer-screen-only" id="viewerLegend">
         <summary class="btn viewer-icon" aria-label="Обозначения в таблице" title="Обозначения в таблице"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></summary>
         <div class="history-legend"><span><i class="c-h"></i>выше нормы</span><span><i class="c-l"></i>ниже нормы</span><span>— нет результата</span></div>
       </details>
-      <div class="viewer-pan viewer-screen-only" hidden></div>
+      <div id="reportFilters" class="viewer-screen-only" hidden></div>
+      <button class="btn viewer-icon viewer-screen-only" id="historyShare" type="button" aria-label="Поделиться анализами" title="Поделиться анализами"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h3v3m0-6v1m-6 5h2"/></svg></button>
       <details class="hleg-pdf" id="pdfOptions">
         <summary class="btn" aria-label="Действия с PDF" title="Действия с PDF">PDF</summary>
         <div class="pdf-actions"><button class="btn" type="button" id="pvPrint">Сохранить PDF</button><button class="btn" type="button" id="sendPDF">Передать PDF</button></div>
@@ -2223,7 +2247,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
     <div class="tbox-h"><small id="tS" role="status"></small><h3 id="tT"></h3><div class="tprog" id="tP" aria-hidden="true"></div></div>
     <div class="tbox-b" id="tB"></div>
     <button class="btn tour-try" type="button" id="tTry" hidden></button>
-    <div class="tbox-f"><button class="btn" type="button" id="tSkip">Закрыть</button><span class="tsp"></span><button class="btn" type="button" id="tPrev">Назад</button><button class="btn pri" type="button" id="tNext">Дальше</button></div>
+    <div class="tbox-f"><button class="btn" type="button" id="tSkip">Закрыть</button><button class="btn" type="button" id="tPrev">Назад</button><button class="btn pri" type="button" id="tNext">Дальше</button></div>
   </div>
 </div>
 <div class="modal table-viewer" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
@@ -2353,6 +2377,9 @@ const G=DATA.groups.map((g,gi)=>({gi,title:META[gi][0],sub:META[gi][1],rows:g.ro
   return Object.assign({},r,{gi,ri,pts,cur,prev,old,st:cur?cur.st:'none'});
 })}));
 const ALL=G.flatMap(g=>g.rows);
+let ownLabReport={dates:[],labs:[],days:[],groups:G.map(g=>({...g,rows:[]}))};
+const sampleLabs=()=>EXAMPLE||document.body.classList.contains('viewmode');
+const summaryGroups=()=>sampleLabs()?G:ownLabReport.groups;
 
 /* служебное */
 const $=s=>document.querySelector(s);
@@ -2427,7 +2454,7 @@ const TABS={patient:[['summary','Главная'],['docs','Врачи рядом
 let role='patient';
 const NAVI={"summary": "<path d=\"M4 13h6V4H4zM14 20h6v-9h-6zM14 4v4h6V4zM4 20h6v-3H4z\"/>", "files": "<path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5M10 13h6M10 17h6\"/>", "book": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "profile": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\"/>", "share": "<rect x=\"4\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"4\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/><path d=\"M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2\"/>", "patients": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c2 .7 3 2.4 3 5.2\"/>"};
 NAVI.more='<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>';
-const SHORT={more:'Ещё',summary:'Главная',files:'Анализы',book:'Где сдать',profile:'Профиль',share:'Доступ',docs:'Врачи',add:'Добавить анализ'};NAVI.add=`<path d='M12 5v14M5 12h14'/>`;NAVI.docs=`<circle cx='9' cy='7' r='3.5'/><path d='M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6'/><path d='M17 10v6M14 13h6'/>`;
+const SHORT={more:'Ещё',summary:'Главная',files:'История анализов',book:'Где сдать',profile:'Профиль',share:'Доступ',docs:'Врачи',add:'Добавить анализ'};NAVI.add=`<path d='M12 5v14M5 12h14'/>`;NAVI.docs=`<circle cx='9' cy='7' r='3.5'/><path d='M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6'/><path d='M17 10v6M14 13h6'/>`;
 let cur='summary';
 function renderTabs(active){const t=$('#tabs');const ind=$('#sideInd'),hov=$('#sideHov');t.innerHTML='';t.appendChild(hov);t.appendChild(ind);
   TABS[role].forEach(([id,l])=>{const b=document.createElement('button');b.className='sbtn';b.dataset.tab=id;b.setAttribute('aria-current',id===active?'page':'false');b.title=l;
@@ -2441,7 +2468,7 @@ window.addEventListener('resize',moveInd);try{document.fonts.ready.then(moveInd)
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let pendingView;
 function show(id){clearTimeout(pendingView);document.querySelectorAll(".view.leave").forEach(el=>el.classList.remove("leave"));document.querySelectorAll('.gear').forEach(g=>g.classList.toggle('on',g.dataset.go===id));const next=$('#v-'+id),prev=document.querySelector('.view.on');cur=id;
-    $('#sectionTitle').textContent=({summary:'Главная',profile:'Профиль',settings:'Настройки',files:'Анализы',share:'Поделиться',docs:'Врачи рядом',book:'Где сдать'})[id]||'Главная';
+    $('#sectionTitle').textContent=({summary:'Главная',profile:'Профиль',settings:'Настройки',files:SHORT.files,share:'Поделиться',docs:'Врачи рядом',book:'Где сдать'})[id]||'Главная';
     const tab=['files','share','settings'].includes(id)?'more':id;
   document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));moveInd();
   if(prev===next){return}
@@ -2549,19 +2576,14 @@ headerActions.addEventListener('keydown',event=>{
 });
 $('#headerLogin').onclick=()=>openLogin();
 $('#headerLogout').onclick=()=>$('#logoutBtn').click();
-function openLogin(note){loginCb=null;openChildModal('Вход и регистрация',`${note?`<p class="lnote">${note}</p>`:''}<div class="opts"><button class="opt" type="button" aria-pressed="true" data-lg="phone">По телефону</button><button class="opt" type="button" aria-pressed="false" data-lg="email">По почте</button></div>
-  <div class="field" style="margin-top:12px"><label for="lgIn" id="lgL">Номер телефона</label><input id="lgIn" type="tel" placeholder="+7 900 000-00-00"></div>
-  <div class="field" id="lgCodeF" hidden style="margin-top:10px"><label for="lgCode">Код из SMS</label><input id="lgCode" inputmode="numeric" placeholder="0000"></div>
-  <div class="field" style="margin-top:12px"><label>Уведомления, можно настроить позже</label><div class="opts" id="lgN"></div></div>
-  <p class="why" style="margin-top:8px">Демо: подойдёт любой код. В рабочей версии придёт SMS или письмо с кодом. Регистрация нужна, чтобы хранить анализы на всех устройствах и получать постоянный доступ к чужим анализам.</p>
-  <div class="row-end"><button class="btn pri" type="button" id="lgGo">Получить код</button></div>`);notifOpts($('#lgN'))}
-document.addEventListener('click',e=>{const m=e.target.closest('[data-lg]');if(m){document.querySelectorAll('[data-lg]').forEach(x=>x.setAttribute('aria-pressed',x===m));const em=m.dataset.lg==='email';$('#lgL').textContent=em?'Почта':'Номер телефона';$('#lgIn').type=em?'email':'tel';$('#lgIn').placeholder=em?'name@mail.ru':'+7 900 000-00-00';$('#lgCode').previousElementSibling.textContent=em?'Код из письма':'Код из SMS'}
-  if(e.target.id==='lgGo'){if($('#lgCodeF').hidden){$('#lgCodeF').hidden=false;e.target.textContent='Войти';$('#lgCode').focus()}else{LOG=true;store.set('oh2-login',true);const v=$('#lgIn').value.trim();if(v){if(v.includes('@'))P.email=v;else P.phone=v;store.set('oh2-profile',P);fillForm()}const cb=loginCb;loginCb=null;closeModal();updLogin();toast('Вы вошли. Данные сохранятся на всех устройствах.');startAfterLogin(cb)}}
-  if(e.target.id==='logoutBtn'){if(LOG){LOG=false;store.set('oh2-login',false);updLogin();toast('Вы вышли из аккаунта')}else openLogin()}});
+$('#logoutBtn').onclick=()=>{
+  if(!LOG){openLogin();return}
+  LOG=false;store.set('oh2-login',false);updLogin();toast('Вы вышли из аккаунта');
+};
 
 /* вход нужен, чтобы сохранять */
 let loginCb=null;
-function requireLogin(cb){if(LOG){cb();return}openLogin('Чтобы сохранять свои данные, войдите или зарегистрируйтесь. Без входа приложение можно посмотреть на демо-данных.');loginCb=cb}
+function requireLogin(cb){if(LOG){cb();return}openLogin('Выполните демо-вход, чтобы продолжить.');loginCb=cb}
 
 /* профиль: блоки */
 const PIC2={
@@ -2605,7 +2627,8 @@ function psInfo(k){
   if(k==='health')fields=HF_KEYS.map(key=>Boolean(String(P[key]??'').trim()));
   if(k==='life')fields=LF_KEYS.map(key=>Boolean(String(P[key]??'').trim()));
   if(n)fields=records.map(e=>k==='weight'?Boolean(e.d&&+e.kg>0):Boolean(e.n&&(k==='all'||e.f)));
-  const touched=n>0||fields.some(Boolean)||(k==='base'&&[P.waist,P.hips,P.chest].some(Boolean));
+  const optional=k==='base'?['waist','hips','chest','cycle']:k==='life'?['travel','sportNote','foodNote','stress']:[];
+  const touched=n>0||fields.some(Boolean)||optional.some(key=>Boolean(String(P[key]??'').trim()));
   const state=fields.length&&fields.every(Boolean)?'filled':touched?'partial':'empty';
   const labels={filled:'заполнено',partial:'частично',empty:'не заполнено'};
   const tones={filled:'ok',partial:'warn',empty:'none'};
@@ -2823,7 +2846,7 @@ $('#sPhone').addEventListener('input',e=>{
   }
 });
 function renderSettings(){document.querySelectorAll('[data-acc]').forEach(i=>i.value=i.id==='sPhone'?formatAccountPhone(P.phone||''):(P[i.dataset.acc]||''));notifOpts($('#notif'));renderPerms();
-  $('#accNote').innerHTML=LOG?'Вы вошли. Данные сохраняются в аккаунте и доступны на всех устройствах.':'<button class="link" type="button" id="accLogin">Войти или зарегистрироваться</button>';const b=$('#accLogin');if(b)b.onclick=()=>openLogin()}
+  $('#accNote').innerHTML=LOG?'Демо-вход выполнен. Данные хранятся в этом браузере.':'<button class="link" type="button" id="accLogin">Войти или зарегистрироваться</button>';const b=$('#accLogin');if(b)b.onclick=()=>openLogin()}
 function fillForm(){renderProfile();renderSettings()}
 function afterEvChange(){renderCtx();renderProfile();document.querySelectorAll('[data-cw]').forEach(w=>{const[g,r]=w.dataset.cw.split(',').map(Number);w.innerHTML=chartBox(G[g].rows[r])})}
 
@@ -2942,7 +2965,7 @@ function blockHTML(g){
 function sysBody(g){const n=g.rows.length;
   return (n?`<div class="mhead"><span>Показатель</span><span>Последнее</span><span class="hide-s">Норма лаборатории <button class="info" data-modal="ref" aria-label="Что значит норма">?</button></span><span class="hide-s">Предыдущее</span><span></span></div>`+g.rows.map(rowHTML).join('')
    :`<div class="nodata">В загруженных файлах таких анализов нет.</div>`)}
-function openSystem(gi,ri,back=false){const g=G[gi];document.querySelectorAll('.tile.sel').forEach(x=>x.classList.remove('sel'));$('#b'+gi).classList.add('sel');openModal(g.title,`<div class="sysm">${sysBody(g)}</div>`,{back});const mb=$('#modal .mbox');mb.classList.add('wide','sysbox');
+function openSystem(gi,ri,back=false){if(!sampleLabs())return openOwnLabSystem(gi,ri,back);const g=G[gi];document.querySelectorAll('.tile.sel').forEach(x=>x.classList.remove('sel'));$('#b'+gi).classList.add('sel');openModal(g.title,`<div class="sysm">${sysBody(g)}</div>`,{back});const mb=$('#modal .mbox');mb.classList.add('wide','sysbox');
   $('#mT').insertAdjacentHTML('afterbegin',`<span class="bic mic" aria-hidden="true">${ICONS[IKEYS[gi]]||''}</span>`);
   const r=ri!=null?document.getElementById('r'+gi+'_'+ri):g.rows.length?document.getElementById('r'+gi+'_0'):null;
   if(r){toggleRow(r,true);if(ri!=null){setTimeout(()=>{r.scrollIntoView({block:'start'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1600)},60)}}}
@@ -2976,12 +2999,45 @@ function fidx(t){const n=DT.length;let r;
   if(t<=DT[0])r=(t-DT[0])/((DT[1]-DT[0])||1);else if(t>=DT[n-1])r=n-1+(t-DT[n-1])/((DT[n-1]-DT[n-2])||1);
   else{for(let i=0;i<n-1;i++)if(t<=DT[i+1]){r=i+(t-DT[i])/(DT[i+1]-DT[i]);break}}
   return Math.max(-.3,Math.min(n-1+.3,r))}
+function trendSeriesSVG(m,points,x,y,instance,{radius=3,width=1.65,font=9.5}={}){
+  const statusColor={high:'trend-over',ok:'trend-within',low:'trend-below',none:'trend-neutral'};
+  const limits=[m.lo,m.hi].filter(v=>v!=null);
+  const stroke=status=>statusColor[limits.length ? status : 'none'];
+  const svgNumber=v=>v.toFixed(2);
+  let lines='';
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],xa=x(a,i-1),xb=x(b,i),ya=y(a.val),yb=y(b.val);
+    const mid=svgNumber((xa+xb)/2);
+    const cuts=limits.map(v=>(v-a.val)/(b.val-a.val)).filter(r=>r>0&&r<1).sort((p,q)=>p-q);
+    const positions=[0,...cuts,1];
+    const sections=positions.slice(1).map((end,j)=>{
+      const start=positions[j];
+      return {start,end,color:stroke(stOf(m,a.val+(b.val-a.val)*(start+end)/2,''))};
+    });
+    const id=`trend-${instance}-${m.gi}-${m.ri}-${i}`;
+    if(cuts.length){
+      const stops=sections.map(({start,end,color})=>`<stop class="${color}" offset="${start}" stop-color="currentColor"/><stop class="${color}" offset="${end}" stop-color="currentColor"/>`).join('');
+      lines+=`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${svgNumber(ya)}" y2="${svgNumber(yb)}">${stops}</linearGradient></defs>`;
+    }
+    lines+=`<path class="trend-segment ${sections[0].color}" d="M${svgNumber(xa)} ${svgNumber(ya)} C${mid} ${svgNumber(ya)} ${mid} ${svgNumber(yb)} ${svgNumber(xb)} ${svgNumber(yb)}" fill="none" stroke="${cuts.length?`url(#${id})`:'currentColor'}" stroke-width="${width}"/>`;
+  }
+  const marks=points.map((p,i)=>{
+    const cx=svgNumber(x(p,i)),cy=y(p.val),latest=i===points.length-1;
+    const color=stroke(p.st);
+    const label=String(p.raw).replace('.',',');
+    return `<g class="${color}"><circle cx="${cx}" cy="${svgNumber(cy)}" r="${radius}" fill="${latest?'currentColor':'var(--card)'}" stroke="currentColor" stroke-width="${width}"><title>${esc(p.d)}: ${esc(label)} ${esc(U(m.u))}</title></circle><text class="trend-chart-value" x="${cx}" y="${svgNumber(cy-radius-4)}" text-anchor="middle" font-size="${font}" fill="currentColor" paint-order="stroke" stroke="var(--card)" stroke-width="2.5">${esc(label)}</text></g>`;
+  }).join('');
+  return `<g class="trend-series">${lines}${marks}</g>`;
+}
 function chartSVG(m){
   const pts=m.pts;if(pts.length<1)return '';
-  const W=innerWidth<620?440:680,H0=innerWidth<620?230:210,pl=innerWidth<620?58:70,pr=16,pt=26,pb=34;
+  const compact=innerWidth<620;
+  const W=compact?440:680,H0=compact?174:188,pl=compact?58:70,pr=24,pt=26,pb=34;
   const vals=pts.map(p=>p.val);let mn=Math.min(...vals),mx=Math.max(...vals);
-  if(m.lo!=null)mn=Math.min(mn,m.lo);if(m.hi!=null)mx=Math.max(mx,m.hi);
+  if(m.hi!=null)mx=Math.max(mx,m.hi);
+  if(m.lo!=null&&m.lo>=mn-(mx-mn))mn=Math.min(mn,m.lo);
   if(mx-mn<1e-9){mx+=1;mn-=1}const pad=(mx-mn)*.18;mn-=pad;mx+=pad;if(mn<0&&vals.every(v=>v>=0))mn=Math.max(0,mn);
+  const referenceLines=[m.lo,m.hi].filter(v=>v!=null&&v>=mn&&v<=mx);
   const n=DATES.length,x=i=>pl+(W-pl-pr)*(n>1?i/(n-1):.5),y=v=>H0-pb-(v-mn)/(mx-mn)*(H0-pt-pb);
   const t0=DT[0]-(DT[1]-DT[0])*.3,t1=DT[n-1]+(DT[n-1]-DT[n-2])*.3,xt=t=>Math.max(pl,Math.min(W-pr,x(fidx(t)))),DAY=864e5;
   const meds=OV.med?EV.med.filter(e=>e.f&&evDate(e.f).getTime()<t1&&(e.m==='Постоянно'||!e.t||evDate(e.t).getTime()>t0)):[];
@@ -2993,17 +3049,11 @@ function chartSVG(m){
   if(ws.length){lanes.push({type:'w',y:yy});yy+=54}
   const H=lanes.length?yy+4:H0;
   let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Динамика: ${esc(m.n)}${lanes.length?', с событиями':''}">`;
-  const top=m.hi!=null?y(m.hi):pt,bot=m.lo!=null?y(m.lo):H0-pb;
-  s+=`<rect x="${pl}" y="${Math.min(top,bot)}" width="${W-pl-pr}" height="${Math.abs(bot-top)}" fill="var(--band)"/>`;
-  ills.forEach(e=>{const a=xt(evDate(e.f).getTime()),b=xt(evDate(e.t||e.f).getTime()+DAY);s+=`<rect x="${a}" y="${pt}" width="${Math.max(4,b-a)}" height="${H0-pb-pt}" fill="var(--${e.k}-soft)"><title>${e.k==='hosp'?'Госпитализация':'Болезнь'}: ${esc(e.n)}, ${dfmt(e.f)}–${dfmt(e.t)}</title></rect>`});
-  [m.lo,m.hi].forEach(v=>{if(v!=null)s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ok)" stroke-dasharray="4 4" stroke-width="1"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--ok)">${fmtNum(v)}</text>`});
-  DATES.forEach((d,i)=>{s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H-4}" stroke="var(--line)" stroke-width="1"/><text x="${x(i)}" y="${H0-12}" text-anchor="middle" font-size="10.5" fill="var(--ink3)">${d.slice(3)}</text>`});
-  if(pts.length>1)s+=`<polyline class="cl" pathLength="1" fill="none" stroke="#B7B2C8" stroke-width="2" points="${pts.map(p=>x(p.i)+','+y(p.val)).join(' ')}"/>`;
-  pts.forEach((p,k)=>{const last=k===pts.length-1,pre=k===pts.length-2;const col=last?'var(--accent)':pre?'var(--prev)':'var(--ink3)';
-    s+=`<circle cx="${x(p.i)}" cy="${y(p.val)}" r="${last?6:pre?5:4}" fill="${last||pre?col:'var(--card)'}" stroke="${last||pre?'var(--card)':col}" stroke-width="2"><title>${p.d}: ${esc(p.raw)} ${esc(U(m.u))} · ${SL[p.st]}</title></circle>`;
-    if(last||pre){const lab=(last?'сейчас ':'пред. ')+p.raw;const ty=y(p.val)-11;let tx=x(p.i);const anc=tx>W-90?'end':tx<pl+50?'start':'middle';
-      s+=`<text x="${tx}" y="${Math.max(12,ty)}" text-anchor="${anc}" font-size="12" font-weight="700" fill="${col}" paint-order="stroke" stroke="var(--card)" stroke-width="4">${esc(lab)}</text>`}
-    else s+=`<text x="${x(p.i)}" y="${y(p.val)-8}" text-anchor="middle" font-size="10.5" fill="var(--ink3)" paint-order="stroke" stroke="var(--card)" stroke-width="3">${esc(p.raw)}</text>`});
+  ills.forEach(e=>{const a=xt(evDate(e.f).getTime()),b=xt(evDate(e.t||e.f).getTime()+DAY);s+=`<rect x="${a}" y="${pt}" width="${Math.max(4,b-a)}" height="${H0-pb-pt}" fill="var(--${e.k}-soft)" opacity=".6"><title>${e.k==='hosp'?'Госпитализация':'Болезнь'}: ${esc(e.n)}, ${dfmt(e.f)}–${dfmt(e.t)}</title></rect>`});
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${H0-pb}" y2="${H0-pb}" stroke="var(--line)"/>`;
+  referenceLines.forEach(v=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#c7bfd7" stroke-dasharray="3 3"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--ink3)">${fmtNum(v)}</text>`});
+  DATES.forEach((d,i)=>{s+=`${lanes.length?`<line x1="${x(i)}" x2="${x(i)}" y1="${H0+2}" y2="${H-4}" stroke="var(--line)"/>`:''}<text x="${x(i)}" y="${H0-12}" text-anchor="middle" font-size="10.5" fill="var(--ink3)">${d.slice(3)}</text>`});
+  s+=trendSeriesSVG(m,pts,p=>x(p.i),y,'detail',{radius:3.6,width:1.8,font:11});
   if(lanes.length)s+=`<line x1="0" x2="${W}" y1="${H0+1}" y2="${H0+1}" stroke="var(--line)"/>`;
   lanes.forEach(L=>{
     if(L.type==='med'){const e=L.e,a=xt(Math.max(t0,evDate(e.f).getTime())),b=xt(e.m==='Постоянно'||!e.t?t1:Math.min(t1,evDate(e.t).getTime()));
@@ -3043,7 +3093,7 @@ function medicineHistory(m){
 }
 function chartBox(m){
   return `<div class="ovsw"><span class="why">На графике:</span>${[['med','препараты'],['ill','болезни и стационар'],['w','вес']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-ov="${k}" ${OV[k]?'checked':''}> ${l}</label>`).join('')}</div>`+chartSVG(m)+priorCourses(m)+medicineHistory(m)+
-  `<div class="legend"><span><i style="background:var(--accent)"></i>последний результат</span><span><i style="background:var(--prev)"></i>предыдущий</span><span><i style="background:var(--band);border:1px solid var(--ok)"></i>норма лаборатории</span>${OV.ill?'<span><i style="background:var(--ill)"></i>болезнь</span><span><i style="background:var(--hosp)"></i>стационар</span>':''}${OV.med?'<span><i style="background:var(--med-soft);border:1px solid var(--med)"></i>приём препарата</span>':''}</div>`}
+  `<div class="legend"><span><i style="background:var(--ink2)"></i>последний результат</span><span><i style="border:1px solid var(--ink2)"></i>предыдущие результаты</span>${m.lo!=null||m.hi!=null?'<span><i style="height:0;border-radius:0;border-top:1px dashed var(--ink3)"></i>граница референса</span>':''}${OV.ill?'<span><i style="background:var(--ill)"></i>болезнь</span><span><i style="background:var(--hosp)"></i>стационар</span>':''}${OV.med?'<span><i style="background:var(--med-soft);border:1px solid var(--med)"></i>приём препарата</span>':''}</div>`}
 function detailHTML(m){
   const key=m.gi+','+m.ri;
   const ps=m.pts.slice().reverse();
@@ -3112,7 +3162,7 @@ $('#pvPrint').onclick=()=>{
 /* поиск по системам */
 const q=$('#q');
 q.oninput=()=>{const s=q.value.trim().toLowerCase();const alt=Object.keys(SYN).filter(k=>s&&s.includes(k)).map(k=>SYN[k]);
-  let shown=0;G.forEach(g=>{const tile=$('#b'+g.gi),mEl=tile.querySelector('[data-match]');
+  let shown=0;summaryGroups().slice(0,G.length).forEach(g=>{const tile=$('#b'+g.gi),mEl=tile.querySelector('[data-match]');
     if(!s){tile.hidden=false;mEl.textContent='';mEl.dataset.ri='';shown++;return}
     const hit=g.rows.filter(m=>{const n=m.n.toLowerCase();return n.includes(s)||alt.some(a=>n.includes(a))});
     const tm=g.title.toLowerCase().includes(s)||g.sub.toLowerCase().includes(s);
@@ -3135,16 +3185,38 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-blank]');i
   const fv=e.target.closest('[data-file]');if(fv){openChildModal(files[fv.dataset.file].name,`<div class="filebox">${fileView(fv.dataset.file)}</div>`);$('#modal .mbox').classList.add('wide')}});
 
 function renderUploads(){const tb=$('#upTable tbody');
-  const base=EXAMPLE?DATES.map((d,i)=>({d,lab:LABS[i],src:SRC[i],n:ALL.filter(m=>m.pts.some(p=>p.i===i)).length,st:'Проверено',bi:i})).reverse():[];
-  const empty=!base.length&&!pending.length;
+  const base=EXAMPLE?DATES.map((d,i)=>({d,lab:LABS[i],src:SRC[i],st:'Проверено',bi:i})).reverse():[];
+  const saved=typeof sortedLabVisits==='function'?sortedLabVisits().map(v=>({
+    d:dfmt(v.day),lab:v.source,src:v.fileId?'Из бланка':'Внесено вручную',st:'Проверено',visitId:v.id
+  })):[];
+  const empty=!base.length&&!pending.length&&!saved.length;
   $('#uploadsEmpty').hidden=!empty;
   tb.closest('.tblw').hidden=empty;
-  tb.innerHTML=pending.concat(base).map(u=>`<tr><td class="num">${u.d}</td><td>${u.lab?`<span class="labtag">${esc(u.lab)}</span>`:'<span class="why">определится при распознавании</span>'}</td><td class="c-src"><span class="fname" title="${esc(u.src)}">${esc(u.src)}</span></td><td class="num r">${u.n??'…'}</td><td>${u.btn?`<button class="btn pri" data-check="${u.id}">Проверить</button>`:`<span class="chip ${u.st==='Проверено'?'c-ok':'c-none'}">${u.st==='Проверено'?'<span class="mob">✓</span><span class="desk">Проверено</span>':u.st}</span>`}</td><td>${u.id?`<button class="link flink" data-file="${u.id}" aria-label="Открыть файл"><span class="desk">открыть</span><span class="mob"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span></button>`:`<button class="link flink" data-blank="${u.bi}" aria-label="Открыть бланк"><span class="desk">открыть</span><span class="mob"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span></button>`}</td></tr>`).join('')}
-$('#file').onchange=e=>{navigateFromModal('files');[...e.target.files].forEach(f=>{const id='f'+Date.now()+Math.random().toString(36).slice(2,6);files[id]={name:f.name,type:f.type,url:URL.createObjectURL(f)};pending.unshift({id,d:'—',src:f.name,n:null,st:'Распознаётся…'})});renderUploads();setTimeout(openCtxAsk,350);
-  setTimeout(()=>{pending.forEach(p=>{if(p.st==='Распознаётся…'){p.st='Нужна проверка';p.n=3;p.d='10.11.26';p.lab='ИНВИТРО';p.btn=true}});renderUploads()},1400);e.target.value=''};
-document.addEventListener('click',e=>{const c=e.target.closest('[data-check]');if(c){const id=c.dataset.check;
-  openModal('Проверьте распознанное',`<p>Сверьте значения с бланком слева и исправьте, если нужно. Демо: значения справа условные.</p><div class="split"><div class="filebox">${fileView(id)}</div><div><table class="hist" style="margin-top:0"><thead><tr><th>Показатель</th><th>Значение</th><th>Ед.</th><th>Норма</th></tr></thead><tbody>${[['Гемоглобин','15.9','г/дл','13.2 – 17.3'],['Лейкоциты','9.8','тыс/мкл','4.5 – 11'],['Глюкоза','6.1','ммоль/л','4.1 – 6.0']].map(r=>`<tr><td>${r[0]}</td><td><input value="${r[1]}" style="width:70px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--paper)" aria-label="${r[0]}"></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table><div class="field" style="margin-top:12px"><label for="labsel">Клиника / лаборатория</label><input id="labsel" value="ИНВИТРО"></div><div class="row-end"><button class="btn pri" id="conf" data-id="${id}">Подтвердить</button></div></div></div>`);$('#modal .mbox').classList.add('wide')}
-  if(e.target.id==='conf'){const p=pending.find(x=>x.id===e.target.dataset.id);if(p){p.st='Проверено';p.btn=false;p.lab=$('#labsel').value}renderUploads();closeModal();toast('Сохранено. В рабочей версии значения сразу появятся в сводке.')}
+  const fileIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>';
+  tb.innerHTML=pending.concat(saved,base).map(u=>{
+    const status=u.st==='Проверено'?'<span class="chip c-ok">Проверено</span>'
+      :`<button type="button" class="btn pri" data-check="${u.id}"${u.processing?' disabled title="Распознаём бланк" aria-label="Нужна проверка. Идёт распознавание"':''}>Нужна проверка</button>`;
+    const fileTarget=u.visitId?`data-lab-visit="${esc(u.visitId)}" aria-label="Открыть анализ от ${esc(u.d)}"`
+      :u.id?`data-file="${u.id}" aria-label="Открыть файл"`:`data-blank="${u.bi}" aria-label="Открыть бланк"`;
+    const deleteTarget=u.visitId?`data-lab-delete-visit="${esc(u.visitId)}" aria-label="Удалить анализ от ${esc(u.d)}" title="Удалить анализ"`
+      :u.id&&u.st!=='Проверено'?`data-lab-delete="${u.id}" aria-label="Удалить бланк ${esc(u.src)}" title="Удалить бланк"`:'';
+    const remove=deleteTarget?`<button class="btn lab-remove-file" type="button" ${deleteTarget}>${svgI('<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/>',17)}</button>`:'';
+    return `<tr data-rsn-key="${esc(u.visitId||u.id||'d'+u.bi)}"><td class="num">${esc(u.d)}</td><td>${u.lab?`<span class="labtag">${esc(u.lab)}</span>`:'<span class="why">—</span>'}</td><td class="c-src"><span class="fname" title="${esc(u.src)}">${esc(u.src)}</span></td><td>${status}</td><td class="lab-source-cell"><button type="button" class="link flink lab-source-open" title="Открыть исходный анализ" ${fileTarget}>${fileIcon}</button></td><td class="lab-delete-cell">${remove}</td></tr>`;
+  }).join('')}
+$('#file').onchange=e=>{
+  const batch=Array.from(e.target.files,f=>{
+    const id='f'+Date.now()+Math.random().toString(36).slice(2,6);
+    files[id]={name:f.name,type:f.type,url:URL.createObjectURL(f)};
+    return {id,d:'—',src:f.name,st:'Нужна проверка'};
+  });
+  e.target.value='';
+  if(!batch.length)return;
+  navigateFromModal('files');
+  pending.unshift(...batch.reverse());
+  renderUploads();
+  setTimeout(openCtxAsk,350);
+};
+document.addEventListener('click',e=>{
   const tt=e.target.closest('[data-tab-to]');if(tt){navigateFromModal(tt.dataset.tabTo)}});
 
 /* AI-справка: объясняет, но не рекомендует (демо: тексты заготовлены, в рабочей версии их пишет модель по тем же правилам) */
@@ -3230,8 +3302,8 @@ const HID=new Set(store.get('oh4-hid',[]));const saveHid=()=>store.set('oh4-hid'
 blockHTML=function(g){
   const n=g.rows.length,out=g.rows.filter(m=>m.st==='high'||m.st==='low').length;
   const lastD=g.rows.map(m=>m.cur?pd(m.cur.d):0).reduce((a,b)=>a>b?a:b,0);
-  const chips=n?(out?`<span class="chip c-high">${out} не в норме</span>`:`<span class="chip c-ok">всё в норме</span>`):`<span class="chip c-none">нет данных</span>`;
-  const v=validInfo(g);
+  const chips=n?(out?`<span class="chip c-high">${out} не в норме</span>`:g.rows.some(m=>m.st==='none')?'<span class="chip c-none">есть результаты</span>':'<span class="chip c-ok">всё в норме</span>'):`<span class="chip c-none">нет данных</span>`;
+  const v=sampleLabs()?validInfo(g):null;
   return `<article class="tile${n?'':' nod'}" id="b${g.gi}" data-gi="${g.gi}" style="--head:${supOf(g.gi).c}">
     <label class="pchk"><input type="checkbox" data-sel="${g.gi}" ${sel.has(g.gi)?'checked':''} ${n?'':'disabled'}> в печать</label>
     <button class="tile-b" data-sys="${g.gi}" aria-haspopup="dialog">
@@ -3242,7 +3314,8 @@ blockHTML=function(g){
       <span class="tile-m" data-match></span>
     </button></article>`};
 renderBlocks=function(){const host=$('#blocks');host.classList.remove('tiles');host.classList.add('supl');
-  host.innerHTML=SUPER.map(s=>{const gs=s.g.map(i=>G[i]).filter(Boolean);const has=gs.filter(g=>g.rows.length).length;
+  const groups=summaryGroups();
+  host.innerHTML=SUPER.map(s=>{const gs=s.g.map(i=>groups[i]).filter(Boolean);const has=gs.filter(g=>g.rows.length).length;
     return `<section class="supg" style="--sc:${s.c}" data-sup><h3 class="suph"><span class="supdot" aria-hidden="true"></span>${esc(s.t)}<small>${has} из ${gs.length} с данными</small></h3><div class="tiles">${gs.map(blockHTML).join('')}</div></section>`}).join('')
     +`<div class="nodata dfempty" id="dfEmpty" hidden>Системы не выбраны. <button class="link" data-sysedit>Выбрать системы</button></div>`;
   host.classList.toggle('printmode',printMode);
@@ -3265,13 +3338,13 @@ function renderSysf(){const h=$('#sysf');if(!h)return;const tot=G.length,on=tot-
 function sysPickHTML(){
   return `<div class="spk-pre"><button type="button" data-pre="all">Все</button><button type="button" data-pre="has">С данными</button><button type="button" data-pre="out">Есть отклонения</button><button type="button" data-pre="none">Снять все</button></div>`
   +SUPER.map((s,i)=>`<div class="spk-sec" style="--sc:${s.c}"><div class="spk-h"><span class="supdot"></span><b>${esc(s.t)}</b><button type="button" class="link" data-supall="${i}">${s.g.every(x=>!HID.has(x))?'снять':'выбрать все'}</button></div>
-    <div class="spk-g">${s.g.map(gi=>{const g=G[gi];const n=g.rows.length;const on=!HID.has(gi);
+    <div class="spk-g">${s.g.map(gi=>{const g=summaryGroups()[gi];const n=g.rows.length;const on=!HID.has(gi);
       return `<button type="button" class="spk${on?' on':''}${n?'':' nod'}" data-spk="${gi}" aria-pressed="${on}"><span class="spk-ic">${ICONS[IKEYS[gi]]||''}</span><span class="spk-t">${esc(g.title)}<small>${n?(gOut(g)?'<i class="o">есть отклонения</i>':n+' показ.'):'нет данных'}</small></span><span class="spk-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M5 12l5 5 9-10"/></svg></span></button>`}).join('')}</div></div>`).join('')
   +`<div class="spk-foot"><span id="spkN"></span><button type="button" class="btn pri" data-spkdone>Готово</button></div>`}
 function openSysPick(){openModal('Какие системы показывать',sysPickHTML());$('#modal .mbox').classList.add('wide');updSpkN()}
 function updSpkN(){const n=$('#spkN');if(n)n.textContent=`Выбрано ${G.length-HID.size} из ${G.length}. Выбор запомним.`}
 function refreshPick(){const b=$('#mB');if(b&&b.querySelector('.spk-pre')){const mb=$('#modal .mbox');const st=b.scrollTop,st2=mb.scrollTop;b.innerHTML=sysPickHTML();b.scrollTop=st;mb.scrollTop=st2;updSpkN()}}
-function setHid(fn){HID.clear();G.forEach(g=>{if(!fn(g))HID.add(g.gi)});saveHid();applyDF();refreshPick()}
+function setHid(fn){HID.clear();summaryGroups().slice(0,G.length).forEach(g=>{if(!fn(g))HID.add(g.gi)});saveHid();applyDF();refreshPick()}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-sysedit]')){openSysPick();return}
   const t=e.target.closest('[data-supt]');if(t){const s=SUPER[+t.dataset.supt];const anyOn=s.g.some(x=>!HID.has(x));s.g.forEach(x=>anyOn?HID.add(x):HID.delete(x));saveHid();applyDF();return}
@@ -3321,7 +3394,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-rev]');if(
 let SH=[{n:'Иванов А.',rel:'пациент',o:'06.10.26',st:'Открыт',c:'',last:DATES[DATES.length-1],out:null},{n:'Белова К.',rel:'мама',o:'01.06.26',st:'Открыт',c:'',last:'21.10.26',out:2},{n:'Сергеева М.',rel:'пациент',o:'14.09.26',st:'Закрыт',c:'21.09.26',last:'',out:null},{n:'Орлов Д.',rel:'пациент',o:'02.07.26',st:'Закрыт',c:'02.08.26',last:'',out:null}];
 function renderShared(){const h=$('#sharedBody');if(!h)return;
   $('#incomingShares').textContent=SH.filter(r=>r.st==='Открыт').length;
-  if(!LOG){h.innerHTML=`<div class="empty"><p>Чтобы видеть анализы, к которым вам открыли постоянный доступ, войдите или зарегистрируйтесь. Подтверждать, что вы врач, не нужно: доступ дают сами люди.</p><button class="btn pri" type="button" id="shLogin">Войти по телефону или почте</button></div>`;$('#shLogin').onclick=openLogin;return}
+  if(!LOG){h.innerHTML=`<div class="empty"><p>Чтобы видеть анализы, к которым вам открыли постоянный доступ, войдите или зарегистрируйтесь. Подтверждать, что вы врач, не нужно: доступ дают сами люди.</p><button class="btn pri" type="button" id="shLogin">Войти по телефону или почте</button></div>`;$('#shLogin').onclick=()=>openLogin();return}
   const outN=latestTests().filter(m=>m.st==='high'||m.st==='low').length;
   h.innerHTML=`<div class="acl">${SH.map((r,i)=>acRow(r.st!=='Открыт',esc(r.n)+' <span class="rel">'+esc(r.rel)+'</span>',['Доступ открыт: '+esc(r.o),r.c?'Доступ закрыт: '+esc(r.c):'',r.st==='Открыт'?'Последний анализ: '+esc(r.last)+(i===0?' · '+outN+' не в норме':r.out?' · '+r.out+' не в норме':''):'Данные скрыты'],r.st,r.st==='Открыт'?`<button class="btn pri" data-viewp="${i}">Открыть анализы</button>`:r.st==='Запрошен'?'<button class="btn" disabled>Ждём ответа</button>':`<button class="btn" data-reqp="${i}">Запросить доступ снова</button>`)).join('')}</div>
   <p class="why" style="margin-top:10px">Демо: у всех открытых людей показываются одни и те же демо-анализы.</p>`}
@@ -3332,16 +3405,19 @@ $('#viewBack').onclick=()=>{$('#viewing').hidden=true;document.body.classList.re
 /* как увидит специалист */
 const svRow=(m,cls)=>`<tr class="${cls||''}"><td class="sv-n">${esc(m.n)}</td><td class="num sv-v" style="${m.st!=='ok'?'font-weight:700;color:var(--'+(m.st==='high'?'hi':'lo')+')':''}">${esc(m.cur.raw)} ${esc(U(m.u))}${m.st==='high'?' ↑':m.st==='low'?' ↓':''}</td><td class="num sv-r">${esc(refText(m))}</td><td class="num sv-d">${m.cur.d}</td><td class="num sv-p">${m.prev?esc(m.prev.raw)+' <span class="why">· '+m.prev.d+'</span>':'—'}</td></tr>`;
 let reportSelected=new Map();
-let doctorFilters,doctorOpener,doctorScroll=0;
-const historyBounds={from:0,to:DATES.length-1};
+let doctorFilters,doctorOpener,doctorScroll=0,doctorData,doctorStorageKey;
+const historyBounds=()=>({from:0,to:doctorData.dates.length-1});
 const analysisDates=DATES.map(date=>{
   const [day,month,year]=date.split('.');
   return '20'+year+'-'+month+'-'+day;
 });
 function analysisFiltersHTML(){
   return `<details id="viewerPeriodMenu" class="viewer-period-menu">
-    <summary class="btn" aria-label="Период: Вся история" title="Выбрать период"><span id="viewerPeriodLabel">Вся история</span></summary>
+    <summary class="btn viewer-period-trigger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg><span>Фильтры</span></summary>
     <div class="viewer-period-panel">
+      <div class="viewer-filter-heading"><h4>Фильтры истории</h4><button type="button" class="btn viewer-icon" data-close-period aria-label="Закрыть фильтры">×</button></div>
+      <p class="viewer-period-caption" id="viewerPeriodLabel"></p>
+      <p class="viewer-filter-count" id="pvCount" aria-live="polite"></p>
       <div class="viewer-periods" role="group" aria-label="Период сдач">
         <button type="button" data-viewer-period="latest" aria-pressed="false">Последняя сдача</button>
         <button type="button" data-viewer-period="recent" aria-pressed="false">Две последние</button>
@@ -3354,10 +3430,7 @@ function analysisFiltersHTML(){
         <button class="btn" type="submit">Применить</button>
       </form>
     </div>
-  </details>
-  <button class="btn viewer-orientation viewer-icon" type="button" data-viewer-orientation aria-label="Смотреть горизонтально" title="Смотреть горизонтально">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3 11a9 9 0 0 1 5-7m-5 3v4h4M21 13a9 9 0 0 1-5 7m5-3v-4h-4"/></svg>
-  </button>`;
+  </details>`;
 }
 function syncAnalysisFilters(host,state){
   for(const button of host.querySelectorAll('[data-viewer-period]')){
@@ -3366,13 +3439,13 @@ function syncAnalysisFilters(host,state){
   const custom=state.period==='custom';
   const toggle=host.querySelector('.viewer-date-toggle');
   toggle.classList.toggle('is-selected',custom);
-  const from=state.rangeFrom||analysisDates[state.from], to=state.rangeTo||analysisDates[state.to];
+  const from=state.rangeFrom||doctorData.days[state.from], to=state.rangeTo||doctorData.days[state.to];
   const labels={latest:'Последняя',recent:'Две последние',all:'Вся история'};
   const label=custom&&from&&to?dfmt(from)+' – '+dfmt(to):labels[state.period]||'Выбрать даты';
   $('#viewerPeriodLabel').textContent=label;
   const summary=$('#viewerPeriodMenu summary');
-  summary.setAttribute('aria-label','Период: '+label);
-  summary.title='Период: '+label;
+  summary.setAttribute('aria-label','Фильтры. Период: '+label);
+  summary.title='Фильтры истории';
 }
 function setViewerPeriod(state,period,{from,to}){
   state.period=period;
@@ -3381,15 +3454,15 @@ function setViewerPeriod(state,period,{from,to}){
   state.rangeFrom='';
   state.rangeTo='';
 }
-function analysisTimeline(from,to,{open=true,comparison=false}={}){
-  if(!DATES[from]||!DATES[to])return '';
-  const start=pd(DATES[from]), end=pd(DATES[to]), items=[];
+function analysisTimeline(from,to,{open=true,comparison=false,dates=DATES,events=EV,diary=P.diary||[],heading=false}={}){
+  if(!dates[from]||!dates[to])return '';
+  const start=pd(dates[from]), end=pd(dates[to]), items=[];
   const add=(type,name,date,detail='',until=evDate(date))=>{
     if(!name||!date||evDate(date)>end||until<start)return;
     items.push({type,name,date,detail,until});
   };
   for(const [key,type] of [['ill','Болезнь'],['cmp','Жалоба'],['hosp','Госпитализация'],['med','Препарат']]){
-    for(const event of EV[key]){
+    for(const event of events[key]){
       const ongoing=key==='med'&&(event.m==='Постоянно'||!event.t);
       const detail=[
         event.t&&!ongoing?'до '+dfmt(event.t):'',
@@ -3400,8 +3473,8 @@ function analysisTimeline(from,to,{open=true,comparison=false}={}){
       add(type,event.n,event.f,detail,ongoing?end:evDate(event.t||event.f));
     }
   }
-  for(const weight of EV.weight)if(weight.kg)add('Вес',weight.kg+' кг',weight.d);
-  for(const record of P.diary||[]){
+  for(const weight of events.weight)if(weight.kg)add('Вес',weight.kg+' кг',weight.d);
+  for(const record of diary){
     const kind=diaryKinds[record.kind];
     if(kind)add('Дневник',kind.name,record.day,[record.time,...kind.fields.map((label,i)=>label+' — '+record.values[i])].filter(Boolean).join(' · '));
   }
@@ -3417,7 +3490,7 @@ function analysisTimeline(from,to,{open=true,comparison=false}={}){
     (evDate(item.date)>=start||item.detail.startsWith('до ')&&item.until<=end)
   ).slice(0,2).map(item=>item.name.split(',')[0]).join(' · '):'';
   return `<details class="analysis-events"${open?' open':''}><summary>${label}<small>${count}</small>${highlights?'<span class="event-highlights">'+esc(highlights)+'</span>':''}</summary>
-    <div class="analysis-events-body">${items.length?eventTimelineHTML(items,start,end)+'<div class="event-timeline-print">'+printList+'</div>':'<p class="why">За выбранный период событий нет.</p>'}</div>
+    <div class="analysis-events-body">${heading?`<h4 class="viewer-events-title">${label}</h4>`:''}${items.length?eventTimelineHTML(items,start,end)+'<div class="event-timeline-print">'+printList+'</div>':'<p class="why">За выбранный период событий нет.</p>'}</div>
   </details>`;
 }
 function eventTimelineHTML(items,start,end){
@@ -3486,7 +3559,9 @@ document.addEventListener('toggle',e=>{
   if(!e.target.matches('.analysis-events'))return;
   const viewer=e.target.closest('.table-viewer');
   if(!viewer?.classList.contains('doctor-screen'))return;
+  if(e.target!==viewer.querySelector('.analysis-events'))return;
   doctorFilters.events=e.target.open;
+  saveDoctorPreferences();
   if(e.target.open&&!e.target.querySelector('[data-positioned]'))positionEventTimeline(e.target);
   syncViewerGraph(viewer);
 },true);
@@ -3507,15 +3582,17 @@ document.addEventListener('click',e=>{
   marker.setAttribute('aria-pressed','true');
   graph.nextElementSibling.innerHTML='<small>'+esc(marker.dataset.eventType)+'</small><strong>'+esc(marker.dataset.eventName)+'</strong><small>'+esc(marker.dataset.eventDetail)+'</small>';
 });
-function viewerTableHTML(groups,indices,getPoint){
+function viewerTableHTML(groups,indices,getPoint,{dates=DATES,labs=LABS}={}){
   const latest=indices.at(-1);
   const pdfHead='<th class="viewer-pdf-column" scope="col">Ед.</th><th class="viewer-pdf-column" scope="col">Референс</th>';
   const pdfGroup='<td class="viewer-pdf-column"></td><td class="viewer-pdf-column"></td>';
-  const head=indices.map(i=>`<th scope="col" data-result-date${i===latest?' data-latest-date':''}>${esc(DATES[i])}<small>${esc(LABS[i]||'')}</small></th>`).join('');
+  const head=indices.map(i=>`<th scope="col" data-result-date${i===latest?' data-latest-date':''}>${esc(dates[i])}<small>${esc(labs[i]||'')}</small></th>`).join('');
   const rows=groups.map(group=>`<tr class="hg"><td class="hn">${esc(group.title)}</td>${pdfGroup}${indices.map(()=>'<td></td>').join('')}</tr>`+
     group.rows.map(m=>{
-      const key=m.gi+','+m.ri, unit=U(m.u), name=esc(m.n);
-      const button=`<button class="hl" type="button" data-report-detail="${key}" title="${name}${unit?', '+esc(unit):''}"><span class="hl-n">${name}</span>${unit?'<span class="hl-u">'+esc(unit)+'</span>':''}</button>`;
+      const address=m.gi+','+m.ri, key=reportMetricId(m), unit=U(m.u), name=esc(m.n);
+      const labelUnit=unit.trim()==='%'&&/%\s*\)?\s*$/.test(m.n)?'':unit;
+      const unitSuffix=labelUnit?`, ${esc(labelUnit)}`:'';
+      const button=`<button class="hl" type="button" data-report-detail="${address}" title="${name}${unitSuffix}"><span class="hl-n">${name}${unitSuffix?`<span class="hl-u">${unitSuffix}</span>`:''}</span></button>`;
       const pdfCells='<td class="viewer-pdf-column">'+esc(unit)+'</td><td class="viewer-pdf-column">'+esc(refText(m))+'</td>';
       const values=indices.map(i=>{
         const p=getPoint(m,i);
@@ -3523,32 +3600,57 @@ function viewerTableHTML(groups,indices,getPoint){
         if(!p)return '<td class="e"'+highlight+'>—</td>';
         const mark=p.st==='high'?'↑':p.st==='low'?'↓':'';
         const state=p.st==='high'?'c-h':p.st==='low'?'c-l':'';
-        return `<td class="${state}" data-has-result${highlight} title="${name} · ${esc(DATES[i])} · ${esc(p.raw)} ${esc(unit)}">${esc(p.raw)}${mark?'<i>'+mark+'</i>':''}</td>`;
+        return `<td class="${state}" data-has-result${highlight} title="${name} · ${esc(dates[i])} · ${esc(p.raw)} ${esc(unit)}">${esc(p.raw)}${mark?'<i>'+mark+'</i>':''}</td>`;
       }).join('');
       return `<tr data-report-indicator="${key}"><td class="hn">${button}</td>${pdfCells}${values}</tr>`;
     }).join('')
   ).join('');
   return '<thead><tr><th class="hn" scope="col">Показатель</th>'+pdfHead+head+'</tr></thead><tbody>'+rows+'</tbody>';
 }
+const reportMetricId=m=>m.reportId||m.gi+','+m.ri;
+function saveDoctorPreferences(){
+  const {period,rangeFrom,rangeTo,events}=doctorFilters;
+  const rotated=$('#pv').classList.contains('viewer-rotated');
+  store.set(doctorStorageKey,{period,rangeFrom,rangeTo,events,rotated,landscape:physicalLandscape.matches,indicators:[...reportSelected.keys()]});
+}
+function setViewerDates(start,end){
+  const matching=doctorData.days.map((date,i)=>date>=start&&date<=end?i:-1).filter(i=>i>=0);
+  Object.assign(doctorFilters,{period:'custom',from:matching[0]??-1,to:matching.at(-1)??-1,rangeFrom:start,rangeTo:end});
+}
 function openHistory(keepSelection=false){
+  const viewer=$('#pv'), area=$('#pvBody');
+  const shared=document.body.classList.contains('viewmode');
   if(!keepSelection){
     doctorOpener=document.activeElement;
     doctorScroll=window.scrollY;
-    reportSelected.clear();
-    doctorFilters={...historyBounds,period:'all',rangeFrom:'',rangeTo:'',events:false};
+    doctorData=sampleLabs()?{dates:DATES,days:analysisDates,labs:LABS,groups:G}:ownLabReport;
+    doctorStorageKey=shared?'oh-history-filters:shared:'+$('#viewName').textContent:'oh-history-filters';
+    const saved=store.get(doctorStorageKey,{})||{};
+    const selection=new Set(Array.isArray(saved.indicators)?saved.indicators:[]);
+    reportSelected=new Map(analysisIndicators(doctorData.groups).filter(item=>selection.has(item.id)).map(item=>[item.id,item.name]));
+    doctorFilters={...historyBounds(),period:'all',rangeFrom:'',rangeTo:'',events:Boolean(saved.events)};
+    const period=['all','recent','latest'].includes(saved.period)?saved.period:'all';
+    if(saved.period==='custom'&&saved.rangeFrom&&saved.rangeTo)setViewerDates(saved.rangeFrom,saved.rangeTo);
+    else setViewerPeriod(doctorFilters,period,historyBounds());
     setViewerDateForm(false);
     $('#viewerPeriodMenu').open=false;
+    viewer.style.setProperty('--viewer-turn',physicalLandscape.matches?'-90deg':'90deg');
+    viewer.classList.toggle('viewer-rotated',Boolean(saved.rotated)&&saved.landscape===physicalLandscape.matches);
   }
-  const viewer=$('#pv'), area=$('#pvBody');
   const previousTimeline=area.querySelector('.event-timeline');
+  const {dates}=doctorData;
   const {from:first,to:last,rangeFrom,rangeTo,events:showEvents}=doctorFilters;
-  const indices=first<0||last<0?[]:DATES.slice(first,last+1).map((_,i)=>first+i);
-  const caption=rangeFrom&&rangeTo?dfmt(rangeFrom)+' – '+dfmt(rangeTo):indices.length>1?DATES[first]+' – '+DATES[last]:DATES[first]||'за выбранный период';
-  const point=(m,i)=>m.pts.find(p=>p.i===i);
-  const groups=G.map(g=>({title:g.title,rows:g.rows.filter(m=>indices.some(i=>point(m,i)))})).filter(g=>g.rows.length);
-  const results=groups.length?'<div class="report-scroll"><table class="report-table htab">'+viewerTableHTML(groups,indices,point)+'</table></div>'
-    : '<p class="why viewer-empty">За выбранный период сдач нет. Выберите другой диапазон.</p>';
-  const events=indices.length?analysisTimeline(first,last,{open:showEvents,comparison:doctorFilters.period==='recent'&&indices.length>1}):'';
+  const indices=first<0||last<0?[]:dates.slice(first,last+1).map((_,i)=>first+i);
+  const caption=rangeFrom&&rangeTo?dfmt(rangeFrom)+' – '+dfmt(rangeTo):indices.length>1?dates[first]+' – '+dates[last]:dates[first]||'за выбранный период';
+  const point=(m,i)=>{
+    if(!m.points)return m.pts.find(p=>p.i===i);
+    const points=m.points.filter(p=>p.i===i);
+    return points.length>1?{raw:points.map(p=>homeNumeric(p.raw)).join(' / '),st:'none'}:points[0];
+  };
+  const groups=doctorData.groups.map(g=>({title:g.title,rows:g.rows.filter(m=>indices.some(i=>point(m,i)))})).filter(g=>g.rows.length);
+  const results=groups.length?'<div class="report-scroll"><table class="report-table htab">'+viewerTableHTML(groups,indices,point,doctorData)+'</table></div>'
+    : dates.length?'<p class="why viewer-empty">За выбранный период сдач нет. Выберите другой диапазон.</p>':'<div class="why viewer-empty">Здесь будут результаты подтверждённых сдач. <button type="button" class="link" data-report-add>Добавить анализ</button></div>';
+  const events=indices.length?analysisTimeline(first,last,{dates,heading:true,open:showEvents,comparison:doctorFilters.period==='recent'&&indices.length>1,...(shared?{events:EVDEF,diary:[]}:null)}):'';
   const filterHost=$('#reportFilters');
   filterHost.hidden=false;
   syncAnalysisFilters(filterHost,doctorFilters);
@@ -3556,7 +3658,8 @@ function openHistory(keepSelection=false){
   viewer.setAttribute('role','dialog');
   viewer.setAttribute('aria-modal','true');
   viewer.setAttribute('aria-labelledby','pvTitle');
-  $('#pvTitle').innerHTML='<span class="history-title-full">История анализов</span><span class="history-title-brief" aria-hidden="true">История</span>';
+  $('#pvTitle').innerHTML=svgI('<path d="M4 5h16v14H4zM4 10h16M10 10v9M15 10v9"/>',20)+'<span>Динамика анализов</span>';
+  $('#historyShare').hidden=shared;
   $('#doctorSearch').innerHTML=indicatorSearchHTML();
   area.innerHTML='<div class="preview-document-title"><h1>Анализы</h1><p>'+esc(caption)+'</p></div>'+
     events+results+(groups.length?'<p class="why viewer-empty report-selection-empty" hidden>У выбранных показателей нет результатов за этот период.</p>':'');
@@ -3574,7 +3677,6 @@ function openHistory(keepSelection=false){
     area.scrollLeft=area.scrollWidth;
     $('#pvBack').focus({preventScroll:true});
   }
-  updateDoctorPan();
 }
 
 /* поиск показателей */
@@ -3608,7 +3710,7 @@ function placeReportSearch(){
 window.visualViewport?.addEventListener('resize',placeReportSearch);
 window.visualViewport?.addEventListener('scroll',placeReportSearch);
 function analysisIndicators(groups){
-  return groups.flatMap(group=>group.rows.map(m=>({id:m.gi+','+m.ri,name:m.n,group:group.title})));
+  return groups.flatMap(group=>group.rows.map(m=>({id:reportMetricId(m),name:m.n,group:group.title})));
 }
 function syncDoctorReset(){
   $('#reportReset').hidden=!reportSelected.size;
@@ -3636,9 +3738,9 @@ function bindReportSearch(groups){
     if(empty)empty.hidden=visibleCount>0||!reportSelected.size;
     const count=dateHeaders.length;
     const dateWord=count%100>=11&&count%100<=14?'сдач':({1:'сдача',2:'сдачи',3:'сдачи',4:'сдачи'}[count%10]||'сдач');
-    $('#pvCount').textContent=visibleCount+' из '+ALL.length+' · '+count+' '+dateWord;
+    $('#pvCount').textContent=visibleCount+' из '+doctorData.groups.reduce((sum,group)=>sum+group.rows.length,0)+' · '+count+' '+dateWord;
+    saveDoctorPreferences();
     syncDoctorReset();
-    updateDoctorPan();
   }
   if(search)bindIndicatorSearch(search,reportSelected,()=>groups,renderSelection);
   renderSelection();
@@ -3862,6 +3964,7 @@ function doctorOffers(list){
   if(offers.length<2)return {top:[],rest:offers};
   const minBy=(items,f)=>items.reduce((best,item)=>!best||f(item)<f(best)?item:best,null);
   const cheap=minBy(offers,o=>o.price);
+  const near=minBy(offers,o=>o.distance);
   const available=offers.filter(o=>o.wait!=null);
   const fast=minBy(available,o=>o.wait);
   const normalized=key=>{
@@ -3871,10 +3974,11 @@ function doctorOffers(list){
   };
   const price=normalized('price'), distance=normalized('distance'), wait=normalized('wait');
   const optimum=minBy(available,o=>.4*price(o)+.3*distance(o)+.3*wait(o));
-  optimum?.marks.push(['best','b-opt','Оптимально','Баланс цены, расстояния и времени записи']);
+  if(optimum&&![cheap,near,fast].includes(optimum))optimum.marks.push(['best','b-opt','Оптимально','Баланс цены, расстояния и времени записи']);
   cheap?.marks.push(['cheap','b-cheap','Дешевле всего','Минимальная цена первичного приёма']);
-  fast?.marks.push(['near','b-near','Быстрее всего','Самое раннее время записи']);
-  const top=[...new Set([optimum,cheap,fast].filter(Boolean))];
+  near?.marks.push(['near','b-near','Ближе всего','Минимальное расстояние до клиники']);
+  if(fast&&(fast!==cheap||fast!==near))fast.marks.push(['fast','b-fast','Быстрее всего','Самое раннее время записи']);
+  const top=[...new Set([optimum,cheap,near,fast].filter(Boolean))];
   return {top,rest:offers.filter(o=>!top.includes(o))};
 }
 function renderSpec(){if(!$('#specs'))return;
@@ -3953,6 +4057,7 @@ document.addEventListener('click',e=>{
   viewer.style.setProperty('--viewer-turn',physicalLandscape.matches?'-90deg':'90deg');
   viewer.classList.toggle('viewer-rotated');
   syncViewerOrientation(viewer);
+  if(viewer.id==='pv'&&viewer.classList.contains('doctor-screen'))saveDoctorPreferences();
   placeReportSearch();
 });
 physicalLandscape.addEventListener('change',()=>{
@@ -3984,21 +4089,28 @@ document.addEventListener('keydown',e=>{
 /* первые шаги */
 let ts=0;
 const tourSteps=[
- ['profile','[data-psec="base"]','Начните с профиля','Укажите дату рождения и рост. Остальные данные можно внести позже.','Открыть основные данные'],
- ['files','#filesAdd','Добавьте анализ','Загрузите фото, скриншот или PDF. Перед сохранением сверьте показатели с бланком.','Открыть способы загрузки'],
+ ['files','#filesAdd','Добавьте анализ','Подойдёт фото, скриншот или PDF, даже с прошлой сдачи. Перед сохранением сверьте значения с бланком.','Добавить анализ'],
  EXAMPLE
-  ? ['summary','#visitHistory','Сравните результаты','На Главной видны графики. В истории можно сравнить анализы по датам.','Открыть историю']
-  : ['summary','.home-heading a','Сравнивайте анализы по датам','После второй сдачи можно будет сравнить показатели. Пример истории доступен на Главной.',''],
- ['book','#labs .lab','Выберите лабораторию','Соберите список анализов и сравните лаборатории по цене и расстоянию.',''],
- ['docs','#specs .spec [data-sptk]','Найдите специалиста','Посмотрите, какие анализы взять на приём. Из карточки можно перейти к записи на сайте клиники.','Посмотреть список анализов'],
- ['share','.share-access','Поделитесь анализами','На приёме покажите QR-код или отправьте ссылку. Срок доступа настраивается здесь же.','']
+  ? ['summary','#visitHistory','Посмотрите динамику','Откройте историю, чтобы сравнить сдачи по датам. Нажмите на показатель в таблице, чтобы открыть его график.','Открыть историю']
+  : ['summary','#firstHome a','Посмотрите динамику','После второй сдачи вы сможете сравнить результаты. На примере видно, как устроены таблица и графики.','Посмотреть пример'],
+ EXAMPLE
+  ? ['summary','#personalHome [data-home-config]','Настройте «Мой экран»','Выберите показатели и виджеты для Главной. В разделе «Порядок» их можно переставить.','Настроить виджеты','personal']
+  : ['summary','[data-home-mode="personal"]','Настройте «Мой экран»','После первой записи здесь можно выбрать нужные показатели и виджеты.',''],
+ ['files','.files-action[data-diary]','Ведите дневник измерений','Записывайте сахар, давление и сон. Повторные измерения отображаются на графиках в виджете дневника.','Открыть дневник'],
+ ['files','.files-action[data-capture]','Отмечайте события','Добавьте болезнь, жалобу или курс препарата, чтобы видеть, что происходило между сдачами.','Добавить событие'],
+ ['profile','[data-psec="base"]','Заполните профиль','В «Основном» можно указать дату рождения и рост. Остальные данные можно дополнить позже.','Открыть основные данные'],
+ ['book','#bq','Найдите, где сдать анализ','Введите название анализа. В списке лабораторий можно сравнить расстояние и доступные цены.',''],
+ ['docs','#sqs','Найдите врача рядом','Введите специальность или фамилию. Для записи можно перейти из карточки на сайт клиники.',''],
+ ['share','.share-access','Поделитесь результатами','Покажите QR-код на приёме или отправьте ссылку. Когда будете готовы, добавьте свой бланк.','']
 ];
 let tourTrigger,tourOrigin,tourFrame=0,tourResume,tourAfterNavigation=false;
+let customTour=null;
 const guide=$('#tut'),spot=$('#tourTarget'),guideCard=guide.querySelector('.tbox');
+function activeTourSteps(){return customTour?.steps||tourSteps}
 function guideTarget(){
- const [section,selector]=tourSteps[ts];
- const fallback=section==='docs'?'#sqs':section==='book'?'#bq':null;
- return document.querySelector(selector)||(fallback?document.querySelector(fallback):null);
+ const [section,selector]=activeTourSteps()[ts];
+ if(typeof selector==='function')return selector();
+ return document.querySelector(`#v-${section}.on`)?.querySelector(selector);
 }
 function placeGuide(){
  if(!guide.classList.contains('on'))return;
@@ -4008,40 +4120,65 @@ function placeGuide(){
  const w=document.documentElement.clientWidth,h=innerHeight;
  const x=Math.max(2,bounds.left-4),y=Math.max(2,bounds.top-4);
  const right=Math.min(w-2,bounds.right+4),bottom=Math.min(h-2,bounds.bottom+4);
- if(right<=x||bottom<=y)return;
+ if(right<=x||bottom<=y){spot.hidden=true;guide.style.removeProperty('--tour-mask');return;}
  const radius=Math.min(12,(right-x)/2,(bottom-y)/2);
  const hole=`M ${x+radius} ${y} H ${right-radius} Q ${right} ${y} ${right} ${y+radius} V ${bottom-radius} Q ${right} ${bottom} ${right-radius} ${bottom} H ${x+radius} Q ${x} ${bottom} ${x} ${bottom-radius} V ${y+radius} Q ${x} ${y} ${x+radius} ${y} Z`;
  guide.style.setProperty('--tour-mask',`path(evenodd, "M0 0H${w}V${h}H0Z ${hole}")`);
+ spot.hidden=false;
  Object.assign(spot.style,{left:x+'px',top:y+'px',width:Math.max(0,right-x)+'px',height:Math.max(0,bottom-y)+'px'});
  const top=bottom+12+guideCard.offsetHeight<h-8?bottom+12:y-guideCard.offsetHeight-12;
  guideCard.style.top=Math.max(8,Math.min(h-guideCard.offsetHeight-8,top))+'px';
  guideCard.style.left=Math.max(8,Math.min(w-guideCard.offsetWidth-8,x))+'px';
 }
-function drawTut(){
+function drawTut(animate=false){
  cancelAnimationFrame(tourFrame);
- const [page,selector,title,body,action]=tourSteps[ts];
- show(page);
- $('#tS').textContent='Шаг '+(ts+1)+' из '+tourSteps.length;
+ const steps=activeTourSteps();
+ const [page,,title,body,action,mode]=steps[ts];
+ setHomeGuide(true,mode);
+ if(!$('#v-'+page).classList.contains('on')||cur!==page)show(page);
+ customTour?.prepare(ts);
+ $('#tS').textContent='Шаг '+(ts+1)+' из '+steps.length;
  $('#tT').textContent=title;$('#tB').textContent=body;
- $('#tP').innerHTML=tourSteps.map((_,i)=>'<i class="'+(i===ts?'active':'')+'"></i>').join('');
- $('#tPrev').hidden=ts===0;$('#tNext').textContent=ts===tourSteps.length-1?'Добавить анализ':'Дальше';
- const canOpen=Boolean(action&&guideTarget()?.matches('button'));
+ $('#tP').innerHTML=steps.map((_,i)=>'<i class="'+(i===ts?'active':'')+'"></i>').join('');
+ const prev=$('#tPrev'),next=$('#tNext');
+ if((!ts&&document.activeElement===prev)||!guide.contains(document.activeElement))next.focus({preventScroll:true});
+ prev.hidden=ts===0;next.textContent=ts===steps.length-1?(customTour?'Готово':'Добавить анализ'):'Дальше';
  const tryButton=$('#tTry');
- tryButton.hidden=!canOpen;tryButton.textContent=action;
- spot.classList.toggle('is-action',canOpen);
- let scrolled=false,until=performance.now()+1000;
+ if(document.activeElement===tryButton)next.focus({preventScroll:true});
+ tryButton.hidden=true;tryButton.textContent=action;
+ spot.hidden=true;
+ spot.classList.remove('is-action');
+ guide.style.removeProperty('--tour-mask');
+ if(!guideCard.style.top||customTour){guideCard.style.top='30%';guideCard.style.left='max(8px, calc(50% - 175px))'}
+ let positioned=false;
+ const followUntil=performance.now()+(customTour&&!RM?330:0);
+ const until=performance.now()+800;
  function align(){
   const target=guideTarget();
   if(target&&target.getClientRects().length){
-   if(!scrolled){target.scrollIntoView({block:'center',behavior:RM?'instant':'smooth'});scrolled=true}
+   if(!positioned){
+    const canOpen=Boolean(action&&(customTour||target.matches('button,a[href]'))&&!target.matches(':disabled'));
+    tryButton.hidden=!canOpen;
+    spot.classList.toggle('is-action',canOpen);
+    target.scrollIntoView({block:'center',behavior:'instant'});
+    if(animate&&!RM){
+     const easing=getComputedStyle(guide).getPropertyValue('--ease-out').trim();
+     guideCard.getAnimations().forEach(animation=>animation.cancel());
+     guideCard.animate([{opacity:.65,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:180,easing});
+    }
+    positioned=true;
+   }
    placeGuide();
+   if(!target.closest('.view.enter')&&performance.now()>=followUntil)return;
   }
   if(performance.now()<until)tourFrame=requestAnimationFrame(align);
  }
  tourFrame=requestAnimationFrame(align);
 }
-function openTut(){
- tourTrigger=document.activeElement;tourOrigin=cur;ts=0;setHomeGuide(true);
+function openTut(event,custom=null){
+ if(guide.classList.contains('on'))return;
+ customTour=custom;
+ tourTrigger=document.activeElement;tourOrigin=cur;ts=0;
  guide.classList.add('on');$('#app').inert=true;drawTut();$('#tNext').focus();
 }
 function dismissGuide(){
@@ -4050,7 +4187,10 @@ function dismissGuide(){
 function endGuide(){
  tourResume?.disconnect();tourResume=null;dismissGuide();
  tourAfterNavigation=false;
- store.set('oh10-tour',1);setHomeGuide(false);
+ if(customTour)customTour.close();
+ else store.set('oh10-tour',1);
+ customTour=null;
+ setHomeGuide(false);
 }
 function closeTut(){
  endGuide();
@@ -4074,7 +4214,10 @@ function finishGuide(){
   ready.observe(filesView,{attributes:true,attributeFilter:['class']});
  }
 }
-function advanceGuide(){if(ts===tourSteps.length-1)finishGuide();else{ts++;drawTut()}}
+function advanceGuide(animate=false){
+ if(ts<activeTourSteps().length-1){ts++;drawTut(animate);return}
+ if(customTour)closeTut();else finishGuide();
+}
 function queueFirstTour(){
  if(!LOG||store.get('oh10-tour',0)||tourResume||guide.classList.contains('on'))return;
  const modal=$('#modal');
@@ -4097,11 +4240,13 @@ document.addEventListener('click',e=>{
  tourAfterNavigation=false;
  queueFirstTour();
 });
-$('#tNext').onclick=advanceGuide;
-$('#tPrev').onclick=()=>{if(ts){ts--;drawTut()}};
-function openGuideTarget(){
+$('#tNext').onclick=e=>advanceGuide(e.detail>0);
+$('#tPrev').onclick=e=>{if(ts){ts--;drawTut(e.detail>0)}};
+function openGuideTarget(event){
  const button=guideTarget();
- if(!spot.classList.contains('is-action')||!button?.matches('button'))return;
+ if(!spot.classList.contains('is-action')||!button)return;
+ if(customTour){customTour.activate(ts,button,event);return}
+ if(button.matches('a[href]')){window.open(button.href,'_blank','noopener');return;}
  dismissGuide();
  button.focus({preventScroll:true});
  button.click();
@@ -4120,6 +4265,7 @@ spot.onclick=openGuideTarget;
 $('#tTry').onclick=openGuideTarget;
 window.addEventListener('resize',placeGuide);
 window.addEventListener('scroll',placeGuide,{passive:true});
+$('#mB').addEventListener('scroll',()=>{if(customTour)placeGuide()},{passive:true});
 $('#tSkip').onclick=closeTut;$('#tutOpen').onclick=openTut;
 $('#tut').addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();closeTut();return}
@@ -4139,7 +4285,8 @@ const launchIcons={
 };
 function openMore(){
   const items=[
-    ['Анализы',NAVI.files,'data-tab-to="files"'],
+    [SHORT.files,NAVI.files,'data-tab-to="files"'],
+    ['Динамика анализов','<path d="M4 5h16v14H4zM4 10h16M10 10v9M15 10v9"/>','data-more-history aria-haspopup="dialog"'],
     ['Поделиться',NAVI.share,'data-tab-to="share"'],
     ['События',launchIcons.event,'data-capture'],
     ['Дневник измерений',launchIcons.diary,'data-diary'],
@@ -4147,32 +4294,45 @@ function openMore(){
     ['Поддержка',launchIcons.support,'data-more-support']
   ];
   const buttons=items.map(([label,icon,action])=>`<button type="button" class="more-option" ${action}><span class="ao-i">${svgI(icon,22)}</span><span>${label}</span></button>`).join('');
-  openModal('Ещё',`<div class="more-menu">${buttons}</div><p class="more-example"><a class="link" href="${EXAMPLE?'?':'?demo=1'}">${EXAMPLE?'К своим данным':'Посмотреть пример'}</a></p>`);
+  const exampleIcon=EXAMPLE?'<circle cx="12" cy="8" r="3"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>':'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 15 4-4 3 2 3-4"/>';
+  const example=`<a class="more-option more-example" href="${EXAMPLE?'?':'?demo=1'}"><span class="ao-i">${svgI(exampleIcon,22)}</span><span>${EXAMPLE?'К своим данным':'Посмотреть пример'}</span></a>`;
+  openModal('Ещё',`<div class="more-menu">${buttons}${example}</div>`);
 }
 function openAdd(back=false){
   const items=[
     ['camera',PIC.camera,'Сфотографировать бланк','Снимите весь бланк целиком'],
     ['gallery',PIC.gallery,'Из галереи','Фото или скриншот'],
-    ['files',PIC.files,'Файл или PDF','Из почты или кабинета лаборатории'],
+    ['files',PIC.files,'Файл или PDF','Выберите файл из памяти устройства'],
+    ['manual','<path d="m4 16 11-11 4 4L8 20H4zM13 7l4 4"/>','Внести вручную','Перепишите значения из бланка'],
     ['email',launchIcons.mail,'Отправить по почте','Перешлите письмо из лаборатории']
   ];
-  const options=items.map(([key,icon,label,detail])=>`<button type="button" class="ao" ${key==='email'?'data-up-email':`data-up="${key}"`}><span class="ao-i">${svgI(icon,24)}</span><span><b>${label}</b><small>${detail}</small></span>${svgI('<path d="m9 6 6 6-6 6"/>',17)}</button>`).join('');
+  const options=items.map(([key,icon,label,detail])=>`<button type="button" class="ao" ${key==='email'?'data-up-email':key==='manual'?'data-lab-open':`data-up="${key}"`}><span class="ao-i">${svgI(icon,24)}</span><span><b>${label}</b><small>${detail}</small></span>${svgI('<path d="m9 6 6 6-6 6"/>',17)}</button>`).join('');
   openModal('Добавить анализ',`<div class="upload-sheet upload-launch"><div class="addopts">${options}</div><p class="why upload-tip">Перед сохранением можно сверить значения с бланком.</p></div>`,{back});
 }
 $('#filesAdd').onclick=()=>openAdd();
 $('#firstAdd').onclick=()=>openAdd();
 document.addEventListener('click',event=>{
-  if(event.target.closest('[data-more-support]')){
+  if(event.target.closest('[data-more-history]')){
+    closeModal({all:true});
+    lastFocus=null;
+    $('#tabs [data-tab="more"]').focus({preventScroll:true});
+    openHistory();
+    return;
+  }
+  const supportAction=event.target.closest('[data-more-support]');
+  if(supportAction){
     navigateFromModal('settings');
     const support=$('.support-fields').closest('details');
     support.open=true;
+    if(supportAction.dataset.moreSupport==='measurement')$('#supT').value='Новый тип измерения';
     setTimeout(()=>support.scrollIntoView({block:'nearest'}),250);
   }
-  if(event.target.closest('[data-up-email]')){
+  if(event.target.closest('[data-up-email]'))copyLabEmail().then(copied=>{
+    if(copied)return;
     openChildModal('Отправить по почте',`<p>Перешлите письмо с бланком на адрес ниже.</p>
       <div class="upload-address"><span class="code">${LAB_UPLOAD_EMAIL}</span><button class="btn" type="button" data-copy-lab-email aria-label="Скопировать адрес" title="Скопировать адрес">${svgI('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 15V6a2 2 0 0 1 2-2h9"/>',18)}</button></div>
       <p class="why">Адрес приведён для примера.</p>`);
-  }
+  });
 });
 async function copyLabEmail(){
  try{
@@ -4186,13 +4346,14 @@ async function copyLabEmail(){
    field.select();
    if(!document.execCommand('copy'))throw new Error('Clipboard unavailable');
   }catch{
-   toast('Не удалось скопировать адрес');return;
+   toast('Не удалось скопировать адрес');return false;
   }finally{
    field.remove();
    focus?.focus({preventScroll:true});
   }
  }
- toast('Адрес скопирован');
+ toast('Адрес скопирован в буфер. Вставьте его в поле «Кому» при пересылке письма.');
+ return true;
 }
 $('#modal').addEventListener('click',e=>{if(e.target.closest('[data-copy-lab-email]'))copyLabEmail()});
 $('#supSend').onclick=()=>{const m=$('#supM').value.trim();if(!m){toast('Опишите, что произошло');return}$('#supM').value='';toast('Демо: в рабочей версии сообщение уйдёт в поддержку на почту')};
@@ -4204,7 +4365,7 @@ function uploadChoice(name,question,choices,selected){
   return `<fieldset class="upload-choice"><legend class="cq-t">${question}</legend><div class="seg">${options}</div></fieldset>`;
 }
 function openCtxAsk(){const act=EV.med.map((e,i)=>({e,i})).filter(x=>x.e.f&&medActive(x.e));const w=lastWeight();
-  openModal('Что было перед этой сдачей?',`<p class="why" style="margin-bottom:12px">Пока распознаём бланк, ответьте на пару вопросов. Врач увидит это рядом с результатами, например поймёт, почему повышены лейкоциты. Можно пропустить.</p>
+  openModal('Что было перед этой сдачей?',`<p class="why" style="margin-bottom:12px">При желании добавьте сведения к сдаче. Их можно будет посмотреть рядом с результатами.</p>
   <div class="cq">${uploadChoice('cqill','Болели за 3 недели до сдачи?',[['no','Нет'],['yes','Да']],'no')}
     <div class="cq-more" id="cqIll" hidden><div class="evl">${evRow('ill',{})}</div></div></div>
   <div class="cq"><div class="cq-t">Препараты и БАДы сейчас</div>${act.length?act.map(x=>`<label class="chk cqm"><input type="checkbox" data-cqmed="${x.i}" checked> ${esc(x.e.n)} <span class="why">${x.e.m==='Постоянно'?'постоянно':'курс до '+dfmt(x.e.t)}</span></label>`).join('')+'<p class="why">Снимите галочку, если уже не принимаете.</p>':'<p class="why">Пока ничего не записано.</p>'}
@@ -4215,7 +4376,7 @@ function openCtxAsk(){const act=EV.med.map((e,i)=>({e,i})).filter(x=>x.e.f&&medA
   <div class="row-end"><button class="btn" type="button" id="cqSkip">Пропустить</button><button class="btn pri" type="button" id="cqSave">Сохранить</button></div>`);
   document.querySelectorAll('input[name="t-cqill"]').forEach(r=>r.onchange=()=>{$('#cqIll').hidden=!(r.value==='yes'&&r.checked)});
   $('#cqAddMed').onclick=()=>{$('#cqNewMed').hidden=false;$('#cqAddMed').hidden=true};
-  $('#cqSkip').onclick=()=>{closeModal();toast('Бланк распознаётся. События можно добавить позже на сводке.')};
+  $('#cqSkip').onclick=()=>{closeModal();toast('Бланк добавлен. Результаты можно внести из списка анализов.')};
   $('#cqSave').onclick=()=>{const t=todayISO();let n=0;
     if(document.querySelector('input[name="t-cqill"]:checked').value==='yes'){const v=readEv($('#cqIll'))[0];if(v&&v.n){EV.ill.push(v);n++}}
     document.querySelectorAll('[data-cqmed]').forEach(c=>{if(!c.checked){const e=EV.med[+c.dataset.cqmed];e.m='Курс';e.t=t;n++}});
@@ -4227,6 +4388,10 @@ function openCtxAsk(){const act=EV.med.map((e,i)=>({e,i})).filter(x=>x.e.f&&medA
 /* старт */
 renderTabs('summary');updLogin();fillForm();renderSummary();renderCtx();renderBlocks();renderUploads();drawQR();renderDocs();renderShared();renderBook();
 $('#visitHistory').onclick=()=>openHistory();
+$('#historyShare').onclick=()=>{
+  $('#pvBack').click();
+  show('share');
+};
 const doctorFilterHost=$('#reportFilters');
 doctorFilterHost.innerHTML=analysisFiltersHTML();
 const viewerPeriodMenu=$('#viewerPeriodMenu');
@@ -4238,8 +4403,8 @@ function setViewerDateForm(open){
   viewerDateToggle.setAttribute('aria-expanded',String(open));
   viewerDateForm.hidden=!open;
   if(!open)return;
-  rangeStart.value=doctorFilters.rangeFrom||analysisDates[doctorFilters.from]||'';
-  rangeEnd.value=doctorFilters.rangeTo||analysisDates[doctorFilters.to]||'';
+  rangeStart.value=doctorFilters.rangeFrom||doctorData.days[doctorFilters.from]||'';
+  rangeEnd.value=doctorFilters.rangeTo||doctorData.days[doctorFilters.to]||'';
   rangeEnd.setCustomValidity('');
   rangeStart.focus({preventScroll:true});
 }
@@ -4263,10 +4428,7 @@ viewerDateForm.onsubmit=e=>{
     rangeEnd.reportValidity();
     return;
   }
-  const matching=analysisDates.map((date,i)=>date>=start&&date<=end?i:-1).filter(i=>i>=0);
-  Object.assign(doctorFilters,{
-    period:'custom', from:matching[0]??-1, to:matching.at(-1)??-1, rangeFrom:start, rangeTo:end
-  });
+  setViewerDates(start,end);
   renderViewerPeriod();
 };
 viewerDateForm.onkeydown=e=>{
@@ -4276,9 +4438,14 @@ viewerDateForm.onkeydown=e=>{
   viewerDateToggle.focus({preventScroll:true});
 };
 doctorFilterHost.onclick=e=>{
+  if(e.target.closest('[data-close-period]')){
+    viewerPeriodMenu.open=false;
+    viewerPeriodSummary.focus({preventScroll:true});
+    return;
+  }
   const button=e.target.closest('[data-viewer-period]');
   if(!button)return;
-  setViewerPeriod(doctorFilters,button.dataset.viewerPeriod,historyBounds);
+  setViewerPeriod(doctorFilters,button.dataset.viewerPeriod,historyBounds());
   renderViewerPeriod();
 };
 $('#reportReset').onclick=()=>{
@@ -4287,6 +4454,11 @@ $('#reportReset').onclick=()=>{
   $('#doctorSearch .search-trigger').focus({preventScroll:true});
 };
 $('#pvBody').addEventListener('click',e=>{
+  if(e.target.closest('[data-report-add]')){
+    $('#pvBack').click();
+    openAdd();
+    return;
+  }
   const details=e.target.closest('[data-report-detail]');
   if(details)openSystem(...details.dataset.reportDetail.split(',').map(Number));
 });
@@ -4372,14 +4544,15 @@ function rsnBindPicker(root,onPick){
   $('#cqSave').addEventListener('click',()=>{const p=pending[0];if(p&&pick){RSN[p.id]=pick;saveRsn();renderUploads()}})}}
 /* метка в списке загрузок и фильтр */
 {const _r=renderUploads;renderUploads=function(){_r.apply(this,arguments);
-  const base=EXAMPLE?DATES.map((d,i)=>({k:'d'+i})).reverse():[];const list=pending.map(p=>({k:p.id})).concat(base);
-  const rows=[...document.querySelectorAll('#upTable tbody tr')];
-  rows.forEach((tr,i)=>{const k=list[i]&&list[i].k;if(!k)return;const r=RSN[k];tr.dataset.rsn=r||'';
+  const rows=[...document.querySelectorAll('#upTable tbody tr[data-rsn-key]')];
+  const cnt=Object.create(null);
+  for(const tr of rows){const r=RSN[tr.dataset.rsnKey];if(r)cnt[r]=(cnt[r]||0)+1}
+  if(RSNF&&!cnt[RSNF])RSNF=null;
+  rows.forEach(tr=>{const k=tr.dataset.rsnKey;const r=RSN[k];tr.dataset.rsn=r||'';
     tr.cells[0].insertAdjacentHTML('beforeend',`<button type="button" class="rsnt${r?'':' none'}" data-rsnedit="${k}">${r==='По назначению врача'?'Назначил врач':r?esc(r):'+ повод'}</button>`);
     tr.hidden=!!RSNF&&r!==RSNF});
   const host=$('#upTable').closest('.tblw');let f=$('#rsnFilter');if(!f){host.insertAdjacentHTML('beforebegin','<div class="rsnf" id="rsnFilter"></div>');f=$('#rsnFilter')}
-  f.hidden=!list.length;
-  const cnt={};list.forEach(x=>{const r=RSN[x.k];if(r)cnt[r]=(cnt[r]||0)+1});
+  f.hidden=!rows.length;
   f.innerHTML=`<span class="why">Повод:</span><button type="button" class="rsnc${RSNF?'':' on'}" data-rsnf="">Все</button>`+Object.keys(cnt).map(r=>`<button type="button" class="rsnc${RSNF===r?' on':''}" data-rsnf="${esc(r)}">${esc(r)} <span class="rsnn">${cnt[r]}</span></button>`).join('')}}
 document.addEventListener('click',e=>{
   const f=e.target.closest('[data-rsnf]');if(f){RSNF=f.dataset.rsnf||null;renderUploads();return}
@@ -4521,20 +4694,7 @@ const diaryKinds={
  pressure:{name:'Давление',fields:['Верхнее, мм рт. ст.','Нижнее, мм рт. ст.']},
  sleep:{name:'Сон',fields:['Продолжительность, ч']}
 };
-function attachViewerPan(viewer,area){
-  const controls=viewer.querySelector('.viewer-pan');
-  controls.innerHTML='<button class="btn" type="button" data-viewer-pan="-1" aria-label="Прокрутить даты влево">←</button><button class="btn" type="button" data-viewer-pan="1" aria-label="Прокрутить даты вправо">→</button>';
-  const [left,right]=controls.querySelectorAll('button');
-  function update(){
-    const max=area.scrollWidth-area.clientWidth;
-    controls.hidden=max<2;
-    left.disabled=area.scrollLeft<2;
-    right.disabled=area.scrollLeft>=max-2;
-  }
-  controls.onclick=e=>{
-    const button=e.target.closest('[data-viewer-pan]');
-    if(button)area.scrollBy({left:Number(button.dataset.viewerPan)*area.clientWidth*.75,behavior:RM?'auto':'smooth'});
-  };
+function attachViewerWheel(area){
   area.addEventListener('wheel',e=>{
     if(!e.shiftKey||e.deltaX||!e.deltaY)return;
     const scroll=e.target.closest('.event-timeline')||area;
@@ -4542,11 +4702,8 @@ function attachViewerPan(viewer,area){
     e.preventDefault();
     scroll.scrollLeft+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?scroll.clientWidth:1);
   },{passive:false});
-  area.addEventListener('scroll',update,{passive:true});
-  new ResizeObserver(update).observe(area);
-  return update;
 }
-const updateDoctorPan=attachViewerPan($('#pv'),$('#pvBody'));
+attachViewerWheel($('#pvBody'));
 function diaryList(rows){
  return rows.slice().sort((a,b)=>(b.day+b.time).localeCompare(a.day+a.time)).map(r=>'<p>'+dfmt(r.day)+' '+esc(r.time)+' · '+esc(diaryKinds[r.kind].fields.map((label,i)=>label+' — '+r.values[i]).join(', '))+'</p>').join('');
 }
@@ -4554,12 +4711,16 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-diary]'))openDi
 function openDiary(back=false){
  openModal('Дневник измерений','<form id="diaryForm" class="field"><label>Что измерили <select id="diaryKind">'+Object.entries(diaryKinds).map(([k,v])=>'<option value="'+k+'">'+v.name+'</option>').join('')+'</select></label><div class="diary-datetime"><label>Дата <input type="date" required id="diaryDay"></label><label>Время <input type="time" id="diaryTime"></label></div><div id="diaryFields"></div><button class="btn pri" type="submit">Сохранить измерение</button></form><section class="diary-history" aria-labelledby="diaryHistoryTitle"><h4 id="diaryHistoryTitle">Записи</h4><div id="diaryHistory"></div></section>',{back});
  $('#diaryDay').value=todayISO();
+ if(P.diary?.length)$('#diaryForm').insertAdjacentHTML('afterend',
+   '<section class="diary-history" aria-labelledby="diaryTrendsTitle"><h4 id="diaryTrendsTitle">Динамика измерений</h4>'+homeDiaryRows()+'</section>');
+ $('#diaryHistory').closest('section').insertAdjacentHTML('afterend',
+   '<button class="link diary-suggest" type="button" data-more-support="measurement">Предложить тип измерения</button>');
  function draw(){const kind=$('#diaryKind').value;
  $('#diaryFields').innerHTML=diaryKinds[kind].fields.map(l=>'<label>'+l+' <input type="number" min="0" step="any" required '+(kind==='sleep'?'max="24"':'')+'></label>').join('');
  $('#diaryHistory').innerHTML=diaryList((P.diary||[]).filter(r=>r.kind===kind))||'<p>Записей пока нет.</p>'}
  $('#diaryKind').onchange=draw;draw();
  $('#diaryForm').onsubmit=e=>{e.preventDefault();const item={kind:$('#diaryKind').value,day:$('#diaryDay').value,time:$('#diaryTime').value,values:[...document.querySelectorAll('#diaryFields input')].map(i=>i.value)};
- requireLogin(()=>{(P.diary||=[]).push(item);saveAll();openDiary();$('#diaryKind').value=item.kind;draw();toast('Измерение сохранено')})}
+ requireLogin(()=>{(P.diary||=[]).push(item);saveAll();document.dispatchEvent(new Event('diary:updated'));openDiary();$('#diaryKind').value=item.kind;draw();toast('Измерение сохранено')})}
 };
 const viewerMenus=[viewerPeriodMenu,$('#pdfOptions'),$('#viewerLegend')];
 document.addEventListener('click',e=>{
@@ -4587,8 +4748,9 @@ shareRange.onchange=e=>{
   }
   shareRange.querySelector('.date-pair').hidden=mode!=='custom';
 };
-queueFirstTour();
+document.addEventListener('DOMContentLoaded',queueFirstTour,{once:true});
 </script>
-<script src="home-widgets.js"></script>
+<script src="home-widgets.js?v=20261203.1"></script>
+<script src="local-labs.js?v=20261203.1"></script>
 </body>
 </html>
