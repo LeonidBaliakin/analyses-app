@@ -388,8 +388,8 @@ function openLogin(note){
         <button class="opt" type="button" aria-pressed="true" data-sign-in="phone">По телефону</button>
         <button class="opt" type="button" aria-pressed="false" data-sign-in="email">По почте</button>
       </div>
-      <label class="lab-field"><span data-contact-label>Номер телефона</span>
-        <input name="contact" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" required>
+      <label class="lab-field field"><span data-contact-label>Номер телефона</span>
+        <input name="contact" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required>
       </label>
     </div>
     <div data-sign-in-code hidden>
@@ -428,12 +428,15 @@ function openLogin(note){
     form.querySelector('[data-edit-contact]').textContent=phone?'Изменить номер':'Изменить почту';
     contact.type=phone?'tel':'email';
     contact.autocomplete=phone?'tel':'email';
-    contact.placeholder=phone?'+7 900 000-00-00':'name@mail.ru';
+    contact.placeholder=phone?'+7 (___) ___-__-__':'name@mail.ru';
     contact.value='';
     clearError();
     contact.focus();
   }
-  form.addEventListener('input',clearError);
+  form.addEventListener('input',event=>{
+    if(event.target===contact&&method==='phone')maskAccountPhone(contact);
+    clearError();
+  });
   form.addEventListener('click',event=>{
     const choice=event.target.closest('[data-sign-in]');
     if(choice&&choice.dataset.signIn!==method)setMethod(choice.dataset.signIn);

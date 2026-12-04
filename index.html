@@ -1599,6 +1599,8 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .support-form [role="status"]:empty{display:none}
 .settings-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
 .settings-actions>.btn{width:100%;min-height:44px}.settings-actions>.btn[hidden]{display:none}
+.settings-actions #logoutBtn{color:#fff;background:var(--hi);border-color:var(--hi);font-weight:700}
+.settings-actions #logoutBtn:hover{background:#b91c1c;border-color:#b91c1c}
 .browse-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px}
 .browse-actions:has(details[open]){grid-template-columns:minmax(0,1fr)}
 #v-book .browse-actions,#v-docs .browse-selection{margin-top:12px}
@@ -2841,16 +2843,19 @@ function formatAccountPhone(value){
   const n=digits.slice(0,10);
   return '+7'+(n?' ('+n.slice(0,3):'')+(n.length>3?') '+n.slice(3,6):'')+(n.length>6?'-'+n.slice(6,8):'')+(n.length>8?'-'+n.slice(8):'');
 }
-$('#sPhone').addEventListener('input',e=>{
-  const field=e.target, value=field.value, atEnd=field.selectionStart===value.length;
+function maskAccountPhone(field){
+  const value=field.value, atEnd=field.selectionStart===value.length;
   const digitsRight=value.slice(field.selectionStart).replace(/\D/g,'').length;
-  field.value=formatAccountPhone(value==='+78'?'+7':value);
+  if(value==='+')return;
+  field.value=formatAccountPhone(value==='7'||value==='+78'?'+7':value);
   if(!atEnd){
-    let pos=field.value.length, count=digitsRight;
+    const trimmedDigits=Math.max(0,value.replace(/\D/g,'').length-field.value.replace(/\D/g,'').length);
+    let pos=field.value.length, count=Math.max(0,digitsRight-trimmedDigits);
     while(pos>2&&count>0)if(/\d/.test(field.value[--pos]))count--;
     field.setSelectionRange(pos,pos);
   }
-});
+}
+$('#sPhone').addEventListener('input',event=>maskAccountPhone(event.currentTarget));
 function renderSettings(){document.querySelectorAll('[data-acc]').forEach(i=>i.value=i.id==='sPhone'?formatAccountPhone(P.phone||''):(P[i.dataset.acc]||''));notifOpts($('#notif'));renderPerms();
   $('#accNote').innerHTML=LOG?'Демо-вход выполнен. Данные хранятся в этом браузере.':'<button class="link" type="button" id="accLogin">Войти или зарегистрироваться</button>';const b=$('#accLogin');if(b)b.onclick=()=>openLogin()}
 function fillForm(){renderProfile();renderSettings()}
@@ -4795,6 +4800,6 @@ shareRange.onchange=e=>{
 document.addEventListener('DOMContentLoaded',()=>{if(exampleReportLink)openHistory();else queueFirstTour()},{once:true});
 </script>
 <script src="home-widgets.js?v=20261204.3"></script>
-<script src="local-labs.js?v=20261204.1"></script>
+<script src="local-labs.js?v=20261204.2"></script>
 </body>
 </html>
