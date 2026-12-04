@@ -7,16 +7,32 @@
 .lab-result-values dd{font-weight:750;text-align:right;font-variant-numeric:tabular-nums;max-width:140px}
 .own-lab-detail + .own-lab-detail{margin-top:18px}
 .own-lab-detail h3 small{font-weight:500;color:var(--ink2)}
-#upTable .lab-source-cell{width:76px;min-width:64px;text-align:center;white-space:normal;line-height:1.25}
-#upTable .lab-delete-cell{width:1%;text-align:right}
-#upTable .lab-source-open{display:inline-grid;place-items:center;width:34px;height:36px;padding:0}
-#upTable :is(.lab-source-open,.lab-remove-file){margin:0}
-#upTable [data-check]{white-space:normal}
-#upTable .labtag{white-space:normal;overflow-wrap:anywhere}
-.lab-remove-file.btn{display:grid;place-items:center;width:36px;height:36px;padding:0;color:#a72337;background:#fff0f2;border-color:#f2c4cc}
-.lab-remove-file.btn:hover{background:#ffe0e5;border-color:#c97686}
+#upTable tbody tr{cursor:pointer}
+#upTable tbody tr:is(:hover,:focus-within){background:var(--accent-soft)}
+#upTable .lab-delete-cell{width:44px;text-align:right;vertical-align:middle}
+#upTable:not(:has(.lab-remove-file)) .lab-delete-cell{display:none}
+#upTable .lab-row-open{max-width:100%;margin:0;border:0;text-align:left;vertical-align:middle;text-decoration:underline;text-underline-offset:2px}
+#upTable .lab-row-open:hover{color:var(--accent)}
+#upTable .rsnt{max-width:100%;line-height:1.25}
+#upTable .lab-row-label{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual}
+#upTable [data-check]{max-width:100%;white-space:normal;line-height:1.2}
+#upTable :is(.lab-row-open,.rsnt):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#upTable .lab-remove-file{display:inline-grid;place-items:center;width:36px;height:36px;margin:0;padding:0;vertical-align:middle;color:#a72337;background:#fff0f2;border-color:#f2c4cc}
+#upTable .lab-remove-file:hover{background:#ffe0e5;border-color:#c97686}
 .lab-remove-file.btn:focus-visible{outline:2px solid #a72337;outline-offset:2px}
 .lab-remove-file svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){
+  #upTable{table-layout:fixed}
+  #upTable .lab-name-cell{width:30%}
+  #upTable .lab-status-cell{width:78px}
+}
+@media(max-width:359px){
+  #upTable .lab-name-cell{width:28%}
+  #upTable .lab-status-cell{width:74px}
+  #upTable .lab-status-cell .chip{padding-inline:4px}
+  #upTable .lab-delete-cell{width:40px}
+  #upTable .lab-remove-file{width:32px;height:32px}
+}
 
 #modal:has(.lab-entry) .mbox{display:flex;flex-direction:column;max-height:min(90dvh,900px);max-width:620px}
 #modal:has(.lab-entry) .mbox-h{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);padding-block:9px}
@@ -58,5 +74,4 @@
 @media(max-width:760px){
   #modal:has(.lab-entry){padding:0;align-items:stretch}
   #modal:has(.lab-entry) .mbox{max-width:none;max-height:100dvh;border-radius:0}
-  .lab-remove-file.btn{width:30px;min-width:30px;min-height:32px}
 }

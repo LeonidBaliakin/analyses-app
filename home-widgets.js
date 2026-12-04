@@ -166,13 +166,11 @@ function syncHomeMode(){
   homeView.hidden = !personal;
   const ownResults=Boolean(ownLabReport.dates.length);
   $('#firstHome').hidden=EXAMPLE||shared;
-  $('.first-analysis').hidden=EXAMPLE||shared||ownResults||personal;
+  $('.first-analysis').hidden=EXAMPLE||shared||ownResults;
   $('#homeShortcutArea').hidden=EXAMPLE||shared;
   $('#demoSummary').hidden=!shared&&(personal||(!EXAMPLE&&!ownResults));
   $('#demoSummary .visit-print').hidden=!sampleLabs();
   if(classicUsesSample!==sampleLabs())renderClassicHome();
-  const settingsCard=$('#v-settings [data-home-config]')?.closest('.panel');
-  if(settingsCard)settingsCard.hidden=!hasData;
   $('#firstHome [data-home-help]').hidden=shared||visibleMode!=='personal'||personal;
   homeModes.querySelectorAll('[data-home-mode]').forEach(button=>{
     button.setAttribute('aria-pressed', String(button.dataset.homeMode === visibleMode));
@@ -669,7 +667,7 @@ function openHomeOverview(){
   });
 }
 function maybeOpenHomeOverview(){
-  if(cur==='summary'&&homeMode==='personal'&&!homeGuideMode&&!document.body.classList.contains('viewmode')&&!$('#modal.on')&&!$('#tut.on')&&!store.get(homeTourSeenKey,false))openHomeOverview();
+  if(cur==='summary'&&homeMode==='personal'&&!homeGuideMode&&!document.body.matches('.viewmode,.preview')&&!$('#modal.on')&&!$('#tut.on')&&!store.get(homeTourSeenKey,false))openHomeOverview();
 }
 
 function setHomeEditing(next){
@@ -835,7 +833,7 @@ document.addEventListener('DOMContentLoaded',maybeOpenHomeOverview,{once:true});
 // UI compatibility with the published Pages shell.
 (function(){
  const uploadTable=$('#upTable');
- if(uploadTable.tHead.rows[0].cells.length!==6||uploadTable.tHead.querySelector('.lab-source-cell'))return;
+ if(uploadTable.tHead.rows[0].cells.length!==6)return;
  document.querySelector('#tut .tsp')?.remove();
  const styles=document.createElement('style');
  styles.textContent="#tut{padding:0;overflow:hidden;background:transparent;backdrop-filter:none;z-index:1500}\n#tut::before{content:\"\";position:absolute;inset:0;background:rgb(46 46 52 / 44%);backdrop-filter:blur(2px);clip-path:var(--tour-mask,none)}\n.tour-target{position:absolute;border-radius:12px;background:transparent;border:2px solid #ffa45e;box-shadow:0 0 0 2px #fff8;cursor:pointer}\n#tut .tour-target[hidden]{display:none}\n#tut .tbox{position:absolute;max-width:350px;width:calc(100% - 16px);max-height:65dvh;overflow:auto;background:rgb(249 249 251 / 93%);color:#282630;border:1px solid #d1cfd6;border-radius:15px;box-shadow:0 8px 26px #15141c26}\n#tut .tbox-h,#tut .tbox-b,#tut .tbox-f{background:none;color:inherit}\n#tut .tbox-h{padding:14px 16px 0}#tut .tbox-b{padding:8px 16px 12px;font-size:14px}\n#tut .tbox-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 12px 12px;border:0}\n#tut .tbox-f .btn{min-height:44px;padding:6px 4px;white-space:normal;font-size:12px;line-height:1.2}\n#tut #tPrev{grid-column:2}#tut #tNext{grid-column:3;background:#ffac65;color:#321900;border-color:transparent}\n#tP{display:flex;gap:4px;margin-top:7px}#tP i{height:3px;width:16px;border-radius:3px;background:#c8c5ce}#tP i.active{background:#b64a15}\n#tut #tSkip,#tut #tPrev{color:#292733;background:#fff;border-color:#cfcbd5}\n#tut button:focus-visible{outline:2px solid #6944be;outline-offset:2px}\n#tut .tour-try{min-height:44px;margin:0 16px 5px;border-color:#cec3e2;background:#f1ebfa;color:#4f308c;font-weight:750}\n#tut .tour-try[hidden]{display:none}\n";

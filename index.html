@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="local-labs.css?v=20261203.1">
+<link rel="stylesheet" href="local-labs.css?v=20261204.1">
 <style>
 :root{
   /* Стиль исходного прототипа Orange of Health: лавандовая бумага, фиолетовые шапки блоков, пастельные статусы, шкалы-«пилюли» */
@@ -1479,7 +1479,8 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .hm-h .x{color:#56359c;background:var(--card)}.hm-h .hm-r{box-shadow:none;color:#56359c;min-height:32px;padding-inline:8px}
 #pv.doctor-screen .hm-h{gap:4px;min-height:34px;padding:1px 8px;position:relative;z-index:8;flex:none}
 #pv.doctor-screen .hm-h h3{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:14px;line-height:1.2}
-#pvTitle svg{flex:none;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.8}
+#pvTitle .brand-ic{width:26px;height:26px;border-radius:7px}
+#pvTitle .brand-ic svg{width:16px;height:16px}
 #pv.doctor-screen .hm-box{position:relative;container-type:inline-size}
 #pv.doctor-screen #pvBack,#pv.doctor-screen .viewer-icon,#pv.doctor-screen .search-trigger{
  display:inline-grid;place-items:center;flex:none;width:40px;height:40px;min-height:0;padding:0;border-radius:9px;color:#56359c;
@@ -1592,9 +1593,12 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .settings-panel .quiet-fold-body .why,.settings-panel .seth{margin:0}
 .settings-panel #accNote .link{min-height:36px}
 .settings-panel .quiet-fold-body>.link{justify-self:start;min-height:36px}
-.settings-panel #supSend{justify-self:start;min-height:42px}
-.settings-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.settings-actions>.btn{min-height:42px}.settings-actions>.btn[hidden]{display:none}
+.support-form{display:grid;gap:12px}
+.support-form>.btn{justify-self:start;min-height:44px}
+.support-form textarea{min-height:94px}
+.support-form [role="status"]:empty{display:none}
+.settings-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+.settings-actions>.btn{width:100%;min-height:44px}.settings-actions>.btn[hidden]{display:none}
 .browse-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px}
 .browse-actions:has(details[open]){grid-template-columns:minmax(0,1fr)}
 #v-book .browse-actions,#v-docs .browse-selection{margin-top:12px}
@@ -1677,9 +1681,11 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .upload-choice .seg label:has(input:focus-visible){outline:2px solid #6944be;outline-offset:2px}
 #file[hidden]{display:none}
 .share-access{display:grid;grid-template-columns:clamp(108px,34vw,152px) minmax(0,1fr);align-items:center;gap:12px;margin:0 0 13px;padding:9px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
-.share-access canvas{width:100%;height:auto;aspect-ratio:1;padding:6px;border-radius:8px}
+.share-access .qr{display:block;width:100%;height:auto;aspect-ratio:1;padding:6px;border-radius:8px}
 .share-access .share-link{display:grid;justify-items:start;gap:8px;margin:0}
-.share-access #copy{line-height:1.2;text-align:center}
+.share-link-actions{display:flex;flex-wrap:wrap;gap:6px}
+.share-link-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;line-height:1.2;text-align:center}
+.share-link-actions svg{flex:none}
 .share-fields .quiet-fold:last-child{border-bottom:1px solid var(--line);margin-bottom:6px}
 .browse-selection>summary{box-sizing:border-box;min-height:44px;padding:7px 8px;border:1px solid #e4d8f2;border-radius:9px;background:#f7f2fc;color:#39245f}
 .browse-selection>summary:hover{background:#f0e8fa}
@@ -1713,7 +1719,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
 .home-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 10px}
 .home-heading h1{font-size:17px;margin:0}
 .home-heading a{font-size:13px;white-space:nowrap}
-.first-analysis{padding:20px;border-top:3px solid var(--accent)}
+.first-analysis{margin-bottom:12px;padding:20px;border-top:3px solid var(--accent)}
 .first-analysis h2{font-size:clamp(20px,5.5vw,27px);margin:12px 0 6px}
 .first-analysis p{margin:0 0 15px;color:var(--ink2)}
 .first-analysis .btn{min-height:44px;padding-inline:15px}
@@ -1982,6 +1988,12 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
       <button type="button" data-home-mode="personal" aria-pressed="false">Мой экран</button>
     </div>
     <div class="home-heading" id="firstHome"><a class="link" href="?demo=1">Посмотреть пример</a></div>
+    <section class="card first-analysis" aria-labelledby="firstTitle">
+      <span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 5-5 4 3 6-7M16 8h3v3M7 4v4M5 6h4"/></svg></span>
+      <h2 id="firstTitle">Добавьте первый анализ</h2>
+      <p>Фото или PDF, в том числе с прошлой сдачи. После второй сдачи можно увидеть динамику.</p>
+      <button type="button" class="btn pri" id="firstAdd" aria-haspopup="dialog">Добавить анализ</button>
+    </section>
     <section id="personalHome" class="home-dashboard" aria-label="Мой экран" hidden>
       <div class="home-dashboard-head">
         <h2 id="homeDashboardHeading">Мои виджеты</h2>
@@ -1995,12 +2007,6 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
       <div id="homeTiles"></div>
       <p id="homeDashboardStatus" class="sr-only-dashboard" aria-live="polite"></p>
     </section>
-      <section class="card first-analysis" aria-labelledby="firstTitle">
-        <span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 5-5 4 3 6-7M16 8h3v3M7 4v4M5 6h4"/></svg></span>
-        <h2 id="firstTitle">Добавьте первый анализ</h2>
-        <p>Фото или PDF, в том числе с прошлой сдачи. После второй сдачи можно увидеть динамику.</p>
-        <button type="button" class="btn pri" id="firstAdd" aria-haspopup="dialog">Добавить анализ</button>
-      </section>
     <div id="demoSummary" hidden>
     <div class="visit-grid" id="homeWidgetSource" hidden>
       <section class="visit17 card" id="latestVisitWidget" aria-labelledby="visit-title">
@@ -2076,7 +2082,7 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
       <h3>История сдач</h3>
       <p class="why" id="uploadsEmpty" hidden>Здесь появятся ваши загруженные бланки.</p>
       <div class="tblw"><table class="up" id="upTable">
-        <thead><tr><th scope="col">Дата</th><th scope="col">Лаборатория</th><th scope="col" class="c-src">Как загружен</th><th scope="col">Статус</th><th scope="col" class="lab-source-cell">Исходный анализ</th><th scope="col" class="lab-delete-cell" aria-label="Удаление"></th></tr></thead>
+        <thead><tr><th scope="col">Дата</th><th scope="col" class="lab-name-cell">Лаборатория</th><th scope="col" class="c-src">Как загружен</th><th scope="col" class="lab-status-cell">Статус</th><th scope="col" class="lab-delete-cell" aria-label="Удаление"></th></tr></thead>
         <tbody></tbody>
       </table></div>
     </div>
@@ -2138,8 +2144,14 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
       <h2>Поделиться анализами</h2>
       <p class="profile-intro">Отправьте ссылку или покажите QR-код специалисту.</p>
       <div class="share-access">
-        <canvas class="qr" id="qr" width="180" height="180" role="img" aria-label="Демонстрационный QR-код"></canvas>
-        <div class="share-link"><span class="code" id="slink"></span><button class="btn pri" type="button" id="copy">Скопировать ссылку</button></div>
+        <img class="qr" src="img/share-report-demo.png" width="246" height="246" alt="QR-код для открытия демо-отчёта">
+        <div class="share-link">
+          <a class="link" id="slink">Открыть пример отчёта</a>
+          <div class="share-link-actions">
+            <button class="btn pri" type="button" id="sendShareLink" aria-label="Отправить ссылку"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 3-6 18-4-8-8-4 18-6ZM11 13 21 3"/></svg>Отправить</button>
+            <button class="btn" type="button" id="copy">Скопировать ссылку</button>
+          </div>
+        </div>
       </div>
       <div class="share-fields">
         <div class="field"><span id="shareDurationLabel">Срок доступа</span><div class="opts" id="dur" role="group" aria-labelledby="shareDurationLabel"></div></div>
@@ -2157,13 +2169,12 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
           </div>
         </details>
       </div>
-      <p class="why share-demo">Демо · ссылка и QR-код для примера.</p>
+      <p class="why share-demo">QR-код и ссылка открывают демо-отчёт в браузере получателя.</p>
     </div>
     <button type="button" class="link share-settings" data-go="settings">Управление доступом в настройках</button>
   </section>
 
   <section class="view" id="v-settings" aria-label="Настройки">
-    <div class="panel"><button type="button" class="btn" data-home-config>Настроить Главную</button></div>
     <div class="panel settings-panel">
       <h2>Настройки</h2>
       <details class="quiet-fold" open>
@@ -2194,17 +2205,10 @@ button.ao:hover{border-color:var(--accent);background:var(--accent-soft)}
           <div class="perms" id="perms"></div>
         </div>
       </details>
-      <details class="quiet-fold">
-        <summary>Поддержка</summary>
-        <div class="quiet-fold-body support-fields">
-          <div class="field"><label for="supT">Тема</label><select id="supT"><option>Не распознался анализ</option><option>Ошибка в приложении</option><option>Вопрос по доступу врачу</option><option>Идея или пожелание</option><option>Новый тип измерения</option><option>Другое</option></select></div>
-          <div class="field"><label for="supM">Сообщение</label><textarea id="supM" placeholder="Опишите, что произошло"></textarea></div>
-          <button class="btn pri" type="button" id="supSend">Отправить</button>
-        </div>
-      </details>
     </div>
     <div class="settings-actions">
       <button class="btn" id="tutOpen" type="button">Повторить первые шаги</button>
+      <button class="btn danger" type="button" data-more-support="delete-data" aria-haspopup="dialog">Удалить все мои данные</button>
       <button class="btn danger" type="button" id="logoutBtn" hidden>Выйти из аккаунта</button>
     </div>
   </section>
@@ -2444,7 +2448,9 @@ $('#modal').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.defaultPrevented&&$('#modal').classList.contains('on')){e.preventDefault();closeModal()}
 });
-const EXAMPLE=new URLSearchParams(location.search).get("demo")==="1";
+const appParams=new URLSearchParams(location.search);
+const EXAMPLE=appParams.get('demo')==='1';
+const exampleReportLink=EXAMPLE&&appParams.get('report')==='1';
 $("#firstHome").hidden=EXAMPLE;
 $("#demoSummary").hidden=!EXAMPLE;
 const store={get(k,d){try{const v=localStorage.getItem(EXAMPLE?"oh-example:"+k:k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(EXAMPLE?"oh-example:"+k:k,JSON.stringify(v))}catch(e){}}};
@@ -3192,17 +3198,23 @@ function renderUploads(){const tb=$('#upTable tbody');
   const empty=!base.length&&!pending.length&&!saved.length;
   $('#uploadsEmpty').hidden=!empty;
   tb.closest('.tblw').hidden=empty;
-  const fileIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>';
   tb.innerHTML=pending.concat(saved,base).map(u=>{
     const status=u.st==='Проверено'?'<span class="chip c-ok">Проверено</span>'
       :`<button type="button" class="btn pri" data-check="${u.id}"${u.processing?' disabled title="Распознаём бланк" aria-label="Нужна проверка. Идёт распознавание"':''}>Нужна проверка</button>`;
-    const fileTarget=u.visitId?`data-lab-visit="${esc(u.visitId)}" aria-label="Открыть анализ от ${esc(u.d)}"`
-      :u.id?`data-file="${u.id}" aria-label="Открыть файл"`:`data-blank="${u.bi}" aria-label="Открыть бланк"`;
+    const labName=u.lab||'Бланк';
+    const fileTarget=u.visitId?`data-lab-visit="${esc(u.visitId)}"`:u.id?`data-file="${u.id}"`:`data-blank="${u.bi}"`;
     const deleteTarget=u.visitId?`data-lab-delete-visit="${esc(u.visitId)}" aria-label="Удалить анализ от ${esc(u.d)}" title="Удалить анализ"`
       :u.id&&u.st!=='Проверено'?`data-lab-delete="${u.id}" aria-label="Удалить бланк ${esc(u.src)}" title="Удалить бланк"`:'';
     const remove=deleteTarget?`<button class="btn lab-remove-file" type="button" ${deleteTarget}>${svgI('<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/>',17)}</button>`:'';
-    return `<tr data-rsn-key="${esc(u.visitId||u.id||'d'+u.bi)}"><td class="num">${esc(u.d)}</td><td>${u.lab?`<span class="labtag">${esc(u.lab)}</span>`:'<span class="why">—</span>'}</td><td class="c-src"><span class="fname" title="${esc(u.src)}">${esc(u.src)}</span></td><td>${status}</td><td class="lab-source-cell"><button type="button" class="link flink lab-source-open" title="Открыть исходный анализ" ${fileTarget}>${fileIcon}</button></td><td class="lab-delete-cell">${remove}</td></tr>`;
+    return `<tr data-rsn-key="${esc(u.visitId||u.id||'d'+u.bi)}"><td class="num">${esc(u.d)}</td><td class="lab-name-cell"><button type="button" class="labtag lab-row-open" title="${esc(labName)}" aria-label="${esc('Открыть анализ · '+labName+(u.d==='—'?'':' · '+u.d))}" ${fileTarget}><span class="lab-row-label">${esc(labName)}</span></button></td><td class="c-src"><span class="fname" title="${esc(u.src)}">${esc(u.src)}</span></td><td class="lab-status-cell">${status}</td><td class="lab-delete-cell">${remove}</td></tr>`;
   }).join('')}
+$('#upTable tbody').addEventListener('click',event=>{
+  if(event.target.closest('button,a')||window.getSelection()?.toString())return;
+  const open=event.target.closest('tr')?.querySelector('.lab-row-open');
+  if(!open)return;
+  open.focus({preventScroll:true});
+  open.click();
+});
 $('#file').onchange=e=>{
   const batch=Array.from(e.target.files,f=>{
     const id='f'+Date.now()+Math.random().toString(36).slice(2,6);
@@ -3373,16 +3385,22 @@ document.addEventListener('click',e=>{const u=e.target.closest('[data-up]');if(!
 /* доступ специалисту */
 function opts(host,list,cur,cb){host.innerHTML=list.map(([v,l])=>`<button class="opt" type="button" aria-pressed="${v===cur}" data-v="${v}">${l}</button>`).join('');
   host.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{host.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));cb&&cb(b.dataset.v)})}
-opts($('#dur'),[['24h','24 часа'],['7d','7 дней'],['30d','30 дней']],'24h',()=>{drawQR();toast('Срок доступа обновлён в демо')});
+opts($('#dur'),[['24h','24 часа'],['7d','7 дней'],['30d','30 дней']],'24h',()=>toast('Срок доступа обновлён в демо'));
 const reportGroups=$('#reportGroups');
 reportGroups.innerHTML=G.filter(g=>g.rows.length).map(g=>`<label><input type="checkbox" value="${g.gi}"> ${esc(g.title)}</label>`).join('');
 opts($('#scope'),[['all','Все анализы'],['out','Только вне референса'],['sel','Выбранные блоки']],'all',scope=>{reportGroups.hidden=scope!=='sel'});
-function drawQR(){const c=$('#qr'),x=c.getContext('2d'),n=25,s=c.width/n;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#14202A';
-  let seed=(Date.now()%9973)+7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const f=(a,b)=>a<7&&b<7;if(f(i,j)||f(n-1-i,j)||f(i,n-1-j))continue;if(rnd()<.45)x.fillRect(i*s,j*s,s,s)}
-  [[0,0],[n-7,0],[0,n-7]].forEach(([a,b])=>{x.fillRect(a*s,b*s,7*s,7*s);x.fillStyle='#fff';x.fillRect((a+1)*s,(b+1)*s,5*s,5*s);x.fillStyle='#14202A';x.fillRect((a+2)*s,(b+2)*s,3*s,3*s)});
-  $('#slink').textContent='orange-health.ru/s/'+Math.random().toString(36).slice(2,5).toUpperCase()+'-'+Math.random().toString(36).slice(2,5).toUpperCase()}
-$('#copy').onclick=()=>requireLogin(async()=>{try{await navigator.clipboard.writeText('https://'+$('#slink').textContent);toast('Ссылка скопирована')}catch(e){toast('Не удалось скопировать: выделите ссылку вручную')}});
+const shareDemoUrl='https://leonidbaliakin.github.io/analyses-app/?demo=1&report=1';
+$('#slink').href=shareDemoUrl;
+async function copyReportLink(){
+  try{await navigator.clipboard.writeText(shareDemoUrl);toast('Ссылка скопирована')}
+  catch{openChildModal('Ссылка на отчёт',`<p><a class="link" href="${esc(shareDemoUrl)}">${esc(shareDemoUrl)}</a></p>`)}
+}
+$('#copy').onclick=copyReportLink;
+$('#sendShareLink').onclick=async()=>{
+  if(!navigator.share){await copyReportLink();return}
+  try{await navigator.share({title:'Демо-отчёт · Orange of Health',url:shareDemoUrl})}
+  catch(error){if(error.name!=='AbortError')await copyReportLink()}
+};
 let DOCS=[{n:'Петрова Е. В., эндокринолог',ty:'Постоянный',o:'14.03.26',st:'Открыт',v:'06.10.26, 18:42'},{n:'Ссылка для приёма',ty:'Разовая ссылка, 24 ч',o:'02.08.26',st:'Истекла',v:'02.08.26, 10:15'},{n:'Мама',ty:'Постоянный',o:'01.06.26',st:'Закрыт',v:'20.06.26, 21:03'}];
 const STC={'Открыт':'c-ok','Истекла':'c-warn','Закрыт':'c-high','Запрошен':'c-low'};
 const acRow=(off,name,meta,st,btn)=>`<div class="acr${off?' off':''}"><div class="acr-m"><b>${name}</b>${meta.filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</div><div class="acr-a"><span class="chip ${STC[st]}">${st.toLowerCase()}</span>${btn||''}</div></div>`;
@@ -3624,7 +3642,7 @@ function openHistory(keepSelection=false){
     doctorOpener=document.activeElement;
     doctorScroll=window.scrollY;
     doctorData=sampleLabs()?{dates:DATES,days:analysisDates,labs:LABS,groups:G}:ownLabReport;
-    doctorStorageKey=shared?'oh-history-filters:shared:'+$('#viewName').textContent:'oh-history-filters';
+    doctorStorageKey=exampleReportLink?'oh-history-filters:demo-link':shared?'oh-history-filters:shared:'+$('#viewName').textContent:'oh-history-filters';
     const saved=store.get(doctorStorageKey,{})||{};
     const selection=new Set(Array.isArray(saved.indicators)?saved.indicators:[]);
     reportSelected=new Map(analysisIndicators(doctorData.groups).filter(item=>selection.has(item.id)).map(item=>[item.id,item.name]));
@@ -3658,8 +3676,12 @@ function openHistory(keepSelection=false){
   viewer.setAttribute('role','dialog');
   viewer.setAttribute('aria-modal','true');
   viewer.setAttribute('aria-labelledby','pvTitle');
-  $('#pvTitle').innerHTML=svgI('<path d="M4 5h16v14H4zM4 10h16M10 10v9M15 10v9"/>',20)+'<span>Динамика анализов</span>';
-  $('#historyShare').hidden=shared;
+  const brand=document.createElement('span');
+  brand.className='brand-ic';
+  brand.setAttribute('aria-hidden','true');
+  brand.append($('.top .brand-ic svg').cloneNode(true));
+  $('#pvTitle').replaceChildren(brand,'Динамика анализов');
+  $('#historyShare').hidden=shared||exampleReportLink;
   $('#doctorSearch').innerHTML=indicatorSearchHTML();
   area.innerHTML='<div class="preview-document-title"><h1>Анализы</h1><p>'+esc(caption)+'</p></div>'+
     events+results+(groups.length?'<p class="why viewer-empty report-selection-empty" hidden>У выбранных показателей нет результатов за этот период.</p>':'');
@@ -4291,7 +4313,7 @@ function openMore(){
     ['События',launchIcons.event,'data-capture'],
     ['Дневник измерений',launchIcons.diary,'data-diary'],
     ['Настройки',launchIcons.settings,'data-tab-to="settings"'],
-    ['Поддержка',launchIcons.support,'data-more-support']
+    ['Поддержка',launchIcons.support,'data-more-support aria-haspopup="dialog"']
   ];
   const buttons=items.map(([label,icon,action])=>`<button type="button" class="more-option" ${action}><span class="ao-i">${svgI(icon,22)}</span><span>${label}</span></button>`).join('');
   const exampleIcon=EXAMPLE?'<circle cx="12" cy="8" r="3"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>':'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 15 4-4 3 2 3-4"/>';
@@ -4320,13 +4342,7 @@ document.addEventListener('click',event=>{
     return;
   }
   const supportAction=event.target.closest('[data-more-support]');
-  if(supportAction){
-    navigateFromModal('settings');
-    const support=$('.support-fields').closest('details');
-    support.open=true;
-    if(supportAction.dataset.moreSupport==='measurement')$('#supT').value='Новый тип измерения';
-    setTimeout(()=>support.scrollIntoView({block:'nearest'}),250);
-  }
+  if(supportAction){openSupport(supportAction.dataset.moreSupport);return}
   if(event.target.closest('[data-up-email]'))copyLabEmail().then(copied=>{
     if(copied)return;
     openChildModal('Отправить по почте',`<p>Перешлите письмо с бланком на адрес ниже.</p>
@@ -4356,7 +4372,34 @@ async function copyLabEmail(){
  return true;
 }
 $('#modal').addEventListener('click',e=>{if(e.target.closest('[data-copy-lab-email]'))copyLabEmail()});
-$('#supSend').onclick=()=>{const m=$('#supM').value.trim();if(!m){toast('Опишите, что произошло');return}$('#supM').value='';toast('Демо: в рабочей версии сообщение уйдёт в поддержку на почту')};
+function openSupport(mode){
+  const deleting=mode==='delete-data';
+  const title=deleting?'Удалить все мои данные':'Поддержка';
+  const draftKey=deleting?'oh-support-delete-draft':mode==='measurement'?'oh-support-measurement-draft':'oh-support-draft';
+  const topics=['Не распознался анализ','Ошибка в приложении','Вопрос по доступу врачу','Идея или пожелание','Новый тип измерения','Другое'];
+  const draft=store.get(draftKey,{});
+  const topic=draft.topic||(mode==='measurement'?'Новый тип измерения':topics[0]);
+  const message=draft.message??(deleting?'Прошу удалить все мои данные и сообщить мне о результате.':'');
+  openChildModal(title,`<form class="support-form">
+    ${deleting?`<p>Напишите в поддержку. После обработки запроса вам сообщат о результате по указанной почте.</p>
+      <label class="field">Почта для ответа<input name="contact" type="email" autocomplete="email" value="${esc(draft.contact??(LOG?P.email||'':''))}" required></label>`
+      :`<label class="field">Тема<select name="topic">${topics.map(value=>`<option${value===topic?' selected':''}>${esc(value)}</option>`).join('')}</select></label>`}
+    <label class="field">Сообщение<textarea name="message" required>${esc(message)}</textarea></label>
+    <p class="why">В демоверсии обращение сохраняется здесь как черновик.</p>
+    <button class="btn pri" type="submit">Сохранить черновик</button>
+    <p class="why" role="status"></p>
+  </form>`);
+  const form=$('#mB .support-form'),status=form.querySelector('[role="status"]');
+  form.oninput=()=>{status.textContent=''};
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const text=form.elements.message.value.trim();
+    if(!text){status.textContent='Введите сообщение';form.elements.message.focus();return}
+    const value={topic:deleting?'Удаление данных':form.elements.topic.value,message:text,contact:form.elements.contact?.value.trim()||''};
+    try{localStorage.setItem(EXAMPLE?'oh-example:'+draftKey:draftKey,JSON.stringify(value));status.textContent='Черновик сохранён в этом браузере.'}
+    catch{status.textContent='Не удалось сохранить черновик. Скопируйте текст сообщения.'}
+  };
+}
 
 /* контекст к новой сдаче: спрашиваем сразу после загрузки */
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -4386,7 +4429,7 @@ function openCtxAsk(){const act=EV.med.map((e,i)=>({e,i})).filter(x=>x.e.f&&medA
     saveAll();closeModal();toast(n?'Контекст сохранён: видно в сводке и на графиках':'Сохранено')}}
 
 /* старт */
-renderTabs('summary');updLogin();fillForm();renderSummary();renderCtx();renderBlocks();renderUploads();drawQR();renderDocs();renderShared();renderBook();
+renderTabs('summary');updLogin();fillForm();renderSummary();renderCtx();renderBlocks();renderUploads();renderDocs();renderShared();renderBook();
 $('#visitHistory').onclick=()=>openHistory();
 $('#historyShare').onclick=()=>{
   $('#pvBack').click();
@@ -4549,7 +4592,8 @@ function rsnBindPicker(root,onPick){
   for(const tr of rows){const r=RSN[tr.dataset.rsnKey];if(r)cnt[r]=(cnt[r]||0)+1}
   if(RSNF&&!cnt[RSNF])RSNF=null;
   rows.forEach(tr=>{const k=tr.dataset.rsnKey;const r=RSN[k];tr.dataset.rsn=r||'';
-    tr.cells[0].insertAdjacentHTML('beforeend',`<button type="button" class="rsnt${r?'':' none'}" data-rsnedit="${k}">${r==='По назначению врача'?'Назначил врач':r?esc(r):'+ повод'}</button>`);
+    const label=r==='По назначению врача'?'Назначил врач':r||'+ повод';
+    tr.cells[0].insertAdjacentHTML('beforeend',`<button type="button" class="rsnt${r?'':' none'}" data-rsnedit="${esc(k)}" title="${esc(r||'Добавить повод')}"><span class="lab-row-label">${esc(label)}</span></button>`);
     tr.hidden=!!RSNF&&r!==RSNF});
   const host=$('#upTable').closest('.tblw');let f=$('#rsnFilter');if(!f){host.insertAdjacentHTML('beforebegin','<div class="rsnf" id="rsnFilter"></div>');f=$('#rsnFilter')}
   f.hidden=!rows.length;
@@ -4748,9 +4792,9 @@ shareRange.onchange=e=>{
   }
   shareRange.querySelector('.date-pair').hidden=mode!=='custom';
 };
-document.addEventListener('DOMContentLoaded',queueFirstTour,{once:true});
+document.addEventListener('DOMContentLoaded',()=>{if(exampleReportLink)openHistory();else queueFirstTour()},{once:true});
 </script>
-<script src="home-widgets.js?v=20261203.1"></script>
-<script src="local-labs.js?v=20261203.1"></script>
+<script src="home-widgets.js?v=20261204.3"></script>
+<script src="local-labs.js?v=20261204.1"></script>
 </body>
 </html>

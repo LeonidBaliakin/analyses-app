@@ -325,7 +325,7 @@ function confirmLabRemoval(title,description,action,remove){
     refreshLabViews();
     closeModal();
     const rows=[...document.querySelectorAll('#upTable tbody tr:not([hidden])')];
-    const next=rows[Math.min(index,rows.length-1)]?.querySelector('.flink');
+    const next=rows[Math.min(index,rows.length-1)]?.querySelector('.lab-row-open');
     (next||$('#filesAdd')).focus({preventScroll:true});
     toast(action==='Удалить анализ'?'Анализ удалён':'Бланк удалён');
   };
