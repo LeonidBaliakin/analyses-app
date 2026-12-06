@@ -49,6 +49,7 @@ void main() {
 
       final field = find.byKey(const Key('support-message'));
       final save = find.widgetWithText(FilledButton, 'Save draft');
+      final messageLabel = find.textContaining('Message');
       Future<void> submit() async {
         await tester.ensureVisible(save);
         await tester.tap(save);
@@ -77,6 +78,15 @@ void main() {
           request == SupportRequest.deleteData
               ? 'Please delete all my data and tell me the outcome.'
               : isEmpty,
+        );
+        expect(messageLabel, findsOneWidget);
+        expect(
+          tester.getTopLeft(messageLabel).dy,
+          lessThan(tester.getTopLeft(field).dy),
+        );
+        expect(
+          tester.getTopLeft(save).dx,
+          lessThanOrEqualTo(tester.getTopLeft(field).dx),
         );
         await tester.enterText(field, marker);
         if (marker == 'local general') {

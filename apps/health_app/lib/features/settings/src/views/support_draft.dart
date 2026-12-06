@@ -178,24 +178,30 @@ class _SupportDraftFormState extends State<_SupportDraftForm> {
                       _status = null;
                     }),
             ),
-          const SizedBox(height: 12),
-          TextFormField(
-            key: const Key('support-message'),
-            controller: _message,
-            enabled: !_busy,
-            onChanged: (_) => _edited(),
-            minLines: 3,
-            maxLines: 6,
-            decoration: InputDecoration(labelText: l.supportMessage),
-            validator: (value) =>
-                value!.trim().isEmpty ? l.localRequired : null,
+          ExcludeSemantics(child: Text(l.supportMessage)),
+          const SizedBox(height: 4),
+          Semantics(
+            child: TextFormField(
+              key: const Key('support-message'),
+              controller: _message,
+              enabled: !_busy,
+              onChanged: (_) => _edited(),
+              minLines: 3,
+              maxLines: 6,
+              decoration: const InputDecoration(),
+              validator: (value) =>
+                  value!.trim().isEmpty ? l.localRequired : null,
+            ),
           ),
           const SizedBox(height: 12),
           Text(l.supportLocalDraft),
           const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _busy ? null : _save,
-            child: Text(l.supportSaveDraft),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton(
+              onPressed: _busy ? null : _save,
+              child: Text(l.supportSaveDraft),
+            ),
           ),
           if (_status case final status?) ...[
             const SizedBox(height: 8),
