@@ -282,6 +282,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('history card shows the open-table action after the previews', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(480, 884);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryPreferencesRepository()
+      ..value = const AppPreferences(
+        language: AppLanguage.en,
+        introductionCompleted: true,
+      );
+    final model = RecordsViewModel(
+      repository: MemoryRecordsRepository(),
+      newId: () => 'synthetic-id',
+      clock: () => DateTime(2026, 12, 3),
+    );
+    await model.load();
+    await launch(tester, store, records: model);
+    await press(tester, find.text('View example'));
+    final card = find.byKey(const Key('open-analysis-history'));
+    expect(card, findsOneWidget);
+    final action = find.descendant(of: card, matching: find.text('Open table'));
+    expect(action, findsOneWidget);
+    // FR-009/SC-003: the action sits below the mini charts, like the
+    // .home-history-action row after .home-history-previews in home-widgets.js.
+    final previews = find.descendant(
+      of: card,
+      matching: find.byType(CustomPaint),
+    );
+    expect(previews, findsWidgets);
+    for (final element in previews.evaluate().map((e) => e.widget)) {
+      expect(
+        tester.getTopLeft(action).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.byWidget(element)).dy),
+      );
+    }
+    await press(tester, action);
+    expect(find.byKey(const Key('history-period')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the next card fills the open space below the shorter card', (
     tester,
   ) async {

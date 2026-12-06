@@ -847,12 +847,11 @@ class _HomeHistoryCard extends StatelessWidget {
                 l.historyDynamics,
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
-              subtitle: Text(
-                catalog.dates.isEmpty
-                    ? l.openTable
-                    : '${l.homeVisitCount(catalog.dates.length)} · ${catalog.dates.first} – ${catalog.dates.last}',
-              ),
-              trailing: const Icon(Icons.chevron_right),
+              subtitle: catalog.dates.isEmpty
+                  ? null
+                  : Text(
+                      '${l.homeVisitCount(catalog.dates.length)} · ${catalog.dates.first} – ${catalog.dates.last}',
+                    ),
             ),
             if (metrics.isNotEmpty)
               LayoutBuilder(
@@ -877,6 +876,24 @@ class _HomeHistoryCard extends StatelessWidget {
                   );
                 },
               ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l.openTable,
+                      style: TextStyle(
+                        color: p.accent,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, size: 14, color: p.accent),
+                ],
+              ),
+            ),
           ],
         ),
       ),
