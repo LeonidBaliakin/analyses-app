@@ -55,9 +55,33 @@ void main() {
     expect(find.byKey(const Key('home-widget-metric:0-1')), findsNothing);
     await press(tester, find.text('View example'));
     expect(find.byKey(const Key('open-analysis-history')), findsOneWidget);
+    // FR-009/SC-003: the demo marker and the return button sit above the
+    // mode switch, matching #demoBar before #homeModes in index.html.
+    final demoMarker = find.text('You are viewing demo data.');
+    final backToOwn = find.text('Back to my data');
+    expect(demoMarker, findsOneWidget);
+    expect(backToOwn, findsOneWidget);
+    expect(
+      tester.getTopLeft(demoMarker).dy,
+      lessThan(tester.getTopLeft(location).dy),
+    );
+    expect(
+      tester.getTopLeft(backToOwn).dy,
+      lessThan(tester.getTopLeft(location).dy),
+    );
     await press(tester, location);
     expect(find.byKey(const Key('home-widget-metric:0-1')), findsOneWidget);
-    await press(tester, find.text('Back to my data'));
+    expect(demoMarker, findsOneWidget);
+    expect(backToOwn, findsOneWidget);
+    expect(
+      tester.getTopLeft(demoMarker).dy,
+      lessThan(tester.getTopLeft(location).dy),
+    );
+    expect(
+      tester.getTopLeft(backToOwn).dy,
+      lessThan(tester.getTopLeft(location).dy),
+    );
+    await press(tester, backToOwn);
     expect(find.text('Add your first test'), findsOneWidget);
     expect(tester.widget<Semantics>(location).properties.selected, isFalse);
     expect(store.value.uiSelections['home.local.order'], isNull);

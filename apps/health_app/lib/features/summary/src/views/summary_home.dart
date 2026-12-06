@@ -219,7 +219,6 @@ class SummaryHomeState extends State<SummaryHome> {
       final showClassic = widget.hasData && !_personal;
       return Column(
         children: [
-          _modes(context),
           if (widget.example && widget.onToggleExample != null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -236,6 +235,7 @@ class SummaryHomeState extends State<SummaryHome> {
                 ],
               ),
             ),
+          _modes(context),
           Expanded(
             child: IndexedStack(
               index: showClassic
