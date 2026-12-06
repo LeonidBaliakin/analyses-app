@@ -85,6 +85,21 @@ final class SettingsViewModel extends ChangeNotifier {
     );
   }
 
+  /// Stores related ordered UI choices in a single preferences write.
+  Future<bool> setOrderedUiSelections(Map<String, Iterable<String>> values) {
+    final snapshot = {
+      for (final entry in values.entries)
+        entry.key: List<String>.unmodifiable(
+          entry.value.where((id) => id.isNotEmpty).toSet(),
+        ),
+    };
+    return _save(
+      (current) => current.copyWith(
+        uiSelections: Map.unmodifiable({...current.uiSelections, ...snapshot}),
+      ),
+    );
+  }
+
   Future<bool> addUiSelection(String key, Iterable<String> ids) {
     final snapshot = ids.where((id) => id.isNotEmpty).toSet();
     if (key.trim().isEmpty) return Future.value(false);

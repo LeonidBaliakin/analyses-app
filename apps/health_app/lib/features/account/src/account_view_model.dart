@@ -14,12 +14,25 @@ class AccountViewModel extends ChangeNotifier {
     required this.storage,
     required this.onConnect,
     required this.onDisconnect,
-  });
+    this.androidPush,
+  }) {
+    _pushMessages = androidPush?.testMessages.listen((_) {
+      if (session == null || (!pushTesting && pushMessage != 'accepted')) {
+        return;
+      }
+      pushMessage = 'received';
+      _notify();
+    });
+  }
   final Uri endpoint;
   final AccountGateway Function(Uri, String) gatewayFactory;
   final SessionStorage storage;
   final Future<bool> Function(AccountSession) onConnect;
   final VoidCallback onDisconnect;
+  final AccountAndroidPush? androidPush;
+  StreamSubscription<void>? _pushMessages;
+  bool pushTesting = false;
+  String? pushMessage;
   AccountGateway? _gateway;
   Timer? _timer;
   int _generation = 0;
@@ -118,6 +131,7 @@ class AccountViewModel extends ChangeNotifier {
     if (_disposed) return;
     final generation = ++_generation;
     session = next;
+    unawaited(_syncPush(next));
     cloud = null;
     cloudError = null;
     challengeId = null;
@@ -177,6 +191,8 @@ class AccountViewModel extends ChangeNotifier {
         await _forget();
         error = 'session_expired';
         _notify();
+      } else {
+        unawaited(_syncPush(current));
       }
     } on AccountFailure catch (e) {
       if (_disposed || generation != _generation) return;
@@ -188,6 +204,35 @@ class AccountViewModel extends ChangeNotifier {
     } catch (_) {
       // Connectivity and secure-storage failures do not erase local records.
     }
+  }
+
+  Future<void> _syncPush(AccountSession current) async {
+    try {
+      await androidPush?.synchronize(current);
+    } catch (_) {
+      // Firebase/network availability cannot invalidate the account session.
+    }
+  }
+
+  Future<void> sendPushTest(String language) async {
+    final push = androidPush, current = session;
+    if (push == null || current == null || pushTesting || _disposed) return;
+    final generation = _generation;
+    pushTesting = true;
+    pushMessage = null;
+    _notify();
+    var result = 'accepted';
+    try {
+      await push.sendTest(current, language);
+    } on AccountFailure catch (error) {
+      result = error.code;
+    } catch (_) {
+      result = 'push_unavailable';
+    }
+    if (_disposed || generation != _generation) return;
+    if (pushMessage != 'received') pushMessage = result;
+    pushTesting = false;
+    _notify();
   }
 
   Future<void> loadDevices() => _run(() async {
@@ -211,6 +256,8 @@ class AccountViewModel extends ChangeNotifier {
     onDisconnect();
     cloudConnected = false;
     session = null;
+    pushTesting = false;
+    pushMessage = null;
     cloud = null;
     cloudError = null;
     devices = const [];
@@ -229,6 +276,7 @@ class AccountViewModel extends ChangeNotifier {
     _disposed = true;
     _generation++;
     _timer?.cancel();
+    unawaited(_pushMessages?.cancel());
     _gateway?.close();
     super.dispose();
   }

@@ -1,0 +1,11 @@
+services:
+  identity:
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/fcm-service-account.json
+    secrets:
+      - source: firebase_service_account
+        target: fcm-service-account.json
+
+secrets:
+  firebase_service_account:
+    file: .secrets/fcm-service-account.json

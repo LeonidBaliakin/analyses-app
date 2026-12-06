@@ -176,6 +176,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moreEvents => 'Ещё';
 
   @override
+  String get moreShare => 'Поделиться';
+
+  @override
+  String get moreEventEntries => 'События';
+
+  @override
+  String get labVisitRussianDateHint => 'ДД.ММ.ГГГГ';
+
+  @override
+  String get homeOwnData => 'К своим данным';
+
+  @override
+  String homeVisitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сдачи',
+      many: '$count сдач',
+      few: '$count сдачи',
+      one: '$count сдача',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get addEvent => 'Добавить событие';
 
   @override
@@ -408,8 +433,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get photoScreenshot => 'Фото или скриншот';
 
   @override
-  String get photoAdvice =>
-      'Сфотографируйте бланк целиком, чтобы были видны дата и нормы.';
+  String get photoAdvice => 'Снимите весь бланк целиком';
 
   @override
   String get pdfAdvice =>
@@ -524,10 +548,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get addPhotoTitle => 'Сфотографировать бланк';
 
   @override
-  String get addGalleryTitle => 'Фото или скриншот из галереи';
+  String get addGalleryTitle => 'Из галереи';
 
   @override
-  String get addFilesHint => 'Из почты или личного кабинета лаборатории';
+  String get addFilesHint => 'Выберите файл из памяти устройства';
 
   @override
   String get addGalleryHint => 'Например, скриншот из приложения лаборатории';
@@ -1091,7 +1115,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось сохранить завершение. Нажмите «Пропустить» или «Готово» ещё раз, чтобы повторить.';
 
   @override
-  String get addManually => 'Ввести вручную';
+  String get addManually => 'Внести вручную';
 
   @override
   String get terminologyTitle => 'Словарь показателей';
@@ -1594,6 +1618,37 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get accountNetworkError =>
       'Не удалось выполнить запрос. Проверьте соединение и повторите. Если операция уже завершилась, попробуйте войти.';
+
+  @override
+  String get accountPushTest => 'Отправить пробное уведомление';
+
+  @override
+  String get accountPushAccepted =>
+      'Firebase принял запрос. Ожидаем уведомление на этом устройстве.';
+
+  @override
+  String get accountPushReceived =>
+      'Пробное уведомление пришло на это устройство.';
+
+  @override
+  String get accountPushPermission =>
+      'Разрешите уведомления в настройках Android и попробуйте снова.';
+
+  @override
+  String get accountPushUncertain =>
+      'Не удалось подтвердить отправку через Firebase. Проверьте уведомления перед повтором.';
+
+  @override
+  String get accountPushRetry =>
+      'Регистрация для уведомлений устарела. Попробуйте снова через 30 секунд.';
+
+  @override
+  String get accountPushRateLimited =>
+      'Слишком много запросов. Попробуйте позже.';
+
+  @override
+  String get accountPushUnavailable =>
+      'Уведомления Android недоступны. Проверьте подключение и попробуйте снова.';
 
   @override
   String get cloudTitle => 'Облачные возможности и квоты';
@@ -3327,4 +3382,501 @@ class AppLocalizationsRu extends AppLocalizations {
   String summaryPickerCountCompact(int count, int total) {
     return '$count/$total';
   }
+
+  @override
+  String get homeTitle => 'Главная';
+
+  @override
+  String get homeClassic => 'Классический';
+
+  @override
+  String get homePersonal => 'Мой экран';
+
+  @override
+  String get homeWidgets => 'Мои виджеты';
+
+  @override
+  String get homeConfigure => 'Настроить';
+
+  @override
+  String get homeConfigureTitle => 'Добавить виджеты';
+
+  @override
+  String get homeOtherWidgets => 'Другие виджеты';
+
+  @override
+  String get homeWidgetsTab => 'Виджеты';
+
+  @override
+  String get homeMetricsTab => 'Показатели';
+
+  @override
+  String get homeChart => 'График';
+
+  @override
+  String get homeTwoVisits => 'Две последние сдачи';
+
+  @override
+  String get homeOrder => 'Порядок';
+
+  @override
+  String get homeOrderHint =>
+      'Перетащите виджет за ручку или переместите стрелками.';
+
+  @override
+  String get homeDone => 'Готово';
+
+  @override
+  String get homeMoveUp => 'Переместить раньше';
+
+  @override
+  String get homeMoveDown => 'Переместить позже';
+
+  @override
+  String get homeAddWidgetsHint =>
+      'Выберите показатели и системы, которые хотите видеть на Главной.';
+
+  @override
+  String get homeSettingsError =>
+      'Не удалось сохранить настройки Главной. Повторите попытку.';
+
+  @override
+  String get homeFirstAnalysis => 'Добавьте первый анализ';
+
+  @override
+  String get homeFirstAnalysisHint =>
+      'Фото или PDF, в том числе с прошлой сдачи. После второй сдачи можно увидеть динамику.';
+
+  @override
+  String get homeFillProfile => 'Заполнить профиль';
+
+  @override
+  String get homeProfileHint => 'Пол, возраст и рост';
+
+  @override
+  String get homeEventHint => 'Болезнь, жалоба или приём препарата';
+
+  @override
+  String get homeMore => 'Ещё';
+
+  @override
+  String get homeProfileMenu => 'Меню профиля';
+
+  @override
+  String get homeNoNotifications => 'Уведомлений пока нет';
+
+  @override
+  String get homeExpand => 'Развернуть карточку';
+
+  @override
+  String get homeCollapse => 'Свернуть карточку';
+
+  @override
+  String get homeHelp => 'Как пользоваться «Моим экраном»';
+
+  @override
+  String get homeGuideConfigure =>
+      'Выберите виджеты и показатели для Главной. Для систем можно включить график или сравнение двух сдач.';
+
+  @override
+  String get homeGuideExpand =>
+      'Разверните карточку системы, чтобы увидеть больше показателей. Нажмите на название, чтобы открыть подробности.';
+
+  @override
+  String get homeGuideOrder =>
+      'Откройте «Порядок», чтобы переставить карточки.';
+
+  @override
+  String get homeGuideEmpty =>
+      'После первой записи на «Моём экране» можно выбрать нужные виджеты.';
+
+  @override
+  String get homeEmailImport => 'Отправить по почте';
+
+  @override
+  String get homeEmailImportHint =>
+      'Перешлите письмо из лаборатории на демонстрационный адрес';
+
+  @override
+  String get profilePartiallyFilled => 'Частично';
+
+  @override
+  String get profileNotFilled => 'Не заполнено';
+
+  @override
+  String get resultQuestion => 'Вопрос к врачу';
+
+  @override
+  String get resultQuestionSaved => 'В вопросах к врачу';
+
+  @override
+  String get directoryDoctorQuestions => 'Мои вопросы к специалисту';
+
+  @override
+  String get uploadNeedsReview => 'Нужна проверка';
+
+  @override
+  String get homeConfigureFromSettings => 'Настроить Главную';
+
+  @override
+  String get introductionExampleBody =>
+      'После второй сдачи можно сравнить результаты. На примере видно, как устроены таблица и графики.';
+
+  @override
+  String get introductionDiaryBody =>
+      'Записывайте сахар, давление и сон. Повторные измерения видны на графиках в виджете дневника.';
+
+  @override
+  String get introductionEventBody =>
+      'Добавьте болезнь, жалобу или курс препарата, чтобы видеть, что происходило между сдачами.';
+
+  @override
+  String get captureDictationConsent =>
+      'Браузер запросит микрофон и может отправить звук своему сервису распознавания. Полученный текст появится в поле, где его можно проверить и исправить.';
+
+  @override
+  String get captureDictationActive => 'Идёт диктовка средствами браузера.';
+
+  @override
+  String get captureDictationStop => 'Остановить диктовку';
+
+  @override
+  String get captureDictationFailed =>
+      'Диктовка недоступна. Проверьте разрешение на микрофон или введите текст.';
+
+  @override
+  String get directoryOtherDoctors => 'Другие специалисты рядом';
+
+  @override
+  String get directoryBalanced => 'Оптимально';
+
+  @override
+  String get directoryCheapest => 'Дешевле всего';
+
+  @override
+  String get directorySoonest => 'Быстрее всего';
+
+  @override
+  String directoryAppointment(String slot) {
+    return 'Ближайшая запись · $slot';
+  }
+
+  @override
+  String get directoryCheckWebsite => 'уточнить на сайте';
+
+  @override
+  String get directoryBookWebsite => 'Записаться на сайте';
+
+  @override
+  String directoryDemoBooking(String clinic) {
+    return 'В примере показана запись на сайте «$clinic». Клиника, цены и время приёма демонстрационные.';
+  }
+
+  @override
+  String get homeTwoVisitsShort => '2 сдачи';
+
+  @override
+  String get homeOnScreen => 'На экране';
+
+  @override
+  String get homeAboveRange => 'Выше референса';
+
+  @override
+  String get homeBelowRange => 'Ниже референса';
+
+  @override
+  String get homeGuideSpecialWidget =>
+      'Отметьте дневник, события или историю, чтобы добавить их на Главную.';
+
+  @override
+  String get homeGuidePickMetric =>
+      'Найдите показатель по названию и отметьте его.';
+
+  @override
+  String get homeGuideFormat =>
+      'Попробуйте включить график или сравнение двух последних сдач.';
+
+  @override
+  String get homeGuideVisibility =>
+      'Отметка «На экране» добавляет карточку системы на Главную.';
+
+  @override
+  String get homeGuideSave =>
+      'Нажмите «Готово», чтобы сохранить выбранные виджеты.';
+
+  @override
+  String get homeAllSystemIndicators => 'Все показатели системы';
+
+  @override
+  String get homeGuideOpenMetrics =>
+      'Откройте вкладку «Показатели», чтобы найти нужный анализ.';
+
+  @override
+  String get homeGuideMove =>
+      'Переместите карточку стрелкой или перетащите её. Порядок сохраняется сразу.';
+
+  @override
+  String get homeSystolic => 'Верхнее';
+
+  @override
+  String get homeDiastolic => 'Нижнее';
+
+  @override
+  String get historyDynamics => 'Динамика анализов';
+
+  @override
+  String get historyNoVisits => 'Здесь будут результаты подтверждённых сдач.';
+
+  @override
+  String get historyNoVisitsInPeriod =>
+      'За выбранный период сдач нет. Выберите другой диапазон.';
+
+  @override
+  String get historyShareReport => 'Поделиться анализами';
+
+  @override
+  String get historyFilterClose => 'Закрыть фильтры по датам';
+
+  @override
+  String get supportMeasurement => 'Новый тип измерения';
+
+  @override
+  String get supportSuggestMeasurement => 'Предложить тип измерения';
+
+  @override
+  String get supportDeleteData => 'Удалить все мои данные';
+
+  @override
+  String get supportDeleteBody =>
+      'Подготовьте обращение в поддержку и укажите почту для ответа.';
+
+  @override
+  String get supportDeleteTemplate =>
+      'Прошу удалить все мои данные и сообщить мне о результате.';
+
+  @override
+  String get supportLocalDraft =>
+      'Форма сохраняет черновик на этом устройстве.';
+
+  @override
+  String get supportSaveDraft => 'Сохранить черновик';
+
+  @override
+  String get supportDraftSaved => 'Черновик сохранён на этом устройстве.';
+
+  @override
+  String get supportDraftError =>
+      'Не удалось сохранить черновик. Скопируйте сообщение и попробуйте снова.';
+
+  @override
+  String get supportDraftLoadError =>
+      'Не удалось открыть сохранённый черновик.';
+
+  @override
+  String get supportReplyEmail => 'Почта для ответа';
+
+  @override
+  String get supportCheckEmail => 'Проверьте адрес почты.';
+
+  @override
+  String get shareSendLink => 'Отправить ссылку';
+
+  @override
+  String get shareOpenExample => 'Открыть пример отчёта';
+
+  @override
+  String get shareOpenFailed => 'Не удалось открыть пример. Скопируйте ссылку.';
+
+  @override
+  String get sharePublicSampleNote =>
+      'Ссылка открывает отчёт с синтетическими данными.';
+
+  @override
+  String get accountLogoutTitle => 'Выйти из аккаунта?';
+
+  @override
+  String get accountLogoutBody =>
+      'Чтобы снова пользоваться облачными функциями на этом устройстве, войдите в аккаунт.';
+
+  @override
+  String get demoLogin => 'Демо-вход';
+
+  @override
+  String get demoLoginExplanation =>
+      'Укажите тестовый номер или почту. Сообщения не отправляются.';
+
+  @override
+  String get demoLoginByPhone => 'По телефону';
+
+  @override
+  String get demoLoginByEmail => 'По почте';
+
+  @override
+  String get demoLoginGetCode => 'Получить код';
+
+  @override
+  String get demoLoginCodeHint => 'Тестовый код — 123456.';
+
+  @override
+  String get demoLoginWrongCode => 'Проверьте код и введите его ещё раз.';
+
+  @override
+  String get demoLoginBadPhone => 'Проверьте номер телефона.';
+
+  @override
+  String get demoLoginEditContact => 'Изменить контакт';
+
+  @override
+  String get demoLoginResendCode => 'Получить код снова';
+
+  @override
+  String get demoLoginSignedIn => 'Демо-вход выполнен';
+
+  @override
+  String get demoLoginSharedPrompt =>
+      'Войдите, чтобы посмотреть пример полученного доступа.';
+
+  @override
+  String get labVisitSource => 'Лаборатория или клиника';
+
+  @override
+  String get labVisitAddIndicator => 'Добавить показатель';
+
+  @override
+  String get labVisitRemoveIndicator => 'Убрать показатель';
+
+  @override
+  String get labVisitReferenceType => 'Референс из бланка';
+
+  @override
+  String get labVisitReferenceBoth => 'От и до';
+
+  @override
+  String get labVisitReferenceLower => 'Только от';
+
+  @override
+  String get labVisitReferenceUpper => 'Только до';
+
+  @override
+  String get labVisitReferenceText => 'Текст или нет данных';
+
+  @override
+  String get labVisitLower => 'От';
+
+  @override
+  String get labVisitUpper => 'До';
+
+  @override
+  String get labVisitReferenceOrder =>
+      'Верхняя граница должна быть не ниже нижней.';
+
+  @override
+  String get labVisitConfirmTitle => 'Подтвердите данные';
+
+  @override
+  String get labVisitConfirmBody =>
+      'Перед сохранением сверьте значения, единицы и референсы с бланком.';
+
+  @override
+  String get labVisitConfirmSave => 'Подтвердить и сохранить';
+
+  @override
+  String get labVisitDeleteTitle => 'Удалить эту сдачу?';
+
+  @override
+  String get labVisitDeleteBody =>
+      'Все показатели этой сдачи исчезнут из истории и графиков.';
+
+  @override
+  String get labVisitSaved => 'Сдача сохранена';
+
+  @override
+  String get diaryTrends => 'Динамика измерений';
+
+  @override
+  String get homeEmailCopied =>
+      'Демонстрационный адрес скопирован. Вставьте его в поле «Кому» при пересылке тестового письма.';
+
+  @override
+  String get demoLoginCode => 'Тестовый код';
+
+  @override
+  String get originalsPreview => 'Открыть бланк';
+
+  @override
+  String get originalsRemoveTitle => 'Удалить этот бланк?';
+
+  @override
+  String get originalsRemoveInUse =>
+      'У бланка есть история обработки или облачная копия.';
+
+  @override
+  String get originalsRemoved => 'Бланк удалён';
+
+  @override
+  String get demoLogout => 'Выйти';
+
+  @override
+  String get labVisitTime => 'Время (необязательно)';
+
+  @override
+  String get labVisitTimeInvalid => 'Введите время в формате ЧЧ:ММ.';
+
+  @override
+  String get labVisitEmpty => 'Здесь появятся ваши загруженные бланки.';
+
+  @override
+  String get labVisitManage => 'Управление записями';
+
+  @override
+  String get labVisitInputMethod => 'Как загружен';
+
+  @override
+  String get labVisitFromManual => 'Внесено вручную';
+
+  @override
+  String get labVisitFromFile => 'Из бланка';
+
+  @override
+  String get labVisitEntryTitle => 'Внести анализ вручную';
+
+  @override
+  String get labVisitSourceLabel => 'Источник';
+
+  @override
+  String get labVisitDate => 'Дата сдачи';
+
+  @override
+  String get labVisitIndicators => 'Показатели';
+
+  @override
+  String get labVisitIndicator => 'Показатель';
+
+  @override
+  String get labVisitAdvanced => 'Дополнительные сведения';
+
+  @override
+  String get labVisitSave => 'Сохранить';
+
+  @override
+  String get labVisitFromExample =>
+      'Введённые результаты сохранятся на устройстве в вашей истории анализов.';
+
+  @override
+  String get labVisitDefaultProfile => 'Мой профиль';
+
+  @override
+  String get labVisitManualHint => 'Перепишите значения из бланка';
+
+  @override
+  String get labVisitValue => 'Значение';
+
+  @override
+  String get labVisitUnit => 'Единица измерения';
+
+  @override
+  String get labVisitIndicatorHint => 'Начните вводить название';
+
+  @override
+  String get labVisitUnitHint => 'Например, ммоль/л';
 }

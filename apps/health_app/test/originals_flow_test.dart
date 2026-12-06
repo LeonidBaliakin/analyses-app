@@ -23,9 +23,10 @@ final fixture = Uint8List.fromList(
 class MemoryOriginals implements OriginalRepository {
   OriginalDocument? original;
   bool failAfterCommit = false;
-  int inserts = 0;
+  int inserts = 0, attempts = 0;
   @override
   Future<void> importOriginal(OriginalDocument o, Uint8List bytes) async {
+    attempts++;
     o.verify(bytes);
     if (original == null) {
       original = o;
@@ -118,6 +119,31 @@ SelectedAttachment selection() => SelectedAttachment(
 );
 
 void main() {
+  test('analysis import reuses an original after an interrupted import and restart', () async {
+    final repo = MemoryOriginals()..failAfterCommit = true;
+    final first = model(repo, FakeDocuments());
+    addTearDown(first.dispose);
+    expect(
+      await first.importAnalysis('first.pdf', fixture, AttachmentSource.camera),
+      isFalse,
+    );
+    final stored = repo.original;
+    final restarted = model(repo, FakeDocuments());
+    addTearDown(restarted.dispose);
+    expect(
+      await restarted.importAnalysis(
+        'same-report.pdf',
+        fixture,
+        AttachmentSource.files,
+      ),
+      isTrue,
+    );
+    expect(restarted.originals.single, same(stored));
+    expect(restarted.originals.single.importSource, 'camera');
+    expect(repo.attempts, 1);
+    expect(repo.inserts, 1);
+  });
+
   test(
     'a different cloud connection cannot inherit a previous ready receipt',
     () async {

@@ -2,6 +2,29 @@ import 'package:medical_domain/medical_domain.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('explicit reference bounds preserve precision and qualifiers', () {
+    final range = LabReferenceRange.parse(
+      '0,0000000000000001 – 1,00000000000000001',
+    )!;
+    expect(
+      range.positionOf(
+        const SourceValue('1,00000000000000002', ResultValueKind.numeric),
+      ),
+      ReferencePosition.above,
+    );
+    expect(
+      LabReferenceRange.parse('< 4.2')!
+          .positionOf(const SourceValue('4,20', ResultValueKind.numeric)),
+      ReferencePosition.above,
+    );
+    expect(
+      range.positionOf(const SourceValue('<1', ResultValueKind.comparison)),
+      isNull,
+    );
+    expect(LabReferenceRange.parse('3–4 fasting / 5–6 after meals'), isNull);
+    expect(LabReferenceRange.parse('2–1'), isNull);
+  });
+
   test('source precision, separator and operator are retained', () {
     for (final (raw, kind) in [
       ('0,0100', ResultValueKind.numeric),

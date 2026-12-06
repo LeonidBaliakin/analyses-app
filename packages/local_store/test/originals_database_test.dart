@@ -19,9 +19,11 @@ void main() {
   OriginalDocument original({
     String profile = 'p',
     String name = '../../source.pdf',
+    String id = 'o',
+    String document = 'd',
   }) => OriginalDocument(
-    documentId: 'd',
-    originalId: 'o',
+    documentId: document,
+    originalId: id,
     profileId: profile,
     fileName: name,
     mime: 'application/pdf',
@@ -45,6 +47,46 @@ void main() {
   tearDown(() async {
     await db.close();
     directory.deleteSync(recursive: true);
+  });
+  test('first attachment and owner roll back together and concurrent retry reuses bytes', () async {
+    const owner = MedicalProfile(id: 'first', name: 'Synthetic owner');
+    final incoming = original(profile: owner.id);
+    await expectLater(
+      db.importAnalysisOriginal(incoming, Uint8List(1), owner),
+      throwsA(isA<OriginalFailure>()),
+    );
+    expect(await db.read(owner.id), isEmpty);
+    await db.customStatement(
+      "CREATE TRIGGER fail_first_original BEFORE INSERT ON originals BEGIN SELECT RAISE(ABORT,'synthetic failure'); END",
+    );
+    await expectLater(
+      db.importAnalysisOriginal(incoming, bytes, owner),
+      throwsA(isA<Exception>()),
+    );
+    expect(await db.read(owner.id), isEmpty);
+    expect(await db.history(owner.id, owner.id), isEmpty);
+    expect(await db.listOriginals(owner.id), isEmpty);
+    expect(
+      await db
+          .customSelect("SELECT * FROM outbox WHERE profile_id = 'first'")
+          .get(),
+      isEmpty,
+    );
+    await db.customStatement('DROP TRIGGER fail_first_original');
+    final saved = await Future.wait([
+      db.importAnalysisOriginal(incoming, bytes, owner),
+      db.importAnalysisOriginal(
+        original(profile: owner.id, id: 'other', document: 'other-doc'),
+        bytes,
+        owner.copyWith(name: 'Different UI language'),
+      ),
+    ]);
+    expect(saved.map((item) => item.originalId).toSet(), {'o'});
+    final entry = (await db.read(owner.id)).single;
+    expect(entry.revision, 1);
+    expect((entry.record as MedicalProfile).name, owner.name);
+    expect(await db.readOriginal(owner.id, saved.first.originalId), bytes);
+    expect(await db.listOriginals(owner.id), hasLength(1));
   });
   test(
     'original survives restart; replay does not duplicate or change bytes',

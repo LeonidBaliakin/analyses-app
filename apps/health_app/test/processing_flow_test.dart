@@ -165,6 +165,59 @@ void main() {
   ProcessingDraft dated(ProcessingDraft d) => d.edited([
     d.rows.single.edit({...d.rows.single.review, 'date': '2026-11-25'}),
   ]);
+  test(
+    'manual review keeps original provenance and does not call OCR',
+    () async {
+      await vm.open(original);
+      await vm.startManual();
+      final draft = vm.draft!;
+      expect(draft.originalId, original.originalId);
+      expect(draft.rows.single.source, isEmpty);
+      expect(local.calls + remote.calls, 0);
+      final edited = draft.edited([
+        draft.rows.single.edit({
+          ...draft.rows.single.review,
+          'name': 'Synthetic assay',
+          'date': '2026-12-01',
+          'value': '4,20',
+          'laboratory': 'Synthetic lab',
+        }),
+      ]);
+      expect(await vm.confirm(edited), isTrue);
+      final lab = (await db.read('p'))
+          .map((entry) => entry.record)
+          .whereType<LabResult>()
+          .single;
+      expect(lab.documentSource?.originalId, original.originalId);
+      expect(lab.value.raw, '4,20');
+      await expectLater(
+        db.removeUnusedOriginal('p', 'o'),
+        throwsA(isA<OriginalFailure>()),
+      );
+      expect(await db.readOriginal('p', 'o'), bytes);
+    },
+  );
+
+  test(
+    'deleting unused original is idempotent and is scoped to the profile',
+    () async {
+      await db.removeUnusedOriginal('other', 'o');
+      expect(await db.readOriginal('p', 'o'), bytes);
+      await db.removeUnusedOriginal('p', 'o');
+      await db.removeUnusedOriginal('p', 'o');
+      expect(await db.listOriginals('p'), isEmpty);
+      await expectLater(
+        db.setOriginalCloudState(
+          'p',
+          'o',
+          OriginalCloudState.pending,
+          destinationId: 'synthetic-target',
+        ),
+        throwsA(isA<OriginalFailure>()),
+      );
+    },
+  );
+
   test('explicit modes share draft/normalization; unavailable local never contacts server', () async {
     local.runtime = null;
     await vm.start(ProcessingMode.local);

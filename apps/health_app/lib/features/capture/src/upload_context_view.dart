@@ -13,14 +13,25 @@ import 'visit_reason_picker.dart';
 class UploadContextScope extends InheritedWidget {
   const UploadContextScope({
     required this.create,
+    this.openOriginal,
+    this.reviewOriginal,
     required super.child,
     super.key,
   });
-  final Future<UploadContextViewModel?> Function(SelectedAttachment) create;
+  final Future<UploadContextViewModel?> Function(
+    SelectedAttachment,
+    AttachmentSource,
+  )
+  create;
+  final Future<void> Function(BuildContext, String)? openOriginal;
+  final Future<void> Function(BuildContext, String)? reviewOriginal;
   static UploadContextScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<UploadContextScope>();
   @override
-  bool updateShouldNotify(UploadContextScope old) => create != old.create;
+  bool updateShouldNotify(UploadContextScope old) =>
+      create != old.create ||
+      openOriginal != old.openOriginal ||
+      reviewOriginal != old.reviewOriginal;
 }
 
 Future<void> showUploadContext(
@@ -33,11 +44,16 @@ Future<void> showUploadContext(
     if (disposeOnClose) model.dispose();
     return;
   }
+  final scope = model.isDemo ? null : UploadContextScope.maybeOf(context);
   try {
     await showReferenceSheet(
       context,
       AppLocalizations.of(context).uploadContextTitle,
-      UploadContextForm(model: model),
+      UploadContextForm(
+        model: model,
+        openOriginal: scope?.openOriginal,
+        reviewOriginal: scope?.reviewOriginal,
+      ),
       beforeClose: () async {
         if (model.confirming || model.loading) return false;
         return model.draft.confirmed || await model.saveDraft();
@@ -49,8 +65,15 @@ Future<void> showUploadContext(
 }
 
 class UploadContextForm extends StatefulWidget {
-  const UploadContextForm({required this.model, super.key});
+  const UploadContextForm({
+    required this.model,
+    this.openOriginal,
+    this.reviewOriginal,
+    super.key,
+  });
   final UploadContextViewModel model;
+  final Future<void> Function(BuildContext, String)? openOriginal;
+  final Future<void> Function(BuildContext, String)? reviewOriginal;
   @override
   State<UploadContextForm> createState() => _UploadContextFormState();
 }
@@ -148,6 +171,26 @@ class _UploadContextFormState extends State<UploadContextForm> {
             style: TextStyle(fontSize: 12, color: p.muted),
           ),
           if (m.loading) const LinearProgressIndicator(),
+          if (widget.openOriginal != null || widget.reviewOriginal != null)
+            Wrap(
+              spacing: 8,
+              children: [
+                if (widget.openOriginal case final open?)
+                  OutlinedButton(
+                    onPressed: m.loading || m.confirming
+                        ? null
+                        : () => open(context, d.selectionId),
+                    child: Text(l.originalsPreview),
+                  ),
+                if (widget.reviewOriginal case final review?)
+                  OutlinedButton(
+                    onPressed: m.loading || m.confirming
+                        ? null
+                        : () => review(context, d.selectionId),
+                    child: Text(l.uploadNeedsReview),
+                  ),
+              ],
+            ),
           _input(
             context,
             UploadContextField.sampleDate,

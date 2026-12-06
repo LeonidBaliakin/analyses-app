@@ -4,16 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../presentation/demo_catalog.dart';
 import '../../../../presentation/result_actions.dart';
-import '../view_models/result_explanation.dart';
-import '../view_models/result_presentation.dart';
 
 class ResultActionsView extends StatelessWidget {
-  const ResultActionsView({
-    required this.catalog,
-    required this.result,
-    super.key,
-  });
-  final DemoCatalog catalog;
+  const ResultActionsView({required this.result, super.key});
   final DemoResult result;
   @override
   Widget build(BuildContext context) {
@@ -22,10 +15,9 @@ class ResultActionsView extends StatelessWidget {
         p = OrangePalette.of(context);
     final tests = actions?.inTests(result.id) ?? false,
         doctors = actions?.inDoctors(result.id) ?? false;
-    final specialties = demoResultSpecialties(catalog, result.id);
     Widget action({
       required String title,
-      required String subtitle,
+      String? subtitle,
       required IconData icon,
       required bool selected,
       required VoidCallback? onPressed,
@@ -51,11 +43,13 @@ class ResultActionsView extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: TextStyle(fontSize: 11, color: p.secondary),
-                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 11, color: p.secondary),
+                  ),
+                ],
               ],
             ),
           ),
@@ -75,36 +69,24 @@ class ResultActionsView extends StatelessWidget {
               : () => actions.toggleTest(result.id),
         ),
         const SizedBox(height: 8),
-        action(
-          title: doctors ? l.resultUIInDoctorSearch : l.resultUIInterpretedBy,
-          subtitle: specialties
-              .map((s) => resultSpecialtyLabel(l, s))
-              .take(2)
-              .join(', '),
-          icon: Icons.medical_services_outlined,
+        Semantics(
           selected: doctors,
-          onPressed: actions == null
-              ? null
-              : () => actions.toggleDoctor(result.id),
+          child: action(
+            title: doctors ? l.resultQuestionSaved : l.resultQuestion,
+            icon: Icons.question_answer_outlined,
+            selected: doctors,
+            onPressed: actions == null
+                ? null
+                : () => actions.toggleDoctor(result.id),
+          ),
         ),
-        if (tests || doctors)
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              if (tests)
-                TextButton(
-                  onPressed: actions?.findLabs,
-                  child: Text(l.resultUIFindLabs),
-                ),
-              if (doctors)
-                TextButton(
-                  onPressed: actions == null
-                      ? null
-                      : () => actions.findDoctors(specialties),
-                  child: Text(l.resultUIFindDoctors),
-                ),
-            ],
+        if (tests)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: actions?.findLabs,
+              child: Text(l.resultUIFindLabs),
+            ),
           ),
       ],
     );

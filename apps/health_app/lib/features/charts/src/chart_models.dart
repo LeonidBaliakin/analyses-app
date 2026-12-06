@@ -2,10 +2,17 @@ import 'package:medical_domain/medical_domain.dart';
 
 /// Prepared presentation values. No inference of units, identity or references.
 final class TrendPoint {
-  const TrendPoint(this.date, this.value, this.raw, {this.detail = ''});
+  const TrendPoint(
+    this.date,
+    this.value,
+    this.raw, {
+    this.detail = '',
+    this.position,
+  });
   final CalendarDate date;
   final double value;
   final String raw, detail;
+  final ReferencePosition? position;
 }
 
 enum ContextKind { medication, illness, hospitalization, weight, travel }

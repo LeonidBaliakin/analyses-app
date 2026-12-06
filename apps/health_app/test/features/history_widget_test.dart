@@ -62,6 +62,58 @@ Widget app(
 );
 
 void main() {
+  test('same-day visits stay separate and selected filters restore', () {
+    final day = CalendarDate(2026, 12, 2);
+    final data = HistoryData(
+      rows: [
+        HistoryRow(
+          id: 'indicator',
+          name: 'Synthetic',
+          group: 'Example',
+          points: [
+            HistoryPoint(
+              date: day,
+              visitId: 'morning',
+              visitMinuteOfDay: 480,
+              value: '2.1',
+            ),
+            HistoryPoint(
+              date: day,
+              visitId: 'evening',
+              visitMinuteOfDay: 1080,
+              value: '4.2',
+            ),
+          ],
+        ),
+      ],
+    );
+    List<String>? preferences;
+    final original = HistoryViewModel(
+      data,
+      today: day,
+      savePreferences: (saved) => preferences = saved,
+    );
+    expect(original.visits.map(historyVisitTime), ['08:00', '18:00']);
+    original.selectPeriod(HistoryPeriod.latest);
+    original.select('indicator');
+    original.toggleEvents();
+    original.setManualRotation('portrait');
+    final restored = HistoryViewModel(
+      data,
+      today: day,
+      preferences: preferences,
+    );
+    expect(restored.visits.single.id, 'evening');
+    expect(restored.selected, {'indicator'});
+    expect(restored.showEvents, isTrue);
+    expect(restored.manualRotation, 'portrait');
+    expect(restored.printSnapshot().rows.single.points.single.value, '4.2');
+    original.selectPeriod(HistoryPeriod.recent);
+    expect(original.printSnapshot().visits, hasLength(2));
+    addTearDown(original.dispose);
+    addTearDown(restored.dispose);
+  });
+
   testWidgets('direct history link returns to summary', (tester) async {
     await navigation.launch(tester, initialLocation: '/history');
     await tester.tap(find.byTooltip('Close'));

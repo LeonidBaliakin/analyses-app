@@ -17,12 +17,16 @@ class AnalysisHistoryView extends StatefulWidget {
     this.onExport,
     this.onCopy,
     this.onShare,
+    this.onShareReport,
+    this.onAddAnalysis,
     this.exporting = false,
     super.key,
   });
   final HistoryViewModel model;
   final VoidCallback? onClose, onExport, onCopy, onShare;
   final ValueChanged<HistoryRow>? onOpenRow;
+  final VoidCallback? onAddAnalysis;
+  final ValueChanged<HistoryPrintSnapshot>? onShareReport;
   final bool exporting;
   @override
   State<AnalysisHistoryView> createState() => _AnalysisHistoryViewState();
@@ -54,18 +58,23 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final orientation = MediaQuery.orientationOf(context);
-    if (_physicalOrientation != null && _physicalOrientation != orientation) {
+    if (_physicalOrientation == null) {
+      _rotated = widget.model.manualRotation == orientation.name;
+    } else if (_physicalOrientation != orientation) {
       _rotated = false;
+      widget.model.setManualRotation('auto');
     }
     _physicalOrientation = orientation;
-    if (!_positioned) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _horizontal.hasClients) {
-          _horizontal.jumpTo(_horizontal.position.maxScrollExtent);
-          _positioned = true;
-        }
-      });
-    }
+    _positionWhenReady();
+  }
+
+  void _positionWhenReady() {
+    if (_positioned) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_horizontal.hasClients || _positioned) return;
+      _horizontal.jumpTo(_horizontal.position.maxScrollExtent);
+      _positioned = true;
+    });
   }
 
   void _syncDates() {
@@ -91,28 +100,15 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
     super.dispose();
   }
 
-  void _pan(double direction) {
-    if (_horizontal.hasClients) {
-      _horizontal.animateTo(
-        (_horizontal.offset + direction * 240).clamp(
-          0,
-          _horizontal.position.maxScrollExtent,
-        ),
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.model,
     builder: (context, _) => UnobstructedPane(
       child: LayoutBuilder(
         builder: (context, constraints) => RotatedBox(
-          quarterTurns: _rotated ? 1 : 0,
+          quarterTurns: _rotated
+              ? (_physicalOrientation == Orientation.landscape ? -1 : 1)
+              : 0,
           child: _content(context),
         ),
       ),
@@ -216,7 +212,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                   children: [
                     Expanded(
                       child: Text(
-                        compact ? l.historyShort : l.analysisHistory,
+                        l.historyDynamics,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -237,12 +233,12 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                         _syncDates();
                       }),
                     _period(context, compact),
-                    action(
-                      Icons.screen_rotation_outlined,
-                      l.historyRotate,
-                      () => setState(() => _rotated = !_rotated),
-                      key: const Key('history-rotate'),
-                    ),
+                    action(Icons.screen_rotation_outlined, l.historyRotate, () {
+                      setState(() => _rotated = !_rotated);
+                      m.setManualRotation(
+                        _rotated ? _physicalOrientation!.name : 'auto',
+                      );
+                    }, key: const Key('history-rotate')),
                     action(Icons.close, l.close, widget.onClose),
                   ],
                 ),
@@ -276,44 +272,59 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                     ],
                   ),
                 ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(0, 4, 8, 4),
-                child: InkWell(
-                  onTap: m.toggleEvents,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: p.accentSoft.withValues(alpha: .5),
-                      border: Border.all(color: p.line),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          m.showEvents
-                              ? Icons.arrow_drop_down
-                              : Icons.arrow_right,
-                          size: 15,
-                          color: p.accent,
-                        ),
-                        Expanded(
-                          child: Text(
-                            '${l.historyPeriodEvents} · ${m.events.length}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              height: 1.25,
-                              fontWeight: FontWeight.w700,
+              if (_datesOpen)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    onPressed: () {
+                      if (m.invalidPeriod) {
+                        _syncDates();
+                        m.dismissPeriodError();
+                      }
+                      setState(() => _datesOpen = false);
+                    },
+                    child: Text(l.historyFilterClose),
+                  ),
+                ),
+              if (m.dates.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 4, 8, 4),
+                  child: InkWell(
+                    onTap: m.toggleEvents,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: p.accentSoft.withValues(alpha: .5),
+                        border: Border.all(color: p.line),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            m.showEvents
+                                ? Icons.arrow_drop_down
+                                : Icons.arrow_right,
+                            size: 15,
+                            color: p.accent,
+                          ),
+                          Expanded(
+                            child: Text(
+                              '${l.historyPeriodEvents} · ${m.events.length}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                height: 1.25,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
               Expanded(
                 child: Stack(
                   children: [
@@ -333,7 +344,30 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                             ),
                             Expanded(
                               child: m.rows.isEmpty
-                                  ? Center(child: Text(l.historyEmpty))
+                                  ? Center(
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(12),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              m.allDates.isEmpty
+                                                  ? l.historyNoVisits
+                                                  : m.dates.isEmpty
+                                                  ? l.historyNoVisitsInPeriod
+                                                  : l.historyEmpty,
+                                              textAlign: TextAlign.center,
+                                            ),
+                                            if (m.allDates.isEmpty &&
+                                                widget.onAddAnalysis != null)
+                                              TextButton(
+                                                onPressed: widget.onAddAnalysis,
+                                                child: Text(l.addAnalysis),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    )
                                   : _table(
                                       context,
                                       Size(c.maxWidth, c.maxHeight),
@@ -409,17 +443,13 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                       ),
                     ),
                     const Spacer(),
-                    action(
-                      Icons.arrow_back,
-                      l.historyScrollBack,
-                      () => _pan(-1),
-                    ),
-                    action(
-                      Icons.arrow_forward,
-                      l.historyScrollForward,
-                      () => _pan(1),
-                    ),
-                    const Spacer(),
+                    if (widget.onShareReport != null)
+                      action(
+                        Icons.qr_code_2,
+                        l.historyShareReport,
+                        () =>
+                            widget.onShareReport!(widget.model.printSnapshot()),
+                      ),
                     if (widget.onExport != null || widget.onShare != null)
                       PopupMenuButton<int>(
                         key: const Key('history-export'),
@@ -438,10 +468,11 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                             value: 0,
                             child: Text(l.historySavePdf),
                           ),
-                          PopupMenuItem(
-                            value: 1,
-                            child: Text(l.historySharePdf),
-                          ),
+                          if (widget.onShare != null)
+                            PopupMenuItem(
+                              value: 1,
+                              child: Text(l.historySharePdf),
+                            ),
                         ],
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
@@ -606,7 +637,8 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
     final nameWidth = viewport.width <= 760
         ? (viewport.width < 360 ? 150.0 : 166.0)
         : 230.0;
-    final dates = m.dates, rows = m.rows;
+    _positionWhenReady();
+    final visits = m.visits, rows = m.rows;
     final lines = <(String, HistoryRow?)>[
       for (final group in m.groups)
         if (rows.any((r) => r.group == group)) ...[
@@ -650,7 +682,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                             1,
                             (count, point) => math.max(
                               count,
-                              m.points(line.$2!, point.date).length,
+                              m.visitPoints(line.$2!, point.visit).length,
                             ),
                           ) +
                       8,
@@ -669,9 +701,9 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
               ),
     ];
     final widths = [
-      for (final date in dates)
+      for (final visit in visits)
         rows
-                .expand((r) => m.points(r, date))
+                .expand((r) => m.visitPoints(r, visit))
                 .any((v) => v.source.toLowerCase().contains('см-клиника'))
             ? 85.0 * (scale.scale(12) / 12)
             : (viewport.width < 410 ? 66.0 : 68.0) * (scale.scale(12) / 12),
@@ -729,7 +761,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
     }
 
     Widget value(int i, int j) {
-      final row = lines[i].$2, date = dates[j];
+      final row = lines[i].$2, visit = visits[j];
       if (row == null) {
         return cell(
           const SizedBox.shrink(),
@@ -738,7 +770,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
           color: p.accentSoft,
         );
       }
-      final points = m.points(row, date),
+      final points = m.visitPoints(row, visit),
           high = points.any((p) => p.status == 'high'),
           low = points.any((p) => p.status == 'low');
       final content = points
@@ -753,7 +785,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
           .join('\n');
       return cell(
         Semantics(
-          label: '${row.name} · $date',
+          label: '${row.name} · ${visit.date}',
           child: Tooltip(
             message: points
                 .map((v) => '${v.value} ${v.unit}\n${v.reference}\n${v.source}')
@@ -770,7 +802,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                     : content.isEmpty
                     ? p.muted
                     : p.ink,
-                fontWeight: high || low || j == dates.length - 1
+                fontWeight: high || low || j == visits.length - 1
                     ? FontWeight.w700
                     : FontWeight.w500,
               ),
@@ -784,7 +816,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
             ? p.redSoft.withValues(alpha: .55)
             : low
             ? p.blueSoft.withValues(alpha: .55)
-            : j == dates.length - 1
+            : j == visits.length - 1
             ? p.accentSoft.withValues(alpha: .35)
             : p.card,
       );
@@ -832,14 +864,14 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                 children: [
                   Row(
                     children: [
-                      for (var j = 0; j < dates.length; j++)
+                      for (var j = 0; j < visits.length; j++)
                         cell(
                           Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
                                 DateFormat('dd.MM.yy')
-                                    .format(historyDate(dates[j])),
+                                    .format(historyDate(visits[j].date)),
                                 maxLines: 1,
                                 softWrap: false,
                                 overflow: TextOverflow.ellipsis,
@@ -851,9 +883,11 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                               ),
                               Text(
                                 rows
-                                    .expand((r) => m.points(r, dates[j]))
+                                    .expand((r) => m.visitPoints(r, visits[j]))
                                     .map((p) => p.source)
                                     .toSet()
+                                    .followedBy([historyVisitTime(visits[j])])
+                                    .where((v) => v.isNotEmpty)
                                     .join(' · ')
                                     .toUpperCase(),
                                 maxLines: 1,
@@ -882,7 +916,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                       itemCount: lines.length,
                       itemBuilder: (_, i) => Row(
                         children: [
-                          for (var j = 0; j < dates.length; j++) value(i, j),
+                          for (var j = 0; j < visits.length; j++) value(i, j),
                         ],
                       ),
                     ),

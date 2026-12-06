@@ -10,6 +10,8 @@ import '../../../results/results.dart';
 import '../../../profile/profile.dart';
 import '../view_models/summary_view_model.dart';
 import '../view_models/summary_search.dart';
+import '../view_models/home_dashboard_data.dart';
+import 'home_previews.dart';
 
 class SummaryPage extends StatefulWidget {
   const SummaryPage({
@@ -21,9 +23,15 @@ class SummaryPage extends StatefulWidget {
     this.initialVisibleSystems,
     this.saveVisibleSystems,
     this.onOpenSearchResult,
+    this.compactHome = false,
+    this.previewFormat,
+    this.onPreviewFormat,
     super.key,
   });
   final DemoCatalog catalog;
+  final bool compactHome;
+  final HomePreview? previewFormat;
+  final ValueChanged<HomePreview>? onPreviewFormat;
   final Iterable<int>? initialVisibleSystems;
   final Future<bool> Function(Set<int>)? saveVisibleSystems;
   final ValueChanged<String>? onOpenSearchResult;
@@ -53,66 +61,101 @@ class _SummaryPageState extends State<SummaryPage> {
         d = widget.catalog;
     return ListenableBuilder(
       listenable: model,
-      builder: (context, _) => DemoPage(
+      builder: (context, _) => ReferencePage(
+        showDemoNotice: !widget.compactHome,
         children: [
-          LayoutBuilder(
-            builder: (context, c) {
-              final singleColumn =
-                  c.maxWidth < 300 ||
-                  MediaQuery.textScalerOf(context).scale(14) > 19;
-              final cards = [
-                _LatestVisit(
-                  catalog: d,
-                  width: singleColumn
-                      ? c.maxWidth - 22
-                      : (c.maxWidth - 10) / 2 - 22,
-                ),
-                _VisitEvents(catalog: d, onAddEvent: widget.onAddEvent),
-              ];
-              if (singleColumn) {
-                return Column(
-                  children: [cards[0], const SizedBox(height: 10), cards[1]],
+          if (!widget.compactHome)
+            LayoutBuilder(
+              builder: (context, c) {
+                final singleColumn =
+                    c.maxWidth < 300 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 19;
+                final cards = [
+                  _LatestVisit(
+                    catalog: d,
+                    width: singleColumn
+                        ? c.maxWidth - 22
+                        : (c.maxWidth - 10) / 2 - 22,
+                  ),
+                  _VisitEvents(catalog: d, onAddEvent: widget.onAddEvent),
+                ];
+                if (singleColumn) {
+                  return Column(
+                    children: [cards[0], const SizedBox(height: 10), cards[1]],
+                  );
+                }
+                return IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: cards[0]),
+                      const SizedBox(width: 10),
+                      Expanded(child: cards[1]),
+                    ],
+                  ),
                 );
-              }
-              return IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: cards[0]),
-                    const SizedBox(width: 10),
-                    Expanded(child: cards[1]),
-                  ],
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 16),
+              },
+            ),
+          if (!widget.compactHome) const SizedBox(height: 16),
           SpotlightAnchor(
             id: 'analysis-history',
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                key: const Key('open-analysis-history'),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: p.accentSoft,
-                  foregroundColor: p.accent,
-                  minimumSize: const Size(0, 44),
-                ),
-                onPressed: widget.onOpenHistory,
-                icon: const Icon(Icons.table_chart_outlined, size: 17),
-                label: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(child: Text(l.analysisHistory)),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.chevron_right, size: 14),
-                  ],
-                ),
-              ),
-            ),
+            child: widget.compactHome
+                ? _HomeHistoryCard(catalog: d, onOpen: widget.onOpenHistory)
+                : Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      key: const Key('open-analysis-history'),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: p.accentSoft,
+                        foregroundColor: p.accent,
+                        minimumSize: const Size(0, 44),
+                      ),
+                      onPressed: widget.onOpenHistory,
+                      icon: const Icon(Icons.table_chart_outlined, size: 17),
+                      label: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(child: Text(l.analysisHistory)),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.chevron_right, size: 14),
+                        ],
+                      ),
+                    ),
+                  ),
           ),
           const SizedBox(height: 24),
-          SectionHeading(l.systemsHeading),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            runSpacing: 4,
+            children: [
+              SectionHeading(l.systemsHeading),
+              if (widget.previewFormat case final format?)
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 230),
+                  child: DropdownButton<HomePreview>(
+                    isExpanded: true,
+                    value: format,
+                    onChanged: (selected) {
+                      if (selected != null) {
+                        widget.onPreviewFormat?.call(selected);
+                      }
+                    },
+                    items: [
+                      for (final (value, label) in [
+                        (HomePreview.chart, l.homeChart),
+                        (HomePreview.comparison, l.homeTwoVisits),
+                      ])
+                        DropdownMenuItem(
+                          value: value,
+                          child: Text(label, overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
           const SizedBox(height: 8),
           TextField(
             key: const Key('system-search'),
@@ -225,6 +268,7 @@ class _SummaryPageState extends State<SummaryPage> {
                           query: model.query,
                           matches: _matches(system),
                           onOpenResult: widget.onOpenSearchResult,
+                          previewFormat: widget.previewFormat,
                           onTap: model.selecting
                               ? () => model.togglePrintSystem(system.id)
                               : null,
@@ -744,6 +788,87 @@ class _SystemPickerCard extends StatelessWidget {
   }
 }
 
+Map<String, Widget> demoHomeCards(
+  DemoCatalog catalog,
+  VoidCallback openHistory,
+  VoidCallback addEvent,
+) => {
+  'latest': LayoutBuilder(
+    builder: (context, constraints) =>
+        _LatestVisit(catalog: catalog, width: constraints.maxWidth - 20),
+  ),
+  'events': _VisitEvents(catalog: catalog, onAddEvent: addEvent),
+  'history': _HomeHistoryCard(catalog: catalog, onOpen: openHistory),
+};
+
+class _HomeHistoryCard extends StatelessWidget {
+  const _HomeHistoryCard({required this.catalog, required this.onOpen});
+  final DemoCatalog catalog;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final p = OrangePalette.of(context);
+    final metrics = [
+      for (final id in ['0-1', '1-0'])
+        for (final result in catalog.results.where((r) => r.id == id))
+          if (result.points.length > 1) demoHomeMetric(result),
+    ];
+    return PaperCard(
+      padding: const EdgeInsets.all(11),
+      child: InkWell(
+        key: const Key('open-analysis-history'),
+        onTap: onOpen,
+        borderRadius: BorderRadius.circular(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.table_chart_outlined, color: p.accent),
+              title: Text(
+                l.historyDynamics,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+              subtitle: Text(
+                catalog.dates.isEmpty
+                    ? l.openTable
+                    : '${l.homeVisitCount(catalog.dates.length)} · ${catalog.dates.first} – ${catalog.dates.last}',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+            ),
+            if (metrics.isNotEmpty)
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final columns =
+                      constraints.maxWidth >= 260 &&
+                          MediaQuery.textScalerOf(context).scale(1) < 1.5
+                      ? 2
+                      : 1;
+                  final width =
+                      (constraints.maxWidth - (columns - 1) * 10) / columns;
+                  return Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      for (final metric in metrics)
+                        SizedBox(
+                          width: width,
+                          child: HomePreviewView(metric: metric),
+                        ),
+                    ],
+                  );
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _LatestVisit extends StatelessWidget {
   const _LatestVisit({required this.catalog, required this.width});
   final double width;
@@ -1033,11 +1158,13 @@ class _SystemTile extends StatelessWidget {
     this.query = '',
     this.matches = const [],
     this.onOpenResult,
+    this.previewFormat,
   });
   final VoidCallback? onTap;
   final String query;
   final List<DemoResult> matches;
   final ValueChanged<String>? onOpenResult;
+  final HomePreview? previewFormat;
   final DemoSystem system;
   final int section;
   final DemoCatalog catalog;
@@ -1048,6 +1175,12 @@ class _SystemTile extends StatelessWidget {
         .where((r) => r.status == 'high' || r.status == 'low')
         .length;
     final empty = system.results.isEmpty;
+    final withReadings = system.results.where(
+      (result) => result.current != null,
+    );
+    final highlight =
+        withReadings.where((result) => result.points.length > 1).firstOrNull ??
+        withReadings.firstOrNull;
     return ColorTile(
       title: systemTitle(context, system.id),
       subtitle: systemSubtitle(context, system.id),
@@ -1101,6 +1234,15 @@ class _SystemTile extends StatelessWidget {
                 ? p.redSoft
                 : p.greenSoft,
           ),
+          if (previewFormat case final format?)
+            if (highlight != null && matches.isEmpty) ...[
+              const SizedBox(height: 7),
+              HomePreviewView(
+                metric: demoHomeMetric(highlight),
+                format: format,
+                comparisonAt: 3,
+              ),
+            ],
           if (matches.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(

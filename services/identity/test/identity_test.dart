@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:identity_service/firebase_push.dart';
 import 'package:identity_service/identity_service.dart';
 import 'package:postgres/postgres.dart';
 import 'package:shelf/shelf.dart';
@@ -30,6 +31,8 @@ void main() {
     'postgresql://documents:${env['POSTGRES_PASSWORD']}@127.0.0.1:55438/identity_tests?sslmode=disable',
   );
   late IdentityService api;
+  final deliveries = <(String, String)>[];
+  var pushDelivery = PushDelivery.accepted;
   final mail = <String, String>{};
   const password = 'synthetic initial password';
   Future<Response> request(
@@ -103,9 +106,47 @@ void main() {
       serviceKey: 'test-service-key',
       mailKey: SecretKey(List.filled(32, 7)),
       passwords: const Passwords(iterations: 1000),
+      sendAndroidPush: (token, language) async {
+        deliveries.add((token, language));
+        return pushDelivery;
+      },
     );
     mail.clear();
+    deliveries.clear();
+    pushDelivery = PushDelivery.accepted;
   });
+  test(
+    'Android test push is session-scoped and duplicate requests send once',
+    () async {
+      final own = await register('push@example.test');
+      final other = await register('other@example.test');
+      final ownToken = own['token'] as String;
+      final otherToken = other['token'] as String;
+      const registration = 'synthetic_fcm_token:0123456789';
+      Future<Response> bind(String token) => request(
+        'android-push',
+        method: 'PUT',
+        token: token,
+        body: {'token': registration},
+      );
+      Future<Response> send(String token) =>
+          request('android-push/test', token: token, body: {'language': 'ru'});
+      expect((await bind(ownToken)).statusCode, 200);
+      expect((await bind(ownToken)).statusCode, 200);
+      expect((await bind(otherToken)).statusCode, 409);
+      expect((await send(otherToken)).statusCode, 409);
+      final attempts = await Future.wait([send(ownToken), send(ownToken)]);
+      expect(attempts.map((r) => r.statusCode).toList()..sort(), [202, 429]);
+      expect(deliveries, [(registration, 'ru')]);
+      await request('logout', token: ownToken, body: {});
+      expect((await send(ownToken)).statusCode, 401);
+      expect((await bind(otherToken)).statusCode, 200);
+      pushDelivery = PushDelivery.uncertain;
+      expect((await send(otherToken)).statusCode, 502);
+      expect((await send(otherToken)).statusCode, 429);
+      expect(deliveries, [(registration, 'ru'), (registration, 'ru')]);
+    },
+  );
   test('email verification, race/replay, no password or credential stored in plaintext', () async {
     final id = await challenge('synthetic@example.test');
     expect((await db.execute('SELECT count(*) FROM users')).single[0], 0);

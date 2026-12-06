@@ -1,12 +1,18 @@
 import 'package:flutter/foundation.dart';
 
 enum IntroductionStep {
-  profile,
-  reports,
-  summary,
-  laboratories,
-  specialists,
-  appointment,
+  reports('add-analysis'),
+  summary('analysis-history'),
+  dashboard('home-configure'),
+  diary('record-action-1'),
+  event('record-action-0'),
+  profile('profile-1'),
+  laboratories('lab-search'),
+  specialists('doctor-search'),
+  appointment('share-access');
+
+  const IntroductionStep(this.anchor);
+  final String anchor;
 }
 
 final class IntroductionViewModel extends ChangeNotifier {

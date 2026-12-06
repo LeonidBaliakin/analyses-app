@@ -50,7 +50,7 @@ final class ProcessingViewModel extends ChangeNotifier {
   }
 
   Future<bool> open(OriginalDocument o) async {
-    if (running && original?.originalId != o.originalId) {
+    if ((running || saving) && original?.originalId != o.originalId) {
       error = 'busy';
       _notify();
       return false;
@@ -216,6 +216,55 @@ final class ProcessingViewModel extends ChangeNotifier {
     } catch (_) {}
     await _refresh();
     _notify();
+  }
+
+  static const manualRuntime = 'manual-review-v1';
+
+  Future<void> startManual() async {
+    final source = original;
+    if (source == null || running || saving || draft != null) return;
+    saving = true;
+    error = null;
+    _notify();
+    try {
+      final job = jobs.firstWhere(
+        (job) => job.runtimeId == manualRuntime,
+        orElse: () => ProcessingJob(
+          id: newId(),
+          original: source,
+          mode: ProcessingMode.local,
+          terminologyReleaseId: terminology.active.id,
+          runtimeId: manualRuntime,
+        ),
+      );
+      await repository.createProcessingJob(job);
+      draft = await repository.storeGeneratedDraft(
+        ProcessingDraft(
+          jobId: job.id,
+          originalId: source.originalId,
+          documentId: source.documentId,
+          profileId: source.profileId,
+          originalSha256: source.sha256,
+          mode: job.mode,
+          terminologyReleaseId: job.terminologyReleaseId,
+          versions: const {'runtimeId': manualRuntime},
+          pages: const [],
+          rows: [
+            DraftRow(
+              id: 'manual-${job.id}',
+              source: const {},
+              review: {for (final field in draftFields) field: ''},
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      _error(e);
+    } finally {
+      saving = false;
+      await _refresh();
+      _notify();
+    }
   }
 
   Future<void> manualFromOcr(ProcessingJob job) async {

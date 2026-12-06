@@ -402,6 +402,36 @@ abstract class AppLocalizations {
   /// **'More'**
   String get moreEvents;
 
+  /// No description provided for @moreShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get moreShare;
+
+  /// No description provided for @moreEventEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get moreEventEntries;
+
+  /// No description provided for @labVisitRussianDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'DD.MM.YYYY'**
+  String get labVisitRussianDateHint;
+
+  /// No description provided for @homeOwnData.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to my data'**
+  String get homeOwnData;
+
+  /// No description provided for @homeVisitCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} visit} other{{count} visits}}'**
+  String homeVisitCount(int count);
+
   /// No description provided for @addEvent.
   ///
   /// In en, this message translates to:
@@ -2987,6 +3017,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Request failed. Check your connection and retry. If the operation already completed, try signing in.'**
   String get accountNetworkError;
+
+  /// No description provided for @accountPushTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a test notification'**
+  String get accountPushTest;
+
+  /// No description provided for @accountPushAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase accepted the test. Waiting for it to reach this device.'**
+  String get accountPushAccepted;
+
+  /// No description provided for @accountPushReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'This device received the test notification.'**
+  String get accountPushReceived;
+
+  /// No description provided for @accountPushPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications in Android settings and try again.'**
+  String get accountPushPermission;
+
+  /// No description provided for @accountPushUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase delivery could not be confirmed. Check your notifications before trying again.'**
+  String get accountPushUncertain;
+
+  /// No description provided for @accountPushRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'The notification registration expired. Try again in 30 seconds.'**
+  String get accountPushRetry;
+
+  /// No description provided for @accountPushRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many test requests. Try again later.'**
+  String get accountPushRateLimited;
+
+  /// No description provided for @accountPushUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Android push notifications are unavailable. Check your connection and try again.'**
+  String get accountPushUnavailable;
 
   /// No description provided for @cloudTitle.
   ///
@@ -6083,6 +6161,918 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count}/{total}'**
   String summaryPickerCountCompact(int count, int total);
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTitle;
+
+  /// No description provided for @homeClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get homeClassic;
+
+  /// No description provided for @homePersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'My dashboard'**
+  String get homePersonal;
+
+  /// No description provided for @homeWidgets.
+  ///
+  /// In en, this message translates to:
+  /// **'My widgets'**
+  String get homeWidgets;
+
+  /// No description provided for @homeConfigure.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get homeConfigure;
+
+  /// No description provided for @homeConfigureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add widgets'**
+  String get homeConfigureTitle;
+
+  /// No description provided for @homeOtherWidgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Other widgets'**
+  String get homeOtherWidgets;
+
+  /// No description provided for @homeWidgetsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets'**
+  String get homeWidgetsTab;
+
+  /// No description provided for @homeMetricsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicators'**
+  String get homeMetricsTab;
+
+  /// No description provided for @homeChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart'**
+  String get homeChart;
+
+  /// No description provided for @homeTwoVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Last two tests'**
+  String get homeTwoVisits;
+
+  /// No description provided for @homeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder'**
+  String get homeOrder;
+
+  /// No description provided for @homeOrderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a widget by its handle or use the arrow buttons.'**
+  String get homeOrderHint;
+
+  /// No description provided for @homeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get homeDone;
+
+  /// No description provided for @homeMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get homeMoveUp;
+
+  /// No description provided for @homeMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get homeMoveDown;
+
+  /// No description provided for @homeAddWidgetsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the indicators and systems you want to see on Home.'**
+  String get homeAddWidgetsHint;
+
+  /// No description provided for @homeSettingsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save Home settings. Try again.'**
+  String get homeSettingsError;
+
+  /// No description provided for @homeFirstAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first test'**
+  String get homeFirstAnalysis;
+
+  /// No description provided for @homeFirstAnalysisHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a photo or PDF, including a previous test. After a second test, you can see changes over time.'**
+  String get homeFirstAnalysisHint;
+
+  /// No description provided for @homeFillProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete profile'**
+  String get homeFillProfile;
+
+  /// No description provided for @homeProfileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex, age and height'**
+  String get homeProfileHint;
+
+  /// No description provided for @homeEventHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Illness, symptom or medication'**
+  String get homeEventHint;
+
+  /// No description provided for @homeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get homeMore;
+
+  /// No description provided for @homeProfileMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile menu'**
+  String get homeProfileMenu;
+
+  /// No description provided for @homeNoNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get homeNoNotifications;
+
+  /// No description provided for @homeExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand card'**
+  String get homeExpand;
+
+  /// No description provided for @homeCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse card'**
+  String get homeCollapse;
+
+  /// No description provided for @homeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How to use My dashboard'**
+  String get homeHelp;
+
+  /// No description provided for @homeGuideConfigure.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose widgets and indicators for Home. Each system can show a chart or compare its last two tests.'**
+  String get homeGuideConfigure;
+
+  /// No description provided for @homeGuideExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand a system card to see more indicators. Select its name to open details.'**
+  String get homeGuideExpand;
+
+  /// No description provided for @homeGuideOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Reorder to move the cards.'**
+  String get homeGuideOrder;
+
+  /// No description provided for @homeGuideEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'After your first entry, you can choose widgets for My dashboard.'**
+  String get homeGuideEmpty;
+
+  /// No description provided for @homeEmailImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Send by email'**
+  String get homeEmailImport;
+
+  /// No description provided for @homeEmailImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the sample address to try forwarding a test message.'**
+  String get homeEmailImportHint;
+
+  /// No description provided for @profilePartiallyFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially complete'**
+  String get profilePartiallyFilled;
+
+  /// No description provided for @profileNotFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete'**
+  String get profileNotFilled;
+
+  /// No description provided for @resultQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question for a doctor'**
+  String get resultQuestion;
+
+  /// No description provided for @resultQuestionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for the doctor'**
+  String get resultQuestionSaved;
+
+  /// No description provided for @directoryDoctorQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'My questions for the doctor'**
+  String get directoryDoctorQuestions;
+
+  /// No description provided for @uploadNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review needed'**
+  String get uploadNeedsReview;
+
+  /// No description provided for @homeConfigureFromSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize Home'**
+  String get homeConfigureFromSettings;
+
+  /// No description provided for @introductionExampleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'After a second test, you can compare the results. Open the example to see the table and charts.'**
+  String get introductionExampleBody;
+
+  /// No description provided for @introductionDiaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Record glucose, blood pressure and sleep. Repeated readings appear in the diary widget charts.'**
+  String get introductionDiaryBody;
+
+  /// No description provided for @introductionEventBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an illness, symptom or medication course to see what happened between tests.'**
+  String get introductionEventBody;
+
+  /// No description provided for @captureDictationConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser will request microphone access and may send the audio to its speech service. You can review and edit the transcript in the text field.'**
+  String get captureDictationConsent;
+
+  /// No description provided for @captureDictationActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser dictation is running.'**
+  String get captureDictationActive;
+
+  /// No description provided for @captureDictationStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop dictation'**
+  String get captureDictationStop;
+
+  /// No description provided for @captureDictationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation is unavailable. Check microphone access or type your story.'**
+  String get captureDictationFailed;
+
+  /// No description provided for @directoryOtherDoctors.
+  ///
+  /// In en, this message translates to:
+  /// **'Other doctors nearby'**
+  String get directoryOtherDoctors;
+
+  /// No description provided for @directoryBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Best balance'**
+  String get directoryBalanced;
+
+  /// No description provided for @directoryCheapest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price'**
+  String get directoryCheapest;
+
+  /// No description provided for @directorySoonest.
+  ///
+  /// In en, this message translates to:
+  /// **'Earliest appointment'**
+  String get directorySoonest;
+
+  /// No description provided for @directoryAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next appointment · {slot}'**
+  String directoryAppointment(String slot);
+
+  /// No description provided for @directoryCheckWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'check the clinic website'**
+  String get directoryCheckWebsite;
+
+  /// No description provided for @directoryBookWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Book on the clinic website'**
+  String get directoryBookWebsite;
+
+  /// No description provided for @directoryDemoBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'This example shows booking on the {clinic} website. The clinic, prices and times are for demonstration.'**
+  String directoryDemoBooking(String clinic);
+
+  /// No description provided for @homeTwoVisitsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'2 tests'**
+  String get homeTwoVisitsShort;
+
+  /// No description provided for @homeOnScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get homeOnScreen;
+
+  /// No description provided for @homeAboveRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Above reference'**
+  String get homeAboveRange;
+
+  /// No description provided for @homeBelowRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Below reference'**
+  String get homeBelowRange;
+
+  /// No description provided for @homeGuideSpecialWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the diary, events or history to add them to Home.'**
+  String get homeGuideSpecialWidget;
+
+  /// No description provided for @homeGuidePickMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by indicator name and select it.'**
+  String get homeGuidePickMetric;
+
+  /// No description provided for @homeGuideFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Try switching between a chart and the last two tests.'**
+  String get homeGuideFormat;
+
+  /// No description provided for @homeGuideVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Show to add a system card to Home.'**
+  String get homeGuideVisibility;
+
+  /// No description provided for @homeGuideSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Done to save the widgets.'**
+  String get homeGuideSave;
+
+  /// No description provided for @homeAllSystemIndicators.
+  ///
+  /// In en, this message translates to:
+  /// **'All system indicators'**
+  String get homeAllSystemIndicators;
+
+  /// No description provided for @homeGuideOpenMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Indicators to search for a test.'**
+  String get homeGuideOpenMetrics;
+
+  /// No description provided for @homeGuideMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an arrow or drag a card to move it. The new order saves immediately.'**
+  String get homeGuideMove;
+
+  /// No description provided for @homeSystolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic'**
+  String get homeSystolic;
+
+  /// No description provided for @homeDiastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Diastolic'**
+  String get homeDiastolic;
+
+  /// No description provided for @historyDynamics.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis trends'**
+  String get historyDynamics;
+
+  /// No description provided for @historyNoVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed results will appear here.'**
+  String get historyNoVisits;
+
+  /// No description provided for @historyNoVisitsInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits in this period. Choose another date range.'**
+  String get historyNoVisitsInPeriod;
+
+  /// No description provided for @historyShareReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Share analyses'**
+  String get historyShareReport;
+
+  /// No description provided for @historyFilterClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close date filters'**
+  String get historyFilterClose;
+
+  /// No description provided for @supportMeasurement.
+  ///
+  /// In en, this message translates to:
+  /// **'New measurement type'**
+  String get supportMeasurement;
+
+  /// No description provided for @supportSuggestMeasurement.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a measurement type'**
+  String get supportSuggestMeasurement;
+
+  /// No description provided for @supportDeleteData.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all my data'**
+  String get supportDeleteData;
+
+  /// No description provided for @supportDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare a request for support and include an email address for the reply.'**
+  String get supportDeleteBody;
+
+  /// No description provided for @supportDeleteTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Please delete all my data and tell me the outcome.'**
+  String get supportDeleteTemplate;
+
+  /// No description provided for @supportLocalDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'This form saves a draft on this device.'**
+  String get supportLocalDraft;
+
+  /// No description provided for @supportSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get supportSaveDraft;
+
+  /// No description provided for @supportDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved on this device.'**
+  String get supportDraftSaved;
+
+  /// No description provided for @supportDraftError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the draft. Copy your message and try again.'**
+  String get supportDraftError;
+
+  /// No description provided for @supportDraftLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the saved draft.'**
+  String get supportDraftLoadError;
+
+  /// No description provided for @supportReplyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply email'**
+  String get supportReplyEmail;
+
+  /// No description provided for @supportCheckEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the email address.'**
+  String get supportCheckEmail;
+
+  /// No description provided for @shareSendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get shareSendLink;
+
+  /// No description provided for @shareOpenExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Open sample report'**
+  String get shareOpenExample;
+
+  /// No description provided for @shareOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the sample. Copy the link to open it.'**
+  String get shareOpenFailed;
+
+  /// No description provided for @sharePublicSampleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The link opens a synthetic sample report.'**
+  String get sharePublicSampleNote;
+
+  /// No description provided for @accountLogoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of your account?'**
+  String get accountLogoutTitle;
+
+  /// No description provided for @accountLogoutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sign in again to use cloud features on this device.'**
+  String get accountLogoutBody;
+
+  /// No description provided for @demoLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo sign-in'**
+  String get demoLogin;
+
+  /// No description provided for @demoLoginExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a test phone number or email. Messages are not sent.'**
+  String get demoLoginExplanation;
+
+  /// No description provided for @demoLoginByPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'By phone'**
+  String get demoLoginByPhone;
+
+  /// No description provided for @demoLoginByEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'By email'**
+  String get demoLoginByEmail;
+
+  /// No description provided for @demoLoginGetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Get code'**
+  String get demoLoginGetCode;
+
+  /// No description provided for @demoLoginCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Test code: 123456.'**
+  String get demoLoginCodeHint;
+
+  /// No description provided for @demoLoginWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the code and try again.'**
+  String get demoLoginWrongCode;
+
+  /// No description provided for @demoLoginBadPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the phone number.'**
+  String get demoLoginBadPhone;
+
+  /// No description provided for @demoLoginEditContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Change contact'**
+  String get demoLoginEditContact;
+
+  /// No description provided for @demoLoginResendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Get code again'**
+  String get demoLoginResendCode;
+
+  /// No description provided for @demoLoginSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to the demo'**
+  String get demoLoginSignedIn;
+
+  /// No description provided for @demoLoginSharedPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to view the sample incoming access list.'**
+  String get demoLoginSharedPrompt;
+
+  /// No description provided for @labVisitSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Laboratory or clinic'**
+  String get labVisitSource;
+
+  /// No description provided for @labVisitAddIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Add indicator'**
+  String get labVisitAddIndicator;
+
+  /// No description provided for @labVisitRemoveIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove indicator'**
+  String get labVisitRemoveIndicator;
+
+  /// No description provided for @labVisitReferenceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference from the report'**
+  String get labVisitReferenceType;
+
+  /// No description provided for @labVisitReferenceBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower and upper bounds'**
+  String get labVisitReferenceBoth;
+
+  /// No description provided for @labVisitReferenceLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower bound only'**
+  String get labVisitReferenceLower;
+
+  /// No description provided for @labVisitReferenceUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'Upper bound only'**
+  String get labVisitReferenceUpper;
+
+  /// No description provided for @labVisitReferenceText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text or unavailable'**
+  String get labVisitReferenceText;
+
+  /// No description provided for @labVisitLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower bound'**
+  String get labVisitLower;
+
+  /// No description provided for @labVisitUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'Upper bound'**
+  String get labVisitUpper;
+
+  /// No description provided for @labVisitReferenceOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'The upper bound must be at least the lower bound.'**
+  String get labVisitReferenceOrder;
+
+  /// No description provided for @labVisitConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm results'**
+  String get labVisitConfirmTitle;
+
+  /// No description provided for @labVisitConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check values, units and reference ranges against the original before saving.'**
+  String get labVisitConfirmBody;
+
+  /// No description provided for @labVisitConfirmSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and save'**
+  String get labVisitConfirmSave;
+
+  /// No description provided for @labVisitDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this lab visit?'**
+  String get labVisitDeleteTitle;
+
+  /// No description provided for @labVisitDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All results from this visit will disappear from history and charts.'**
+  String get labVisitDeleteBody;
+
+  /// No description provided for @labVisitSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab visit saved'**
+  String get labVisitSaved;
+
+  /// No description provided for @diaryTrends.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement trends'**
+  String get diaryTrends;
+
+  /// No description provided for @homeEmailCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample address copied. Paste it into the To field when forwarding a test message.'**
+  String get homeEmailCopied;
+
+  /// No description provided for @demoLoginCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Test code'**
+  String get demoLoginCode;
+
+  /// No description provided for @originalsPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Open original'**
+  String get originalsPreview;
+
+  /// No description provided for @originalsRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this attachment?'**
+  String get originalsRemoveTitle;
+
+  /// No description provided for @originalsRemoveInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This attachment has a processing history or cloud copy.'**
+  String get originalsRemoveInUse;
+
+  /// No description provided for @originalsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment deleted'**
+  String get originalsRemoved;
+
+  /// No description provided for @demoLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get demoLogout;
+
+  /// No description provided for @labVisitTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time (optional)'**
+  String get labVisitTime;
+
+  /// No description provided for @labVisitTimeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter time as HH:MM.'**
+  String get labVisitTimeInvalid;
+
+  /// No description provided for @labVisitEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your uploaded lab reports will appear here.'**
+  String get labVisitEmpty;
+
+  /// No description provided for @labVisitManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage records'**
+  String get labVisitManage;
+
+  /// No description provided for @labVisitInputMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Added via'**
+  String get labVisitInputMethod;
+
+  /// No description provided for @labVisitFromManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual entry'**
+  String get labVisitFromManual;
+
+  /// No description provided for @labVisitFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab report'**
+  String get labVisitFromFile;
+
+  /// No description provided for @labVisitEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter results manually'**
+  String get labVisitEntryTitle;
+
+  /// No description provided for @labVisitSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get labVisitSourceLabel;
+
+  /// No description provided for @labVisitDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample date'**
+  String get labVisitDate;
+
+  /// No description provided for @labVisitIndicators.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicators'**
+  String get labVisitIndicators;
+
+  /// No description provided for @labVisitIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicator'**
+  String get labVisitIndicator;
+
+  /// No description provided for @labVisitAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional details'**
+  String get labVisitAdvanced;
+
+  /// No description provided for @labVisitSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get labVisitSave;
+
+  /// No description provided for @labVisitFromExample.
+  ///
+  /// In en, this message translates to:
+  /// **'The results you enter will be saved to your own history on this device.'**
+  String get labVisitFromExample;
+
+  /// No description provided for @labVisitDefaultProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get labVisitDefaultProfile;
+
+  /// No description provided for @labVisitManualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the values from the lab report'**
+  String get labVisitManualHint;
+
+  /// No description provided for @labVisitValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get labVisitValue;
+
+  /// No description provided for @labVisitUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit of measure'**
+  String get labVisitUnit;
+
+  /// No description provided for @labVisitIndicatorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start typing a name'**
+  String get labVisitIndicatorHint;
+
+  /// No description provided for @labVisitUnitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, mmol/L'**
+  String get labVisitUnitHint;
 }
 
 class _AppLocalizationsDelegate

@@ -35,6 +35,8 @@ Map<String, Object?> encodeRecord(HealthRecord r) => {
       'valueKind': r.value.kind.name,
       'date': r.date.toString(),
       'category': r.category.name,
+      'visitId': ?r.visitId,
+      'visitMinuteOfDay': ?r.visitMinuteOfDay,
       'unit': r.unit,
       'reference': r.reference,
       'laboratory': r.laboratory,
@@ -111,6 +113,8 @@ HealthRecord decodeRecord(Map<String, dynamic> j) {
       value: value(),
       date: date('date'),
       category: AnalysisCategory.values.byName(text('category')),
+      visitId: j['visitId'] as String?,
+      visitMinuteOfDay: j['visitMinuteOfDay'] as int?,
       coding: j['coding'] != null && j['format'] != 1
           ? _decodeCoding(j['coding'] as Map<String, dynamic>)
           : null,

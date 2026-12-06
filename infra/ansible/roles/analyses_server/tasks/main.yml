@@ -46,6 +46,21 @@
     path: "{{ analyses_root }}/.secrets"
     state: directory
     mode: '0700'
+- name: Install the Firebase key into the server secret directory
+  ansible.builtin.copy:
+    src: "{{ analyses_firebase_credentials_file }}"
+    dest: "{{ analyses_root }}/.secrets/fcm-service-account.json"
+    owner: '65532'
+    group: '65532'
+    mode: '0400'
+  when: analyses_firebase_credentials_file | length > 0
+  no_log: true
+- name: Copy the optional Firebase Compose configuration
+  ansible.builtin.copy:
+    src: "{{ analyses_source_root }}/infra/server/compose.firebase.yaml"
+    dest: "{{ analyses_root }}/compose.firebase.yaml"
+    mode: '0644'
+  when: analyses_firebase_credentials_file | length > 0
 - name: Copy only server build inputs
   ansible.builtin.copy:
     src: "{{ analyses_source_root }}/{{ item }}"
@@ -167,6 +182,7 @@
   community.docker.docker_compose_v2:
     project_src: "{{ analyses_root }}"
     project_name: "{{ analyses_project_name }}"
+    files: "{{ ['compose.yaml'] + (['compose.firebase.yaml'] if analyses_firebase_credentials_file | length > 0 else []) }}"
     state: present
     build: "{{ 'always' if server_source.changed else 'policy' }}"
     profiles: "{{ (['test-mail'] if analyses_smtp_host == 'mailpit' else []) + (['messengers'] if analyses_messengers_enabled | bool else []) + (['directory'] if analyses_directory_enabled | bool else []) }}"

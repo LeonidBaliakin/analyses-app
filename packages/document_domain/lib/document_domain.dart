@@ -86,6 +86,11 @@ abstract interface class OriginalRepository {
   });
 }
 
+/// Optional local capability for discarding an unused attachment.
+abstract interface class LocalOriginalRemoval implements OriginalRepository {
+  Future<void> removeUnusedOriginal(String profileId, String originalId);
+}
+
 abstract interface class DocumentsGateway {
   String get destinationId;
   Future<void> upload(OriginalDocument original, Uint8List bytes);

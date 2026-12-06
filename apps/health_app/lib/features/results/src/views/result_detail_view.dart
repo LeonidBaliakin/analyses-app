@@ -104,19 +104,14 @@ class _ResultDetailViewState extends State<ResultDetailView> {
                 children: [
                   Expanded(flex: 3, child: main),
                   const SizedBox(width: 18),
-                  Expanded(
-                    child: ResultActionsView(
-                      catalog: widget.catalog,
-                      result: result,
-                    ),
-                  ),
+                  Expanded(child: ResultActionsView(result: result)),
                 ],
               )
             else
               main,
             if (!widget.readOnly && !wide) ...[
               const SizedBox(height: 16),
-              ResultActionsView(catalog: widget.catalog, result: result),
+              ResultActionsView(result: result),
             ],
           ],
         );
@@ -159,24 +154,34 @@ class _ResultHistoryTable extends StatelessWidget {
               TableRow(
                 decoration: BoxDecoration(color: p.paper),
                 children: [
-                  for (final label in [
+                  for (final (index, label) in [
                     l.resultUIDate,
-                    '${l.resultUIValue}${unit.isEmpty ? '' : ', $unit'}',
+                    l.resultUIValue,
                     l.resultUIChange,
                     l.resultUILaboratory,
-                  ])
+                  ].indexed)
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         vertical: 8,
                         horizontal: 4,
                       ),
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: p.muted,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            label,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: p.muted,
+                            ),
+                          ),
+                          if (index == 1 && unit.isNotEmpty)
+                            Text(
+                              unit,
+                              style: TextStyle(fontSize: 10, color: p.muted),
+                            ),
+                        ],
                       ),
                     ),
                 ],

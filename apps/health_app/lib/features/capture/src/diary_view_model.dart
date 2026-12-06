@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:medical_domain/medical_domain.dart';
 
-enum DiaryKind { glucose, pressure, sleep }
+import 'diary_entries.dart';
 
-String diarySource(DiaryKind kind) => 'orange-of-health:diary:${kind.name}';
+export 'diary_entries.dart';
 
 final class DiaryViewModel extends ChangeNotifier {
   DiaryViewModel({
@@ -72,10 +72,13 @@ final class DiaryViewModel extends ChangeNotifier {
             throw const InvalidRecord('value');
           }
         }
+        final pressureId = kind == DiaryKind.pressure ? newId() : null;
         _pending = [
           for (final (i, value) in values.indexed)
             HomeMeasurement(
-              id: newId(),
+              id: pressureId == null
+                  ? newId()
+                  : pressureId + DiaryPressurePart.values[i].suffix,
               profileId: profileId,
               name: names[kind]![i],
               date: day,

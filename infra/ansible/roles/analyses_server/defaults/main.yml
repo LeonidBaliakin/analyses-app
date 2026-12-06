@@ -32,6 +32,7 @@ analyses_smtp_password: ""
 analyses_smtp_ssl: false
 analyses_smtp_allow_insecure: "{{ analyses_smtp_host == 'mailpit' }}"
 analyses_identity_secure_cookie: true
+analyses_firebase_credentials_file: ""
 
 # Simulation-only messenger scaffolding. Live adapters are not implemented.
 analyses_messengers_enabled: false

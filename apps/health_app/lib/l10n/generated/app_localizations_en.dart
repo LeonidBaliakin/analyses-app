@@ -175,6 +175,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreEvents => 'More';
 
   @override
+  String get moreShare => 'Share';
+
+  @override
+  String get moreEventEntries => 'Events';
+
+  @override
+  String get labVisitRussianDateHint => 'DD.MM.YYYY';
+
+  @override
+  String get homeOwnData => 'Back to my data';
+
+  @override
+  String homeVisitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visits',
+      one: '$count visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get addEvent => 'Add an event';
 
   @override
@@ -1588,6 +1611,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountNetworkError =>
       'Request failed. Check your connection and retry. If the operation already completed, try signing in.';
+
+  @override
+  String get accountPushTest => 'Send a test notification';
+
+  @override
+  String get accountPushAccepted =>
+      'Firebase accepted the test. Waiting for it to reach this device.';
+
+  @override
+  String get accountPushReceived =>
+      'This device received the test notification.';
+
+  @override
+  String get accountPushPermission =>
+      'Allow notifications in Android settings and try again.';
+
+  @override
+  String get accountPushUncertain =>
+      'Firebase delivery could not be confirmed. Check your notifications before trying again.';
+
+  @override
+  String get accountPushRetry =>
+      'The notification registration expired. Try again in 30 seconds.';
+
+  @override
+  String get accountPushRateLimited =>
+      'Too many test requests. Try again later.';
+
+  @override
+  String get accountPushUnavailable =>
+      'Android push notifications are unavailable. Check your connection and try again.';
 
   @override
   String get cloudTitle => 'Cloud access and quotas';
@@ -3329,4 +3383,494 @@ class AppLocalizationsEn extends AppLocalizations {
   String summaryPickerCountCompact(int count, int total) {
     return '$count/$total';
   }
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeClassic => 'Classic';
+
+  @override
+  String get homePersonal => 'My dashboard';
+
+  @override
+  String get homeWidgets => 'My widgets';
+
+  @override
+  String get homeConfigure => 'Customize';
+
+  @override
+  String get homeConfigureTitle => 'Add widgets';
+
+  @override
+  String get homeOtherWidgets => 'Other widgets';
+
+  @override
+  String get homeWidgetsTab => 'Widgets';
+
+  @override
+  String get homeMetricsTab => 'Indicators';
+
+  @override
+  String get homeChart => 'Chart';
+
+  @override
+  String get homeTwoVisits => 'Last two tests';
+
+  @override
+  String get homeOrder => 'Reorder';
+
+  @override
+  String get homeOrderHint =>
+      'Drag a widget by its handle or use the arrow buttons.';
+
+  @override
+  String get homeDone => 'Done';
+
+  @override
+  String get homeMoveUp => 'Move earlier';
+
+  @override
+  String get homeMoveDown => 'Move later';
+
+  @override
+  String get homeAddWidgetsHint =>
+      'Choose the indicators and systems you want to see on Home.';
+
+  @override
+  String get homeSettingsError => 'Could not save Home settings. Try again.';
+
+  @override
+  String get homeFirstAnalysis => 'Add your first test';
+
+  @override
+  String get homeFirstAnalysisHint =>
+      'Use a photo or PDF, including a previous test. After a second test, you can see changes over time.';
+
+  @override
+  String get homeFillProfile => 'Complete profile';
+
+  @override
+  String get homeProfileHint => 'Sex, age and height';
+
+  @override
+  String get homeEventHint => 'Illness, symptom or medication';
+
+  @override
+  String get homeMore => 'More';
+
+  @override
+  String get homeProfileMenu => 'Profile menu';
+
+  @override
+  String get homeNoNotifications => 'No notifications yet';
+
+  @override
+  String get homeExpand => 'Expand card';
+
+  @override
+  String get homeCollapse => 'Collapse card';
+
+  @override
+  String get homeHelp => 'How to use My dashboard';
+
+  @override
+  String get homeGuideConfigure =>
+      'Choose widgets and indicators for Home. Each system can show a chart or compare its last two tests.';
+
+  @override
+  String get homeGuideExpand =>
+      'Expand a system card to see more indicators. Select its name to open details.';
+
+  @override
+  String get homeGuideOrder => 'Open Reorder to move the cards.';
+
+  @override
+  String get homeGuideEmpty =>
+      'After your first entry, you can choose widgets for My dashboard.';
+
+  @override
+  String get homeEmailImport => 'Send by email';
+
+  @override
+  String get homeEmailImportHint =>
+      'Copy the sample address to try forwarding a test message.';
+
+  @override
+  String get profilePartiallyFilled => 'Partially complete';
+
+  @override
+  String get profileNotFilled => 'Incomplete';
+
+  @override
+  String get resultQuestion => 'Question for a doctor';
+
+  @override
+  String get resultQuestionSaved => 'Saved for the doctor';
+
+  @override
+  String get directoryDoctorQuestions => 'My questions for the doctor';
+
+  @override
+  String get uploadNeedsReview => 'Review needed';
+
+  @override
+  String get homeConfigureFromSettings => 'Customize Home';
+
+  @override
+  String get introductionExampleBody =>
+      'After a second test, you can compare the results. Open the example to see the table and charts.';
+
+  @override
+  String get introductionDiaryBody =>
+      'Record glucose, blood pressure and sleep. Repeated readings appear in the diary widget charts.';
+
+  @override
+  String get introductionEventBody =>
+      'Add an illness, symptom or medication course to see what happened between tests.';
+
+  @override
+  String get captureDictationConsent =>
+      'Your browser will request microphone access and may send the audio to its speech service. You can review and edit the transcript in the text field.';
+
+  @override
+  String get captureDictationActive => 'Browser dictation is running.';
+
+  @override
+  String get captureDictationStop => 'Stop dictation';
+
+  @override
+  String get captureDictationFailed =>
+      'Dictation is unavailable. Check microphone access or type your story.';
+
+  @override
+  String get directoryOtherDoctors => 'Other doctors nearby';
+
+  @override
+  String get directoryBalanced => 'Best balance';
+
+  @override
+  String get directoryCheapest => 'Lowest price';
+
+  @override
+  String get directorySoonest => 'Earliest appointment';
+
+  @override
+  String directoryAppointment(String slot) {
+    return 'Next appointment · $slot';
+  }
+
+  @override
+  String get directoryCheckWebsite => 'check the clinic website';
+
+  @override
+  String get directoryBookWebsite => 'Book on the clinic website';
+
+  @override
+  String directoryDemoBooking(String clinic) {
+    return 'This example shows booking on the $clinic website. The clinic, prices and times are for demonstration.';
+  }
+
+  @override
+  String get homeTwoVisitsShort => '2 tests';
+
+  @override
+  String get homeOnScreen => 'Show';
+
+  @override
+  String get homeAboveRange => 'Above reference';
+
+  @override
+  String get homeBelowRange => 'Below reference';
+
+  @override
+  String get homeGuideSpecialWidget =>
+      'Select the diary, events or history to add them to Home.';
+
+  @override
+  String get homeGuidePickMetric => 'Search by indicator name and select it.';
+
+  @override
+  String get homeGuideFormat =>
+      'Try switching between a chart and the last two tests.';
+
+  @override
+  String get homeGuideVisibility => 'Use Show to add a system card to Home.';
+
+  @override
+  String get homeGuideSave => 'Select Done to save the widgets.';
+
+  @override
+  String get homeAllSystemIndicators => 'All system indicators';
+
+  @override
+  String get homeGuideOpenMetrics => 'Open Indicators to search for a test.';
+
+  @override
+  String get homeGuideMove =>
+      'Use an arrow or drag a card to move it. The new order saves immediately.';
+
+  @override
+  String get homeSystolic => 'Systolic';
+
+  @override
+  String get homeDiastolic => 'Diastolic';
+
+  @override
+  String get historyDynamics => 'Analysis trends';
+
+  @override
+  String get historyNoVisits => 'Confirmed results will appear here.';
+
+  @override
+  String get historyNoVisitsInPeriod =>
+      'No visits in this period. Choose another date range.';
+
+  @override
+  String get historyShareReport => 'Share analyses';
+
+  @override
+  String get historyFilterClose => 'Close date filters';
+
+  @override
+  String get supportMeasurement => 'New measurement type';
+
+  @override
+  String get supportSuggestMeasurement => 'Suggest a measurement type';
+
+  @override
+  String get supportDeleteData => 'Delete all my data';
+
+  @override
+  String get supportDeleteBody =>
+      'Prepare a request for support and include an email address for the reply.';
+
+  @override
+  String get supportDeleteTemplate =>
+      'Please delete all my data and tell me the outcome.';
+
+  @override
+  String get supportLocalDraft => 'This form saves a draft on this device.';
+
+  @override
+  String get supportSaveDraft => 'Save draft';
+
+  @override
+  String get supportDraftSaved => 'Draft saved on this device.';
+
+  @override
+  String get supportDraftError =>
+      'Could not save the draft. Copy your message and try again.';
+
+  @override
+  String get supportDraftLoadError => 'Could not open the saved draft.';
+
+  @override
+  String get supportReplyEmail => 'Reply email';
+
+  @override
+  String get supportCheckEmail => 'Check the email address.';
+
+  @override
+  String get shareSendLink => 'Send link';
+
+  @override
+  String get shareOpenExample => 'Open sample report';
+
+  @override
+  String get shareOpenFailed =>
+      'Could not open the sample. Copy the link to open it.';
+
+  @override
+  String get sharePublicSampleNote =>
+      'The link opens a synthetic sample report.';
+
+  @override
+  String get accountLogoutTitle => 'Sign out of your account?';
+
+  @override
+  String get accountLogoutBody =>
+      'You can sign in again to use cloud features on this device.';
+
+  @override
+  String get demoLogin => 'Demo sign-in';
+
+  @override
+  String get demoLoginExplanation =>
+      'Use a test phone number or email. Messages are not sent.';
+
+  @override
+  String get demoLoginByPhone => 'By phone';
+
+  @override
+  String get demoLoginByEmail => 'By email';
+
+  @override
+  String get demoLoginGetCode => 'Get code';
+
+  @override
+  String get demoLoginCodeHint => 'Test code: 123456.';
+
+  @override
+  String get demoLoginWrongCode => 'Check the code and try again.';
+
+  @override
+  String get demoLoginBadPhone => 'Check the phone number.';
+
+  @override
+  String get demoLoginEditContact => 'Change contact';
+
+  @override
+  String get demoLoginResendCode => 'Get code again';
+
+  @override
+  String get demoLoginSignedIn => 'Signed in to the demo';
+
+  @override
+  String get demoLoginSharedPrompt =>
+      'Sign in to view the sample incoming access list.';
+
+  @override
+  String get labVisitSource => 'Laboratory or clinic';
+
+  @override
+  String get labVisitAddIndicator => 'Add indicator';
+
+  @override
+  String get labVisitRemoveIndicator => 'Remove indicator';
+
+  @override
+  String get labVisitReferenceType => 'Reference from the report';
+
+  @override
+  String get labVisitReferenceBoth => 'Lower and upper bounds';
+
+  @override
+  String get labVisitReferenceLower => 'Lower bound only';
+
+  @override
+  String get labVisitReferenceUpper => 'Upper bound only';
+
+  @override
+  String get labVisitReferenceText => 'Text or unavailable';
+
+  @override
+  String get labVisitLower => 'Lower bound';
+
+  @override
+  String get labVisitUpper => 'Upper bound';
+
+  @override
+  String get labVisitReferenceOrder =>
+      'The upper bound must be at least the lower bound.';
+
+  @override
+  String get labVisitConfirmTitle => 'Confirm results';
+
+  @override
+  String get labVisitConfirmBody =>
+      'Check values, units and reference ranges against the original before saving.';
+
+  @override
+  String get labVisitConfirmSave => 'Confirm and save';
+
+  @override
+  String get labVisitDeleteTitle => 'Delete this lab visit?';
+
+  @override
+  String get labVisitDeleteBody =>
+      'All results from this visit will disappear from history and charts.';
+
+  @override
+  String get labVisitSaved => 'Lab visit saved';
+
+  @override
+  String get diaryTrends => 'Measurement trends';
+
+  @override
+  String get homeEmailCopied =>
+      'Sample address copied. Paste it into the To field when forwarding a test message.';
+
+  @override
+  String get demoLoginCode => 'Test code';
+
+  @override
+  String get originalsPreview => 'Open original';
+
+  @override
+  String get originalsRemoveTitle => 'Delete this attachment?';
+
+  @override
+  String get originalsRemoveInUse =>
+      'This attachment has a processing history or cloud copy.';
+
+  @override
+  String get originalsRemoved => 'Attachment deleted';
+
+  @override
+  String get demoLogout => 'Sign out';
+
+  @override
+  String get labVisitTime => 'Time (optional)';
+
+  @override
+  String get labVisitTimeInvalid => 'Enter time as HH:MM.';
+
+  @override
+  String get labVisitEmpty => 'Your uploaded lab reports will appear here.';
+
+  @override
+  String get labVisitManage => 'Manage records';
+
+  @override
+  String get labVisitInputMethod => 'Added via';
+
+  @override
+  String get labVisitFromManual => 'Manual entry';
+
+  @override
+  String get labVisitFromFile => 'Lab report';
+
+  @override
+  String get labVisitEntryTitle => 'Enter results manually';
+
+  @override
+  String get labVisitSourceLabel => 'Source';
+
+  @override
+  String get labVisitDate => 'Sample date';
+
+  @override
+  String get labVisitIndicators => 'Indicators';
+
+  @override
+  String get labVisitIndicator => 'Indicator';
+
+  @override
+  String get labVisitAdvanced => 'Additional details';
+
+  @override
+  String get labVisitSave => 'Save';
+
+  @override
+  String get labVisitFromExample =>
+      'The results you enter will be saved to your own history on this device.';
+
+  @override
+  String get labVisitDefaultProfile => 'My profile';
+
+  @override
+  String get labVisitManualHint => 'Copy the values from the lab report';
+
+  @override
+  String get labVisitValue => 'Value';
+
+  @override
+  String get labVisitUnit => 'Unit of measure';
+
+  @override
+  String get labVisitIndicatorHint => 'Start typing a name';
+
+  @override
+  String get labVisitUnitHint => 'For example, mmol/L';
 }

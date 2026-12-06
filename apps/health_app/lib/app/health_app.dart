@@ -47,6 +47,7 @@ class HealthApp extends StatefulWidget {
     this.sync,
     this.account,
     this.directory,
+    this.supportDraftStore,
     super.key,
   });
 
@@ -61,6 +62,7 @@ class HealthApp extends StatefulWidget {
   final SyncViewModel? sync;
   final AccountViewModel? account;
   final DirectoryViewModel? directory;
+  final SupportDraftStore? supportDraftStore;
 
   @override
   State<HealthApp> createState() => _HealthAppState();
@@ -78,6 +80,7 @@ class _HealthAppState extends State<HealthApp> {
       'preview-${DateTime.now().microsecondsSinceEpoch}-${_demoSequence++}';
   Future<UploadContextViewModel?> _uploadContext(
     SelectedAttachment attachment,
+    AttachmentSource source,
   ) async {
     if (attachment.size > maxOriginalBytes) throw const OriginalFailure('size');
     final bytes = await attachment.readBytes();
@@ -89,12 +92,20 @@ class _HealthAppState extends State<HealthApp> {
     final selection = originalSha256(bytes);
     final records = widget.records,
         local = widget.records != null && !_showDemo.value;
-    if (local && records!.profile == null) {
+    final originals = widget.originals;
+    if (local && originals != null) {
       final context = _navigationKey.currentContext;
       if (context == null || !context.mounted) return null;
-      await showRecordEditor(context, records, RecordKind.profile);
-      if (records.profile == null) return null;
+      final saved = await originals.importAnalysis(
+        attachment.name,
+        bytes,
+        source,
+        defaultOwnerName: AppLocalizations.of(context).labVisitDefaultProfile,
+      );
+      if (!saved) throw OriginalFailure(originals.error ?? 'failed');
+      if (records!.profile == null) await records.load();
     }
+    if (!mounted) return null;
     final repository = local ? records!.uploadContexts : _demoUploads;
     final profile = local ? RecordsViewModel.profileId : 'synthetic-preview';
     final courses = local
@@ -126,8 +137,40 @@ class _HealthAppState extends State<HealthApp> {
           records!.notifyUploadContextsChanged();
         }
       });
+      await vm.load();
+      if (!vm.draft.confirmed) await vm.saveDraft();
     }
     return vm;
+  }
+
+  Future<void> _openSelectedOriginal(
+    BuildContext context,
+    String selection, {
+    bool review = false,
+  }) async {
+    final originals = widget.originals;
+    if (originals == null) return;
+    final original = originals.originals
+        .where((item) => item.sha256 == selection)
+        .firstOrNull;
+    if (!context.mounted) return;
+    if (original == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).originalsFailed)),
+      );
+      return;
+    }
+    final processing = widget.processing;
+    if (review && processing != null) {
+      await showProcessing(context, processing, original);
+    } else {
+      await showOriginalPreview(
+        context,
+        originals.repository,
+        original,
+        onExport: () => originals.export(original),
+      );
+    }
   }
 
   void _closeOverlays() {
@@ -173,15 +216,13 @@ class _HealthAppState extends State<HealthApp> {
             id: r.id,
             label: r.name,
             onRemove: () => _toggleResult(key, r.id),
-            onFind: () => doctors
-                ? _findDoctors(demoResultSpecialties(widget.catalog, r.id))
-                : _searchLab(r.name),
+            onFind: doctors ? null : () => _searchLab(r.name),
           ),
     ];
   }
 
   void _searchLab(String name) {
-    _directory.setQuery(name, doctors: false);
+    _activeDirectory.setQuery(name, doctors: false);
     _closeOverlays();
     _router.go('/labs');
   }
@@ -193,7 +234,9 @@ class _HealthAppState extends State<HealthApp> {
         if (ids.contains(r.id)) r.name,
     ];
     // Discovery through existing source search, never an inferred result mapping.
-    if (names.isNotEmpty) _directory.setQuery(names.first, doctors: false);
+    if (names.isNotEmpty) {
+      _activeDirectory.setQuery(names.first, doctors: false);
+    }
     _closeOverlays();
     _router.go('/labs');
   }
@@ -201,8 +244,8 @@ class _HealthAppState extends State<HealthApp> {
   void _findDoctors(List<String> names) {
     final ids = <String>{};
     for (final name in names) {
-      for (final option in _directory.availableSpecialties('ru')) {
-        final concept = _directory.catalog.specialties.concept(option.id);
+      for (final option in _activeDirectory.availableSpecialties('ru')) {
+        final concept = _activeDirectory.catalog.specialties.concept(option.id);
         if (option.label.ru.toLowerCase() == name.toLowerCase() ||
             concept?.searchNames.any(
                   (s) => s.toLowerCase() == name.toLowerCase(),
@@ -212,7 +255,7 @@ class _HealthAppState extends State<HealthApp> {
         }
       }
     }
-    _directory.addRequestedSpecialties(ids, names.firstOrNull ?? '');
+    _activeDirectory.addRequestedSpecialties(ids, names.firstOrNull ?? '');
     _closeOverlays();
     _router.go('/doctors');
   }
@@ -227,6 +270,22 @@ class _HealthAppState extends State<HealthApp> {
   late AppPreferences _preferences = widget.settings.preferences;
   late final _directory =
       widget.directory ?? DirectoryViewModel(catalog: bundledDirectory());
+  late final _sampleDirectory = _createSampleDirectory();
+  DirectoryViewModel get _activeDirectory =>
+      _showDemo.value ? _sampleDirectory : _directory;
+
+  DirectoryViewModel _createSampleDirectory() {
+    final model = DirectoryViewModel(catalog: bundledDirectory());
+    final options = model.availableTests('ru');
+    for (final name in ['Общий анализ крови', 'Ферритин']) {
+      final test = options
+          .where((item) => item.label.ru.startsWith(name))
+          .firstOrNull;
+      if (test != null) model.toggleTest(test.id);
+    }
+    return model;
+  }
+
   late final GoRouter _router = createAppRouter(
     widget.settings,
     widget.catalog,
@@ -240,6 +299,8 @@ class _HealthAppState extends State<HealthApp> {
     sync: widget.sync,
     account: widget.account,
     directory: _directory,
+    sampleDirectory: _sampleDirectory,
+    supportDraftStore: widget.supportDraftStore,
     showDemo: _showDemo,
     initialLocation: widget.initialLocation,
   );
@@ -311,6 +372,16 @@ class _HealthAppState extends State<HealthApp> {
               items: _plannedResults,
               child: UploadContextScope(
                 create: _uploadContext,
+                openOriginal: widget.originals == null
+                    ? null
+                    : _openSelectedOriginal,
+                reviewOriginal: widget.processing == null
+                    ? null
+                    : (context, selection) => _openSelectedOriginal(
+                        context,
+                        selection,
+                        review: true,
+                      ),
                 child: UnobstructedPane(child: child!),
               ),
             ),
@@ -328,6 +399,7 @@ class _HealthAppState extends State<HealthApp> {
     _sharing.dispose();
     _showDemo.dispose();
     _directory.dispose();
+    _sampleDirectory.dispose();
     widget.account?.dispose();
     widget.sync?.dispose();
     widget.reports?.dispose();

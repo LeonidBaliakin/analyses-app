@@ -1,9 +1,13 @@
+import 'lab_visit_editor.dart';
+import 'lab_visit_reasons.dart';
 import 'local_capture.dart';
 import 'local_overview.dart';
 import 'upload_context_list.dart';
 import '../../capture/capture.dart';
 
 import 'package:design_system/design_system.dart';
+import 'package:document_domain/document_domain.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medical_domain/medical_domain.dart';
 
@@ -27,6 +31,15 @@ class RecordsPage extends StatefulWidget {
     this.sync,
     this.onOpenReport,
     this.onOpenSync,
+    this.onDiary,
+    this.onAddAnalysis,
+    this.onAddEvent,
+    this.originals = const [],
+    this.onOpenOriginal,
+    this.onReviewOriginal,
+    this.originalsLoading = false,
+    this.originalsLoadFailed = false,
+    this.onReloadOriginals,
     super.key,
   });
   final RecordsViewModel model;
@@ -34,30 +47,46 @@ class RecordsPage extends StatefulWidget {
   final VoidCallback? onOpenOriginals;
   final ReportsViewModel? reports;
   final SyncViewModel? sync;
-  final VoidCallback? onOpenReport, onOpenSync;
+  final VoidCallback? onOpenReport, onOpenSync, onDiary;
+  final VoidCallback? onAddAnalysis, onAddEvent, onReloadOriginals;
+  final List<OriginalDocument> originals;
+  final ValueChanged<String>? onOpenOriginal;
+  final ValueChanged<OriginalDocument>? onReviewOriginal;
+  final bool originalsLoading, originalsLoadFailed;
   @override
   State<RecordsPage> createState() => _RecordsPageState();
 }
 
 class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
   String _query = '';
+  String? _reasonFilter;
+  late final LabVisitReasons _reasons;
   AnalysisCategory? _category;
   late CalendarDate _onDate = widget.model.today;
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _reasons = LabVisitReasons(
+      widget.model.uploadContexts,
+      RecordsViewModel.profileId,
+    );
+    if (widget.section == RecordsSection.results) _reasons.load();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _reasons.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) widget.model.load();
+    if (state == AppLifecycleState.resumed) {
+      widget.model.load();
+      widget.onReloadOriginals?.call();
+    }
   }
 
   void _add(RecordKind kind) => showRecordEditor(context, widget.model, kind);
@@ -70,6 +99,9 @@ class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
       builder: (context, _) {
         final model = widget.model;
         final profile = model.profile;
+        if (widget.section == RecordsSection.results) {
+          return _visitHistory(context);
+        }
         return SingleChildScrollView(
           key: PageStorageKey(widget.section),
           padding: const EdgeInsets.fromLTRB(12, 14, 12, 120),
@@ -85,30 +117,6 @@ class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
                       model: model,
                       onAddEvent: () => showLocalEventCapture(context, model),
                       onHistory: widget.onOpenReport,
-                    ),
-                  if (profile != null &&
-                      widget.section == RecordsSection.results)
-                    _heading(
-                      l.myAnalyses,
-                      l.addAnalysis,
-                      () => showAddAnalysis(
-                        context,
-                        onManualEntry: () => _add(RecordKind.result),
-                        onAddEvent: () => showLocalEventCapture(context, model),
-                        onDiary: () =>
-                            showLocalEventCapture(context, model, diary: true),
-                      ),
-                    ),
-                  if (profile != null &&
-                      widget.section == RecordsSection.results &&
-                      MediaQuery.sizeOf(context).width <
-                          AppLayout.railBreakpoint)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5, bottom: 8),
-                      child: Text(
-                        recordName(profile.record),
-                        style: TextStyle(fontSize: 12, color: p.secondary),
-                      ),
                     ),
                   if (profile == null)
                     PaperCard(
@@ -171,9 +179,6 @@ class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
                         ],
                       ),
                     ),
-                  if (profile != null &&
-                      widget.section == RecordsSection.results)
-                    LocalUploadContexts(model: model),
                   if (model.loading) const LinearProgressIndicator(),
                   if (model.error != null)
                     Padding(
@@ -211,8 +216,13 @@ class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
                     if (widget.section != RecordsSection.summary)
                       RecordActions(
                         onAddEvent: () => showLocalEventCapture(context, model),
-                        onDiary: () =>
-                            showLocalEventCapture(context, model, diary: true),
+                        onDiary:
+                            widget.onDiary ??
+                            () => showLocalEventCapture(
+                              context,
+                              model,
+                              diary: true,
+                            ),
                       ),
                     if (widget.section == RecordsSection.profile) ...[
                       PaperCard(
@@ -272,8 +282,7 @@ class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
                         ),
                         const SizedBox(height: 20),
                       ],
-                      if (widget.section == RecordsSection.results ||
-                          _category != null) ...[
+                      if (_category != null) ...[
                         TextField(
                           key: const Key('local-result-search'),
                           onChanged: (q) => setState(() => _query = q),
@@ -293,7 +302,9 @@ class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
                             ),
                           ),
                         const SizedBox(height: 12),
-                        ..._results(),
+                        ..._results().values.expand(
+                          (entries) => entries.map(_entry),
+                        ),
                         const SizedBox(height: 20),
                       ],
                     ],
@@ -412,37 +423,524 @@ class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
     );
   }
 
-  List<Widget> _results() {
+  Widget _visitHistory(BuildContext context) {
+    final l = AppLocalizations.of(context), p = OrangePalette.of(context);
+    final model = widget.model;
+    final results = model.ofKind(RecordKind.result);
+    final confirmedOriginalIds = results
+        .map((entry) => (entry.record as LabResult).documentSource?.originalId)
+        .whereType<String>()
+        .toSet();
+    final pending = widget.originals.where(
+      (original) => !confirmedOriginalIds.contains(original.originalId),
+    );
+    final busy = model.loading || widget.originalsLoading;
+
+    void addAnalysis() => showAddAnalysis(
+      context,
+      onManualEntry: () => showLabVisitEditor(context, model),
+      showOtherRecords: false,
+    );
+
+    return ReferencePage(
+      children: [
+        VisitHistoryActions(
+          onAdd: widget.onAddAnalysis ?? addAnalysis,
+          onAddEvent:
+              widget.onAddEvent ?? () => showLocalEventCapture(context, model),
+          onDiary:
+              widget.onDiary ??
+              () => showLocalEventCapture(context, model, diary: true),
+        ),
+        PaperCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionHeading(l.visitHistory),
+              const SizedBox(height: 4),
+              if (busy) const LinearProgressIndicator(),
+              if (model.error != null || widget.originalsLoadFailed)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          model.error == null
+                              ? l.originalsFailed
+                              : recordsErrorText(l, model.error!),
+                          style: TextStyle(color: p.red),
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              model.load();
+                              widget.onReloadOriginals?.call();
+                            },
+                      child: Text(l.retry),
+                    ),
+                  ],
+                ),
+              if (!busy &&
+                  model.error == null &&
+                  !widget.originalsLoadFailed &&
+                  results.isEmpty &&
+                  pending.isEmpty)
+                Text(
+                  l.labVisitEmpty,
+                  style: TextStyle(color: p.secondary, fontSize: 13),
+                ),
+              if (results.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                TextField(
+                  key: const Key('local-result-search'),
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: InputDecoration(
+                    labelText: l.localSearch,
+                    prefixIcon: const Icon(Icons.search, size: 18),
+                    isDense: true,
+                  ),
+                ),
+              ],
+              if (results.isNotEmpty || pending.isNotEmpty)
+                ListenableBuilder(
+                  listenable: _reasons,
+                  builder: (context, _) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _reasonFilters(context),
+                      _visitTable(context, pending),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (model.uploadContexts != null && model.profile != null)
+          LocalUploadContexts(model: model),
+        if (model.loaded) ...[
+          const SizedBox(height: 8),
+          QuietFold(
+            title: Text(l.labVisitManage),
+            children: [
+              if (widget.sync != null)
+                ListenableBuilder(
+                  listenable: widget.sync!,
+                  builder: (context, _) =>
+                      Text(l.syncPending(widget.sync!.pending)),
+                ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (model.profile == null)
+                    TextButton(
+                      key: const Key('create-profile'),
+                      onPressed: () => _add(RecordKind.profile),
+                      child: Text(l.localCreateProfile),
+                    )
+                  else
+                    TextButton(
+                      onPressed: () => _add(RecordKind.result),
+                      child: Text(l.localAddResult),
+                    ),
+                  if (widget.onOpenOriginals != null)
+                    TextButton(
+                      onPressed: widget.onOpenOriginals,
+                      child: Text(l.originalsTitle),
+                    ),
+                  if (widget.onOpenSync != null)
+                    TextButton(
+                      onPressed: widget.onOpenSync,
+                      child: Text(l.syncTitle),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _visitTable(BuildContext context, Iterable<OriginalDocument> pending) {
+    final l = AppLocalizations.of(context), p = OrangePalette.of(context);
+    final visits = _results();
+    if (visits.isEmpty && pending.isEmpty) return Text(l.localEmpty);
+
+    Widget cell(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+      child: child,
+    );
+    Widget openLabel(String title, VoidCallback? open, {Key? key}) =>
+        TextButton(
+          key: key,
+          onPressed: open,
+          style: TextButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+          ),
+          child: Text(title),
+        );
+    TableRow row({
+      required String date,
+      required Widget source,
+      String? provenance,
+      Widget? reason,
+      required Widget status,
+      VoidCallback? remove,
+    }) => TableRow(
+      children: [
+        cell(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Text(date), ?reason],
+          ),
+        ),
+        cell(source),
+        if (provenance != null) cell(Text(provenance)),
+        cell(status),
+        if (remove == null)
+          const SizedBox.shrink()
+        else
+          IconButton(
+            onPressed: remove,
+            tooltip: l.localDelete,
+            icon: const Icon(Icons.delete_outline, size: 19),
+          ),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
+        final width = constraints.maxWidth;
+        final minWidth = 290 * scale;
+        final showProvenance = width >= 670 * scale;
+        final table = SizedBox(
+          width: width < minWidth ? minWidth : width,
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(fontSize: 12),
+            child: Table(
+              columnWidths: {
+                0: const FlexColumnWidth(1),
+                1: const FlexColumnWidth(1.45),
+                if (showProvenance) 2: const FlexColumnWidth(1),
+                showProvenance ? 3 : 2: const FlexColumnWidth(1.05),
+                showProvenance ? 4 : 3: const FixedColumnWidth(44),
+              },
+              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+              border: TableBorder(horizontalInside: BorderSide(color: p.line)),
+              children: [
+                TableRow(
+                  children: [
+                    for (final label in [
+                      l.dateLabel,
+                      l.labShort,
+                      if (showProvenance) l.labVisitInputMethod,
+                      l.statusLabel,
+                      '',
+                    ])
+                      cell(Text(label, style: TextStyle(color: p.secondary))),
+                  ],
+                ),
+                for (final original in pending)
+                  row(
+                    date: '—',
+                    source: openLabel(
+                      original.fileName,
+                      widget.onOpenOriginal == null
+                          ? null
+                          : () => widget.onOpenOriginal!(original.originalId),
+                    ),
+                    provenance: showProvenance ? l.labVisitFromFile : null,
+                    status: widget.onReviewOriginal == null
+                        ? Text(l.uploadNeedsReview)
+                        : openLabel(
+                            l.uploadNeedsReview,
+                            () => widget.onReviewOriginal!(original),
+                          ),
+                  ),
+                for (final visit in visits.entries)
+                  row(
+                    date: _visitDate(visit.key.$1, visit.key.$4),
+                    source: openLabel(
+                      visit.key.$2.isEmpty
+                          ? l.labVisitSourceLabel
+                          : visit.key.$2,
+                      () => _openVisit(visit.key, visit.value),
+                      key: const ValueKey('open-lab-visit'),
+                    ),
+                    provenance: showProvenance
+                        ? _visitProvenance(l, visit.value)
+                        : null,
+                    reason: widget.model.uploadContexts != null
+                        ? _reasonButton(
+                            (visit.value.first.record as LabResult).visitId,
+                          )
+                        : null,
+                    status: StatusPill(
+                      label: l.verified,
+                      color: p.green,
+                      background: p.greenSoft,
+                    ),
+                    remove:
+                        (visit.value.first.record as LabResult).visitId ==
+                                null ||
+                            widget.model.saving
+                        ? null
+                        : () => _deleteVisit(visit.key.$3!),
+                  ),
+              ],
+            ),
+          ),
+        );
+        return width < minWidth
+            ? SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: table,
+              )
+            : table;
+      },
+    );
+  }
+
+  String _visitDate(CalendarDate date, int? minute, {bool full = false}) {
+    final local = MaterialLocalizations.of(context);
+    final value = DateTime(date.year, date.month, date.day);
+    final day = Localizations.localeOf(context).languageCode == 'ru'
+        ? DateFormat(full ? 'dd.MM.yyyy' : 'dd.MM.yy', 'ru').format(value)
+        : local.formatCompactDate(value);
+    if (minute == null) return day;
+    return '$day\n${local.formatTimeOfDay(TimeOfDay(hour: minute ~/ 60, minute: minute % 60))}';
+  }
+
+  String _visitProvenance(AppLocalizations l, Iterable<RecordEntry> entries) =>
+      entries.any((entry) => (entry.record as LabResult).documentSource != null)
+      ? l.labVisitFromFile
+      : l.labVisitFromManual;
+
+  Widget? _reasonButton(String? visitId) {
+    if (visitId == null) return null;
+    final l = AppLocalizations.of(context), reason = _reasons.reasons[visitId];
+    return TextButton(
+      onPressed: () => _chooseReason(visitId),
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Text(
+        reason == null ? l.reasonAdd : visitReasonLabel(l, reason),
+        style: const TextStyle(fontSize: 11),
+      ),
+    );
+  }
+
+  Future<void> _openVisit(
+    (CalendarDate, String, String?, int?) visit,
+    List<RecordEntry> entries,
+  ) => showReferenceSheet(
+    context,
+    [
+      visit.$2,
+      _visitDate(visit.$1, visit.$4, full: true),
+    ].where((v) => v.isNotEmpty).join(' · '),
+    ListenableBuilder(
+      listenable: widget.model,
+      builder: (context, _) {
+        final l = AppLocalizations.of(context);
+        final entryIds = entries.map((entry) => entry.record.id).toSet();
+        final current = widget.model
+            .ofKind(RecordKind.result)
+            .where((entry) => entryIds.contains(entry.record.id));
+        final originals = entries
+            .map(
+              (entry) => (entry.record as LabResult).documentSource?.originalId,
+            )
+            .whereType<String>()
+            .toSet();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(_visitProvenance(l, entries)),
+            const SizedBox(height: 8),
+            for (final entry in current) _entry(entry, showReference: true),
+            if (widget.onOpenOriginal != null)
+              for (final id in originals)
+                TextButton(
+                  onPressed: () => widget.onOpenOriginal!(id),
+                  child: Text(l.originalsPreview),
+                ),
+          ],
+        );
+      },
+    ),
+  );
+
+  Widget _reasonFilters(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final visits = widget.model
+        .ofKind(RecordKind.result)
+        .map((entry) => (entry.record as LabResult).visitId)
+        .whereType<String>()
+        .toSet();
+    final counts = <String, int>{};
+    for (final visit in visits) {
+      if (_reasons.reasons[visit] case final reason?) {
+        counts.update(reason, (count) => count + 1, ifAbsent: () => 1);
+      }
+    }
+    if (counts.isEmpty && !_reasons.failed) return const SizedBox.shrink();
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(l.visitReason),
+        for (final reason in [null, ...counts.keys])
+          OptionChip(
+            label: Text(
+              reason == null
+                  ? l.allOption
+                  : '${visitReasonLabel(l, reason)} ${counts[reason]}',
+            ),
+            selected:
+                reason ==
+                (_reasonFilter != null && counts.containsKey(_reasonFilter)
+                    ? _reasonFilter
+                    : null),
+            onSelected: (_) => setState(() => _reasonFilter = reason),
+          ),
+        if (_reasons.failed)
+          TextButton(onPressed: _reasons.load, child: Text(l.retry)),
+      ],
+    );
+  }
+
+  Future<void> _chooseReason(String visit) async {
+    final l = AppLocalizations.of(context);
+    var saving = false;
+    await showReferenceSheet(
+      context,
+      l.visitReason,
+      StatefulBuilder(
+        builder: (context, update) => ListenableBuilder(
+          listenable: _reasons,
+          builder: (context, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              VisitReasonPicker(
+                value: _reasons.reasons[visit] ?? '',
+                customReasons: _reasons.custom,
+                enabled: !saving,
+                onAdd: _reasons.remember,
+                onSelected: (value) async {
+                  if (saving) return;
+                  update(() => saving = true);
+                  final saved = await _reasons.choose(visit, value);
+                  if (!context.mounted) return;
+                  if (saved) {
+                    Navigator.pop(context);
+                  } else {
+                    update(() => saving = false);
+                  }
+                },
+              ),
+              if (_reasons.failed) Text(l.uploadContextSaveFailed),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (mounted &&
+        !widget.model
+            .ofKind(RecordKind.result)
+            .map((e) => _reasons.reasons[(e.record as LabResult).visitId])
+            .contains(_reasonFilter)) {
+      setState(() => _reasonFilter = null);
+    }
+  }
+
+  Map<(CalendarDate, String, String?, int?), List<RecordEntry>> _results() {
+    final all = widget.model.ofKind(RecordKind.result);
+    final activeReason =
+        all.any(
+          (entry) =>
+              _reasons.reasons[(entry.record as LabResult).visitId] ==
+              _reasonFilter,
+        )
+        ? _reasonFilter
+        : null;
     final entries =
-        widget.model.ofKind(RecordKind.result).where((e) {
+        all.where((e) {
           final r = e.record as LabResult;
-          return (_category == null || r.category == _category) &&
+          return (activeReason == null ||
+                  _reasons.reasons[r.visitId] == activeReason) &&
+              (_category == null || r.category == _category) &&
               '${r.name} ${r.value.raw} ${r.laboratory}'.toLowerCase().contains(
                 _query.toLowerCase(),
               );
-        }).toList()..sort(
-          (a, b) => (b.record as LabResult).date.compareTo(
-            (a.record as LabResult).date,
-          ),
-        );
-    if (entries.isEmpty) return [Text(AppLocalizations.of(context).localEmpty)];
-    final visits = <(CalendarDate, String), List<RecordEntry>>{};
+        }).toList()..sort((a, b) {
+          final first = a.record as LabResult, second = b.record as LabResult;
+          final byDate = second.date.compareTo(first.date);
+          if (byDate != 0) return byDate;
+          return (second.visitMinuteOfDay ?? -1).compareTo(
+            first.visitMinuteOfDay ?? -1,
+          );
+        });
+    final visits = <(CalendarDate, String, String?, int?), List<RecordEntry>>{};
     for (final entry in entries) {
       final result = entry.record as LabResult;
-      visits.putIfAbsent((result.date, result.laboratory), () => []).add(entry);
+      visits
+          .putIfAbsent((
+            result.date,
+            result.laboratory,
+            result.visitId ?? result.documentSource?.originalId,
+            result.visitMinuteOfDay,
+          ), () => [])
+          .add(entry);
     }
-    return [
-      for (final visit in visits.entries)
-        ExpansionTile(
-          key: PageStorageKey('local-visit-${visit.key.$1}-${visit.key.$2}'),
-          initiallyExpanded: true,
-          title: Text('${visit.key.$1} · ${visit.key.$2}'),
-          subtitle: Text(
-            AppLocalizations.of(context).resultCount(visit.value.length),
+    return visits;
+  }
+
+  Future<void> _deleteVisit(String id) async {
+    final model = widget.model, l = AppLocalizations.of(context);
+    final entries = model.ofKind(RecordKind.result).where((entry) {
+      final result = entry.record as LabResult;
+      return result.visitId == id;
+    }).toList();
+    if (entries.isEmpty) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.labVisitDeleteTitle),
+        content: Text(l.labVisitDeleteBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.localCancel),
           ),
-          children: [for (final entry in visit.value) _entry(entry)],
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.localDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await model.saveBatch([
+      for (final entry in entries)
+        RecordMutation(
+          operationId: model.newId(),
+          record: entry.record,
+          expectedRevision: entry.revision,
+          delete: true,
         ),
-    ];
+    ]);
   }
 
   List<Widget> _entries(RecordKind kind) {
@@ -457,11 +955,16 @@ class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
         : [for (final e in entries) _entry(e)];
   }
 
-  Widget _entry(RecordEntry entry) {
+  Widget _entry(RecordEntry entry, {bool showReference = false}) {
     final r = entry.record, l = AppLocalizations.of(context);
     final subtitle = switch (r) {
       MedicalProfile() => '',
-      LabResult() => '${r.date} · ${r.value.raw} ${r.unit}\n${r.laboratory}',
+      LabResult() => [
+        '${r.date} · ${r.value.raw} ${r.unit}'.trim(),
+        r.laboratory,
+        if (showReference && r.reference.isNotEmpty)
+          '${l.localReference}: ${r.reference}',
+      ].where((line) => line.isNotEmpty).join('\n'),
       MedicationCourse() =>
         '${r.start} — ${r.end ?? '…'} · ${r.dosage}\n${r.schedule}'
             '${r.activeOn(_onDate) ? '\n${l.localActive} · $_onDate' : ''}',

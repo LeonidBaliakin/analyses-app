@@ -106,6 +106,11 @@ outbox. Обновление bootstrap добавляет недостающие
 `analyses_identity_secure_cookie` по умолчанию true: публичному API нужен HTTPS.
 [Сценарий и ограничения](../../docs/accounts-and-sessions.md).
 
+Для Android-уведомлений задайте `analyses_firebase_credentials_file` абсолютным
+путём к ключу сервисного аккаунта на контроллере. Роль установит ключ в закрытый
+каталог и передаст его только Identity через дополнительный Compose-файл.
+[Настройка Firebase и проверка доставки](../../docs/operations/firebase-android.md).
+
 ## Облачные квоты
 
 Entitlements и его БД включены в основной стек. Обновление добавляет отдельные

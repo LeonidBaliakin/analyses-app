@@ -239,10 +239,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('срок прошёл'), findsNothing);
-      expect(
-        find.byKey(const ValueKey('system-specialists-1')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('system-specialists-1')), findsNothing);
       final renew = find.byKey(const ValueKey('system-renew-1'));
       await tester.ensureVisible(renew);
       await tester.tap(renew);

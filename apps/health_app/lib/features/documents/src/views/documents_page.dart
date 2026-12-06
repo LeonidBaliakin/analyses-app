@@ -53,31 +53,11 @@ class _DocumentsPageState extends State<DocumentsPage> {
       listenable: model,
       builder: (context, _) => DemoPage(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l.myAnalyses,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              Flexible(
-                child: SpotlightAnchor(
-                  id: 'add-analysis',
-                  child: FilledButton.icon(
-                    onPressed: widget.onAdd,
-                    icon: const Icon(Icons.add, size: 16),
-                    label: Text(l.addAnalysis),
-                  ),
-                ),
-              ),
-            ],
+          VisitHistoryActions(
+            onAdd: widget.onAdd,
+            onAddEvent: widget.onAddEvent,
+            onDiary: widget.onDiary,
           ),
-          const SizedBox(height: 10),
-          RecordActions(onAddEvent: widget.onAddEvent, onDiary: widget.onDiary),
           PaperCard(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -146,9 +126,8 @@ class _DocumentsPageState extends State<DocumentsPage> {
                         0: const FlexColumnWidth(1.2),
                         1: const FlexColumnWidth(1.2),
                         if (wide) 2: const FlexColumnWidth(1.1),
-                        wide ? 3 : 2: const FlexColumnWidth(.6),
-                        wide ? 4 : 3: const FlexColumnWidth(.7),
-                        wide ? 5 : 4: const FixedColumnWidth(28),
+                        wide ? 3 : 2: const FlexColumnWidth(1.2),
+                        wide ? 4 : 3: const FixedColumnWidth(34),
                       },
                       defaultVerticalAlignment:
                           TableCellVerticalAlignment.middle,
@@ -162,7 +141,6 @@ class _DocumentsPageState extends State<DocumentsPage> {
                               l.dateLabel,
                               l.labShort,
                               if (wide) l.fileLabel,
-                              l.resultCount(0).replaceFirst('0', '').trim(),
                               l.statusLabel,
                               '',
                             ])
@@ -230,12 +208,14 @@ class _DocumentsPageState extends State<DocumentsPage> {
                                 ),
                               ),
                               if (wide) pad(text(widget.catalog.uploads[i][2])),
-                              pad(text(widget.catalog.uploads[i][3])),
                               pad(
-                                Icon(
-                                  Icons.check_circle,
-                                  size: 15,
-                                  color: p.green,
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: StatusPill(
+                                    label: l.verified,
+                                    color: p.green,
+                                    background: p.greenSoft,
+                                  ),
                                 ),
                               ),
                               IconButton(

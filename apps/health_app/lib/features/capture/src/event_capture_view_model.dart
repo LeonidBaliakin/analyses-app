@@ -9,9 +9,11 @@ final class EventCaptureViewModel extends ChangeNotifier {
     required this.today,
     required this.newId,
     required this.save,
+    this.currentProfile,
     List<EventCaptureRow>? initialRows,
   }) : rows = initialRows;
   final MedicalProfile profile;
+  final MedicalProfile Function()? currentProfile;
   final CalendarDate today;
   final String Function() newId;
   final Future<bool> Function(List<HealthRecord>, String) save;
@@ -63,7 +65,10 @@ final class EventCaptureViewModel extends ChangeNotifier {
     if (saving) return false;
     late List<HealthRecord> records;
     try {
-      records = confirmedEventRecords(rows ?? [], profile);
+      records = confirmedEventRecords(
+        rows ?? [],
+        currentProfile?.call() ?? profile,
+      );
     } catch (_) {
       invalid = true;
       notifyListeners();

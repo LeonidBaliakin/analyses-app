@@ -56,18 +56,19 @@ void main() {
     (tester) async {
       await launch(tester, introductionCompleted: false);
       await press(tester, const Key('introduction-try'));
-      await tester.tap(find.byTooltip('Close').last);
-      await tester.pumpAndSettle();
-      expect(find.text('Step 1 of 6'), findsOneWidget);
-      await press(tester, next);
-      await press(tester, const Key('introduction-try'));
       expect(find.text('File or PDF'), findsOneWidget);
       await tester.tap(find.byTooltip('Close').last);
       await tester.pumpAndSettle();
-      expect(find.text('Step 2 of 6'), findsOneWidget);
+      expect(find.text('Step 1 of 9'), findsOneWidget);
+      await press(tester, next);
+      await press(tester, const Key('introduction-try'));
+      expect(find.byTooltip('Close'), findsWidgets);
+      await tester.tap(find.byTooltip('Close').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Step 2 of 9'), findsOneWidget);
     },
   );
-  testWidgets('first launch opens the six step app introduction', (
+  testWidgets('first launch opens the nine step app introduction', (
     tester,
   ) async {
     await launch(
@@ -75,8 +76,8 @@ void main() {
       language: AppLanguage.ru,
       introductionCompleted: false,
     );
-    expect(find.text('Шаг 1 из 6'), findsOneWidget);
-    expect(find.text('Начните с профиля'), findsOneWidget);
+    expect(find.text('Шаг 1 из 9'), findsOneWidget);
+    expect(find.text('Добавьте анализ'), findsOneWidget);
   });
 
   testWidgets('settings restart opens the app introduction', (tester) async {
@@ -89,8 +90,8 @@ void main() {
     await tester.ensureVisible(restart);
     await tester.tap(restart);
     await tester.pumpAndSettle();
-    expect(find.text('Шаг 1 из 6'), findsOneWidget);
-    expect(find.text('Начните с профиля'), findsOneWidget);
+    expect(find.text('Шаг 1 из 9'), findsOneWidget);
+    expect(find.text('Добавьте анализ'), findsOneWidget);
   });
 
   testWidgets(
@@ -105,25 +106,33 @@ void main() {
       final support = find.byKey(const Key('support-message'));
       await tester.ensureVisible(support);
       await tester.enterText(support, 'Keep this draft');
+      await tester.ensureVisible(find.text('Save draft'));
+      await tester.tap(find.text('Save draft'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Close').last);
+      await tester.pumpAndSettle();
       final restart = find.text('Start the introduction again');
       await tester.ensureVisible(restart);
       await tester.tap(restart);
       await tester.pumpAndSettle();
-      expect(route(tester), '/profile');
-      await press(tester, next);
       expect(route(tester), '/results');
+      await press(tester, next);
+      expect(route(tester), '/');
       await press(tester, back);
-      expect(route(tester), '/profile');
+      expect(route(tester), '/results');
       for (final (index, path) in [
-        '/results',
         '/',
+        '/',
+        '/results',
+        '/results',
+        '/profile',
         '/labs',
         '/doctors',
         '/sharing',
       ].indexed) {
         await press(tester, next);
         expect(route(tester), path);
-        expect(find.text('Step ${index + 2} of 6'), findsOneWidget);
+        expect(find.text('Step ${index + 2} of 9'), findsOneWidget);
       }
       await press(tester, next);
       expect(find.byKey(introduction), findsNothing);
@@ -135,6 +144,9 @@ void main() {
           tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!
               as GoRouter;
       router.go('/settings');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Support'));
+      await tester.tap(find.text('Support'));
       await tester.pumpAndSettle();
       expect(find.text('Keep this draft'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -152,7 +164,7 @@ void main() {
           introductionCompleted: false,
         );
         if (complete) {
-          for (var i = 0; i < 5; i++) {
+          for (var i = 0; i < 8; i++) {
             await press(tester, next);
           }
           await press(tester, next);
@@ -186,7 +198,7 @@ void main() {
     expect(find.byKey(introduction), findsOneWidget);
     expect(find.textContaining('Could not save completion'), findsOneWidget);
     expect(storage.value.introductionCompleted, isFalse);
-    expect(route(tester), '/profile');
+    expect(route(tester), '/results');
     storage.failWrite = false;
     await press(tester, skip);
     expect(find.byKey(introduction), findsNothing);
@@ -207,7 +219,7 @@ void main() {
     await press(tester, const Key('access-continue'));
     expect(find.byKey(const Key('access-continue')), findsNothing);
     expect(find.byKey(introduction), findsOneWidget);
-    expect(find.text('Step 1 of 6'), findsOneWidget);
+    expect(find.text('Step 1 of 9'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -257,11 +269,11 @@ void main() {
           await tester.pumpAndSettle();
           expect(
             find.text(
-              language == AppLanguage.ru ? 'Шаг 2 из 6' : 'Step 2 of 6',
+              language == AppLanguage.ru ? 'Шаг 2 из 9' : 'Step 2 of 9',
             ),
             findsOneWidget,
           );
-          expect(route(tester), '/results');
+          expect(route(tester), '/');
           expect(tester.takeException(), isNull);
         }
         await press(tester, skip);

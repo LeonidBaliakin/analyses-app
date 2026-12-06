@@ -268,49 +268,96 @@ class RecordActions extends StatelessWidget {
           ].indexed) ...[
             if (index > 0) const SizedBox(width: 8),
             Expanded(
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 7,
-                  ),
-                ),
-                onPressed: pair.$2 ?? () => showUnavailable(context, pair.$1),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: index == 0 ? p.orangeSoft : p.accentSoft,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        index == 0
-                            ? Icons.event_note_outlined
-                            : Icons.menu_book_outlined,
-                        size: 16,
-                        color: index == 0 ? const Color(0xFF893900) : p.accent,
-                      ),
+              child: SpotlightAnchor(
+                id: 'record-action-$index',
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 7,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        pair.$1,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                  ),
+                  onPressed: pair.$2 ?? () => showUnavailable(context, pair.$1),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: index == 0 ? p.orangeSoft : p.accentSoft,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          index == 0
+                              ? Icons.event_note_outlined
+                              : Icons.menu_book_outlined,
+                          size: 16,
+                          color: index == 0
+                              ? const Color(0xFF893900)
+                              : p.accent,
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          pair.$1,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ],
         ],
       ),
+    );
+  }
+}
+
+class VisitHistoryActions extends StatelessWidget {
+  const VisitHistoryActions({
+    required this.onAdd,
+    this.onAddEvent,
+    this.onDiary,
+    super.key,
+  });
+
+  final VoidCallback onAdd;
+  final VoidCallback? onAddEvent, onDiary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            SectionHeading(l.analysisHistory),
+            SpotlightAnchor(
+              id: 'add-analysis',
+              child: FilledButton.icon(
+                key: const Key('history-add-analysis'),
+                onPressed: onAdd,
+                icon: const Icon(Icons.add, size: 16),
+                label: Text(l.addAnalysis),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        RecordActions(onAddEvent: onAddEvent, onDiary: onDiary),
+      ],
     );
   }
 }

@@ -12,6 +12,7 @@ Future<void> showAppIntroduction(
   required Future<bool> Function() onComplete,
   required ValueChanged<IntroductionStep> onStepChanged,
   VoidCallback? onFinish,
+  bool emptyHome = false,
   Future<void> Function(IntroductionStep)? onOpenStep,
 }) async {
   final model = IntroductionViewModel(complete: onComplete);
@@ -28,6 +29,7 @@ Future<void> showAppIntroduction(
         onStepChanged: onStepChanged,
         onFinish: onFinish,
         onOpenStep: onOpenStep,
+        emptyHome: emptyHome,
       ),
     );
     onStepChanged(model.step);
@@ -43,8 +45,10 @@ class _IntroductionDialog extends StatefulWidget {
     required this.onStepChanged,
     this.onFinish,
     this.onOpenStep,
+    required this.emptyHome,
   });
   final IntroductionViewModel model;
+  final bool emptyHome;
   final ValueChanged<IntroductionStep> onStepChanged;
   final VoidCallback? onFinish;
   final Future<void> Function(IntroductionStep)? onOpenStep;
@@ -55,20 +59,17 @@ class _IntroductionDialog extends StatefulWidget {
 class _IntroductionDialogState extends State<_IntroductionDialog> {
   Rect? _target;
   bool _aligning = false;
+  (int, String, Size)? _lastReveal;
   void _locate() {
     final anchors = SpotlightScope.maybeOf(context), index = widget.model.index;
+    final anchor = switch (widget.model.step) {
+      IntroductionStep.summary when widget.emptyHome => 'home-example',
+      IntroductionStep.dashboard when widget.emptyHome => 'home-personal-mode',
+      _ => widget.model.step.anchor,
+    };
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || widget.model.index != index) return;
-      final rect = anchors?.rectFor(
-        [
-          'profile-1',
-          'add-analysis',
-          'analysis-history',
-          'lab-search',
-          'doctor-search',
-          'share-access',
-        ][index],
-      );
+      final rect = anchors?.rectFor(anchor);
       final box = context.findRenderObject();
       final local = rect == null || box is! RenderBox
           ? null
@@ -76,26 +77,17 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
       if (local != null &&
           box is RenderBox &&
           !_aligning &&
+          _lastReveal != (index, anchor, box.size) &&
           (local.bottom < 0 ||
               local.top > box.size.height ||
               local.top < 0 ||
               local.bottom > box.size.height)) {
         _aligning = true;
-        anchors
-            ?.ensureVisible(
-              [
-                'profile-1',
-                'add-analysis',
-                'analysis-history',
-                'lab-search',
-                'doctor-search',
-                'share-access',
-              ][index],
-            )
-            .whenComplete(() {
-              _aligning = false;
-              if (mounted) setState(() {});
-            });
+        _lastReveal = (index, anchor, box.size);
+        anchors?.ensureVisible(anchor).whenComplete(() {
+          _aligning = false;
+          if (mounted) setState(() {});
+        });
       }
 
       if (local != _target) setState(() => _target = local);
@@ -123,8 +115,16 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
         ),
         IntroductionStep.summary => (
           l.introductionSummaryTitle,
-          l.introductionSummaryBody,
+          widget.emptyHome
+              ? l.introductionExampleBody
+              : l.introductionSummaryBody,
         ),
+        IntroductionStep.dashboard => (
+          l.homePersonal,
+          widget.emptyHome ? l.homeGuideEmpty : l.homeGuideConfigure,
+        ),
+        IntroductionStep.diary => (l.measurementDiary, l.introductionDiaryBody),
+        IntroductionStep.event => (l.addEvent, l.introductionEventBody),
         IntroductionStep.laboratories => (
           l.introductionLabsTitle,
           l.introductionLabsBody,
@@ -244,7 +244,11 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                                 ExcludeSemantics(
                                   child: Row(
                                     children: [
-                                      for (var i = 0; i < 6; i++)
+                                      for (
+                                        var i = 0;
+                                        i < IntroductionStep.values.length;
+                                        i++
+                                      )
                                         Container(
                                           width: 16,
                                           height: 3,
@@ -278,8 +282,12 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                                 Text(body),
                                 const SizedBox(height: 12),
                                 if (widget.onOpenStep != null &&
-                                    (m.index < 3 ||
-                                        m.step == IntroductionStep.specialists))
+                                    !(widget.emptyHome &&
+                                        m.step == IntroductionStep.dashboard) &&
+                                    ![
+                                      IntroductionStep.laboratories,
+                                      IntroductionStep.specialists,
+                                    ].contains(m.step))
                                   OutlinedButton(
                                     key: const Key('introduction-try'),
                                     style: buttonStyle,
@@ -294,8 +302,16 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                                         l.tourOpenBasics,
                                       IntroductionStep.reports =>
                                         l.tourOpenUpload,
-                                      IntroductionStep.specialists =>
-                                        l.visitChecklistButton,
+                                      IntroductionStep.dashboard =>
+                                        l.homeConfigure,
+                                      IntroductionStep.diary =>
+                                        l.measurementDiary,
+                                      IntroductionStep.event => l.addEvent,
+                                      IntroductionStep.appointment =>
+                                        l.sharingAccess,
+                                      IntroductionStep.summary
+                                          when widget.emptyHome =>
+                                        l.localExample,
                                       _ => l.historyOpen,
                                     }),
                                   ),

@@ -21,6 +21,11 @@ ContextChartData demoContextChart(DemoCatalog catalog, {DemoResult? result}) =>
                   p.value,
                   p.raw,
                   detail: catalog.labs[p.visit],
+                  position: switch (p.status) {
+                    'low' => ReferencePosition.below,
+                    'high' => ReferencePosition.above,
+                    _ => null,
+                  },
                 ),
             ],
       low: result?.low,
@@ -143,6 +148,7 @@ ContextChartData localResultContextChart(
           r.date,
           n,
           r.value.raw,
+          position: LabReferenceRange.parse(r.reference)?.positionOf(r.value),
           detail: [
             r.laboratory,
             r.unit,

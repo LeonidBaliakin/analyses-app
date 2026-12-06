@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+import 'package:medical_domain/medical_domain.dart';
 import 'package:uuid/uuid.dart';
 
 import 'app/health_app.dart';
@@ -21,6 +22,7 @@ import 'features/sync/sync.dart';
 import 'data/sync/http_sync_gateway.dart';
 import 'features/account/account.dart';
 import 'data/account/http_account_gateway.dart';
+import 'data/account/firebase_android_push.dart';
 import 'data/account/session_storage.dart';
 
 import 'package:flutter/foundation.dart';
@@ -48,13 +50,6 @@ Future<void> main() async {
   );
   await settings.load();
   final catalog = await DemoCatalog.load();
-  const introductionKey = 'analyses.device-access-introduction.v1';
-  var introductionRequired = true;
-  try {
-    introductionRequired = await preferences.getBool(introductionKey) != true;
-  } on Exception {
-    // A failed preference read must not prevent opening the local app.
-  }
   final deviceGateway = PluginDeviceAccess();
   final deviceAccess = DeviceAccessViewModel(
     gateway: deviceGateway,
@@ -68,8 +63,6 @@ Future<void> main() async {
       ),
     ),
     locationRepository: SharedPreferencesLocationRepository(preferences),
-    introductionRequired: introductionRequired,
-    rememberIntroduction: () => preferences.setBool(introductionKey, true),
   );
   await deviceAccess.restoreLocation();
   await deviceAccess.recoverAttachments();
@@ -87,6 +80,14 @@ Future<void> main() async {
     clock: DateTime.now,
     device: deviceGateway,
     saveCopy: exportOriginal,
+    acceptLocalAnalysis: (original, bytes, name) async {
+      await database.importAnalysisOriginal(
+        original,
+        bytes,
+        MedicalProfile(id: original.profileId, name: name),
+      );
+      await records.load();
+    },
     gatewayFactory: (endpoint, token) =>
         DocumentsHttpGateway(endpoint: endpoint, token: token),
     processingFactory: (gateway) => gateway is DocumentsHttpGateway
@@ -148,6 +149,9 @@ Future<void> main() async {
     endpoint: endpoint,
     gatewayFactory: (uri, token) => HttpAccountGateway(uri, token: token),
     storage: const DeviceSessionStorage(),
+    androidPush: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+        ? FirebaseAndroidPush(endpoint, preferences)
+        : null,
     onDisconnect: () {
       sync.disconnect();
       originals.disconnect();
@@ -187,6 +191,7 @@ Future<void> main() async {
   );
   runApp(
     HealthApp(
+      supportDraftStore: PreferencesSupportDraftStore(preferences),
       settings: settings,
       catalog: catalog,
       deviceAccess: deviceAccess,
@@ -200,6 +205,7 @@ Future<void> main() async {
     ),
   );
   // Restoring a session must not delay or block opening local medical records.
+  unawaited(originals.load());
   unawaited(account.restore());
   if (directoryRepository != null) unawaited(directory.refresh());
 }

@@ -633,31 +633,30 @@ class _TrendPainter extends CustomPainter {
         Paint()..color = p.line,
       );
     }
-    final path = Path();
-    for (final (i, point) in points.indexed) {
-      final x = _x(point.date, start, end, size.width);
-      if (i == 0) {
-        path.moveTo(x, y(point.value));
-      } else if (point.date == points[i - 1].date) {
-        path.moveTo(x, y(point.value));
+    Color colorOf(TrendPoint point) => switch (point.position) {
+      ReferencePosition.above => p.red,
+      ReferencePosition.below => p.blue,
+      ReferencePosition.within || null => p.accent,
+    };
+    for (var i = 1; i < points.length; i++) {
+      final a = points[i - 1], b = points[i];
+      if (a.date == b.date) continue;
+      final startPoint = Offset(_x(a.date, start, end, size.width), y(a.value));
+      final endPoint = Offset(_x(b.date, start, end, size.width), y(b.value));
+      final paint = Paint()..strokeWidth = 1.65;
+      final startColor = colorOf(a), endColor = colorOf(b);
+      if (startColor == endColor || startPoint == endPoint) {
+        paint.color = endColor;
       } else {
-        path.lineTo(x, y(point.value));
+        paint.shader = LinearGradient(colors: [startColor, endColor])
+            .createShader(
+              Rect.fromLTRB(startPoint.dx, 0, endPoint.dx, size.height),
+            );
       }
+      canvas.drawLine(startPoint, endPoint, paint);
     }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = p.muted
-        ..strokeWidth = 1.5
-        ..style = PaintingStyle.stroke,
-    );
     for (final (i, point) in points.indexed) {
-      final x = _x(point.date, start, end, size.width),
-          color = i == points.length - 1
-              ? p.accent
-              : i == points.length - 2
-              ? OrangePalette.orange
-              : p.muted;
+      final x = _x(point.date, start, end, size.width), color = colorOf(point);
       canvas.drawCircle(
         Offset(x, y(point.value)),
         i >= points.length - 2 ? 5 : 3,
@@ -667,7 +666,11 @@ class _TrendPainter extends CustomPainter {
           i > 0 && x - _x(points[i - 1].date, start, end, size.width) < 32;
       if (!near || i >= points.length - 2) {
         text(
-          point.raw,
+          '${point.raw}${switch (point.position) {
+            ReferencePosition.above => ' ↑',
+            ReferencePosition.below => ' ↓',
+            _ => '',
+          }}',
           Offset(x - 12, y(point.value) + (i == points.length - 2 ? 7 : -18)),
           color,
         );

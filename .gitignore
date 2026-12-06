@@ -9,3 +9,4 @@ build/
 .runtime/
 __pycache__/
 infra/ansible/inventory/
+/apps/health_app/android/app/google-services.json

@@ -47,9 +47,35 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
-    final state = localProfile == null
-        ? null
-        : ProfileOverviewState(localProfile!, medications, measurements);
+    final state = ProfileOverviewState(
+      localProfile ?? demoProfile(catalog),
+      medications,
+      measurements,
+    );
+    ProfileCompletion completion(int section) {
+      if (localProfile == null && (section == 2 || section == 3)) {
+        final rows = catalog.events[section == 2 ? 'med' : 'weight'] as List;
+        if (rows.isEmpty) return ProfileCompletion.empty;
+        final filled = section == 2
+            ? rows.every((row) => row['n'] != null && row['f'] != null)
+            : rows.every(
+                (row) =>
+                    row['d'] != null &&
+                    (double.tryParse(row['kg'].toString()) ?? 0) > 0,
+              );
+        return filled ? ProfileCompletion.filled : ProfileCompletion.partial;
+      }
+      return state.completion(section);
+    }
+
+    final completeness =
+        (List.generate(
+                  9,
+                  completion,
+                ).where((status) => status == ProfileCompletion.filled).length /
+                9 *
+                100)
+            .round();
     return ReferencePage(
       showDemoNotice: localProfile == null,
       children: [
@@ -69,9 +95,7 @@ class ProfilePage extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                state == null
-                    ? l.profileComplete
-                    : l.profileFilledPercent(state.completeness),
+                l.profileFilledPercent(completeness),
                 style: const TextStyle(
                   fontWeight: FontWeight.w500,
                   fontSize: 12,
@@ -81,7 +105,7 @@ class ProfilePage extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(
-                  value: state == null ? 1 : state.completeness / 100,
+                  value: completeness / 100,
                   minHeight: 3,
                   color: p.accent,
                   backgroundColor: p.accentSoft,
@@ -149,13 +173,24 @@ class ProfilePage extends StatelessWidget {
                       BlendMode.srcIn,
                     ),
                   ),
-                  color: const Color(0xFF926DDE),
-                  footer: state == null
-                      ? _ProfileFooter(raw: catalog.profileCards[i], index: i)
-                      : Text(
-                          l.profileEntries(state.count(i)),
-                          style: TextStyle(fontSize: 11.5, color: p.muted),
-                        ),
+                  color: switch (completion(i)) {
+                    ProfileCompletion.filled => p.green,
+                    ProfileCompletion.partial => p.accent,
+                    ProfileCompletion.empty => p.muted,
+                  },
+                  footer: _ProfileFooter(
+                    summary: localProfile == null
+                        ? catalog.profileCards[i]
+                                  .split('\n')
+                                  .skip(2)
+                                  .firstOrNull ??
+                              ''
+                        : i == 9
+                        ? ''
+                        : l.profileEntries(state.count(i)),
+                    completion: completion(i),
+                    documents: i == 9 && onDocuments == null,
+                  ),
                   onTap: () => _open(context, i),
                 ),
               ),
@@ -214,40 +249,40 @@ class ProfilePage extends StatelessWidget {
 }
 
 class _ProfileFooter extends StatelessWidget {
-  const _ProfileFooter({required this.raw, required this.index});
-  final String raw;
-  final int index;
+  const _ProfileFooter({
+    required this.summary,
+    required this.completion,
+    required this.documents,
+  });
+  final String summary;
+  final ProfileCompletion completion;
+  final bool documents;
+
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context),
-        p = OrangePalette.of(context),
-        lines = raw.split('\n');
-    final label = lines.last == 'заполнено'
-        ? l.filled
-        : lines.last == 'скоро'
-        ? l.comingSoon
-        : lines.last;
+    final l = AppLocalizations.of(context);
+    final p = OrangePalette.of(context);
+    final (label, color, background) = switch (completion) {
+      ProfileCompletion.filled => (l.filled, p.green, p.greenSoft),
+      ProfileCompletion.partial => (
+        l.profilePartiallyFilled,
+        p.accent,
+        p.accentSoft,
+      ),
+      ProfileCompletion.empty => (
+        documents ? l.comingSoon : l.profileNotFilled,
+        p.secondary,
+        p.paper,
+      ),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          lines.length > 2 ? lines[2] : '',
-          style: TextStyle(fontSize: 11.5, color: p.muted),
-        ),
-        const SizedBox(height: 7),
-        StatusPill(
-          label: label,
-          color: index == 9
-              ? p.muted
-              : index == 3
-              ? const Color(0xFFC65B17)
-              : p.green,
-          background: index == 9
-              ? p.paper
-              : index == 3
-              ? p.orangeSoft
-              : p.greenSoft,
-        ),
+        if (summary.isNotEmpty) ...[
+          Text(summary, style: TextStyle(fontSize: 11.5, color: p.muted)),
+          const SizedBox(height: 7),
+        ],
+        StatusPill(label: label, color: color, background: background),
       ],
     );
   }

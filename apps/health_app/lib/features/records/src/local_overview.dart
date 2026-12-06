@@ -13,11 +13,13 @@ class LocalOverview extends StatelessWidget {
     required this.model,
     required this.onAddEvent,
     this.onHistory,
+    this.singleCard,
     super.key,
   });
   final RecordsViewModel model;
   final VoidCallback onAddEvent;
   final VoidCallback? onHistory;
+  final int? singleCard;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
@@ -27,6 +29,10 @@ class LocalOverview extends StatelessWidget {
             .map((e) => e.record as LabResult)
             .toList()
           ..sort((a, b) => b.date.compareTo(a.date));
+    final latestDay = results.firstOrNull?.date;
+    final latestCount = results
+        .where((result) => result.date == latestDay)
+        .length;
     final profile = model.profile?.record as MedicalProfile?;
     final events = profile?.details?.events ?? [];
     final medications = model
@@ -63,7 +69,7 @@ class LocalOverview extends StatelessWidget {
             ),
             const Divider(),
             Text(
-              l.resultCount(results.length),
+              l.resultCount(latestCount),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
@@ -138,6 +144,7 @@ class LocalOverview extends StatelessWidget {
         ),
       ),
     ];
+    if (singleCard case final index?) return cards[index];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -176,3 +183,11 @@ class LocalOverview extends StatelessWidget {
     );
   }
 }
+
+Map<String, Widget> localHomeCards(
+  RecordsViewModel model,
+  VoidCallback addEvent,
+) => {
+  'latest': LocalOverview(model: model, onAddEvent: addEvent, singleCard: 0),
+  'events': LocalOverview(model: model, onAddEvent: addEvent, singleCard: 1),
+};

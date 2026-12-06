@@ -1,18 +1,26 @@
 import 'package:design_system/design_system.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/capture/capture.dart';
 import '../../features/settings/settings.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../presentation/reference_widgets.dart';
+import 'shell_menus.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({
     required this.navigationShell,
     required this.settings,
     this.onAdd,
-    this.modeControl,
+    this.onEvent,
+    this.onDiary,
+    this.onSupport,
+    this.onHistory,
+    this.onToggleExample,
+    this.showingExample,
+    this.accountActions,
     this.accountCaption,
     this.onDirectoryOpened,
     super.key,
@@ -20,18 +28,20 @@ class AppShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   final SettingsViewModel settings;
   final VoidCallback? onAdd;
-  final Widget? modeControl, accountCaption;
+  final Widget? accountActions, accountCaption;
+  final VoidCallback? onEvent, onDiary, onSupport, onHistory, onToggleExample;
+  final ValueListenable<bool>? showingExample;
   final VoidCallback? onDirectoryOpened;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final labels = [
-      l.summary,
-      l.results,
+      l.homeTitle,
+      l.doctorsNav,
       l.addAnalysis,
       l.labsNav,
-      l.doctorsNav,
+      l.homeMore,
     ];
     void select(int i) {
       if (i == 2) {
@@ -40,9 +50,26 @@ class AppShell extends StatelessWidget {
         } else {
           showAddAnalysis(context);
         }
+      } else if (i == 4) {
+        showShellMore(
+          context,
+          onResults: () => navigationShell.goBranch(1),
+          onSharing: () => navigationShell.goBranch(5),
+          onSettings: () => navigationShell.goBranch(6),
+          onEvent: onEvent,
+          onDiary: onDiary,
+          onSupport: onSupport,
+          onHistory: onHistory,
+          onToggleExample: onToggleExample,
+          example: showingExample?.value ?? false,
+        );
       } else {
-        navigationShell.goBranch(i > 2 ? i - 1 : i);
-        if (i == 3 || i == 4) {
+        navigationShell.goBranch(switch (i) {
+          1 => 3,
+          3 => 2,
+          _ => 0,
+        });
+        if (i == 1 || i == 3) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) onDirectoryOpened?.call();
           });
@@ -51,11 +78,22 @@ class AppShell extends StatelessWidget {
     }
 
     final current = navigationShell.currentIndex;
-    final active = current < 2
-        ? current
-        : current < 4
-        ? current + 1
-        : -1;
+    final active = switch (current) {
+      0 => 0,
+      2 => 3,
+      3 => 1,
+      4 => -1,
+      _ => 4,
+    };
+    final title = [
+      l.homeTitle,
+      l.analysisHistory,
+      l.labsNav,
+      l.doctorsNav,
+      l.profile,
+      l.sharingAccess,
+      l.settings,
+    ][current];
     return LayoutBuilder(
       builder: (context, c) {
         final wide = c.maxWidth >= AppLayout.railBreakpoint;
@@ -83,7 +121,7 @@ class AppShell extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l.appTitle,
+                          title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -107,41 +145,11 @@ class AppShell extends StatelessWidget {
                 ],
               ),
               actions: [
-                for (final a in [
-                  (5, Icons.qr_code_2, l.sharingAccess),
-                  (4, Icons.person_outline, l.profile),
-                  (6, Icons.settings_outlined, l.settings),
-                ])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: IconButton(
-                      style: IconButton.styleFrom(
-                        backgroundColor: current == a.$1
-                            ? OrangePalette.orange
-                            : p.card,
-                        foregroundColor: current == a.$1
-                            ? Colors.white
-                            : p.secondary,
-                        side: BorderSide(color: p.line),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        minimumSize: const Size(38, 38),
-                        padding: const EdgeInsets.all(8),
-                      ),
-                      tooltip: a.$3,
-                      onPressed: () => navigationShell.goBranch(a.$1),
-                      icon: OriginalIcon(
-                        a.$1 == 5
-                            ? 'share'
-                            : a.$1 == 4
-                            ? 'person'
-                            : 'gear',
-                        size: 21,
-                        color: current == a.$1 ? Colors.white : p.secondary,
-                      ),
+                const ShellNotificationsMenu(),
+                accountActions ??
+                    ShellProfileMenu(
+                      onProfile: () => navigationShell.goBranch(4),
                     ),
-                  ),
                 const SizedBox(width: 5),
               ],
               bottom: PreferredSize(
@@ -173,7 +181,6 @@ class AppShell extends StatelessWidget {
                 bottom: wide,
                 child: Column(
                   children: [
-                    ?modeControl,
                     ListenableBuilder(
                       listenable: settings,
                       builder: (context, _) =>
@@ -282,7 +289,9 @@ class AppShell extends StatelessWidget {
                                             children: [
                                               Semantics(
                                                 button: true,
+                                                excludeSemantics: true,
                                                 label: l.addAnalysis,
+                                                onTap: () => select(2),
                                                 child: InkWell(
                                                   key: const Key(
                                                     'add-analysis',
@@ -326,20 +335,23 @@ class AppShell extends StatelessWidget {
                                               ),
                                               const SizedBox(height: 5),
                                               Flexible(
-                                                child: Text(
-                                                  l.addAnalysis.replaceFirst(
-                                                    ' ',
-                                                    '\n',
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    color: Color(0xFFE8590C),
-                                                    fontSize: 9.5,
-                                                    height: 1.15,
-                                                    fontWeight: FontWeight.w800,
+                                                child: ExcludeSemantics(
+                                                  child: Text(
+                                                    l.addAnalysis.replaceFirst(
+                                                      ' ',
+                                                      '\n',
+                                                    ),
+                                                    textAlign: TextAlign.center,
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      color: Color(0xFFE8590C),
+                                                      fontSize: 9.5,
+                                                      height: 1.15,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                    ),
                                                   ),
                                                 ),
                                               ),
@@ -388,6 +400,8 @@ class _NavButton extends StatelessWidget {
         button: true,
         selected: selected,
         label: label,
+        excludeSemantics: true,
+        onTap: onTap,
         child: Tooltip(
           message: label,
           child: Material(
@@ -426,10 +440,15 @@ class _NavButton extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       ExcludeSemantics(
-                        child: OriginalIcon(
-                          ['summary', 'files', 'add', 'book', 'docs'][index],
-                          color: selected ? Colors.white : p.secondary,
-                        ),
+                        child: index == 4
+                            ? Icon(
+                                Icons.more_horiz,
+                                color: selected ? Colors.white : p.secondary,
+                              )
+                            : OriginalIcon(
+                                ['summary', 'docs', 'add', 'book'][index],
+                                color: selected ? Colors.white : p.secondary,
+                              ),
                       ),
                       const SizedBox(height: 4),
                       Flexible(

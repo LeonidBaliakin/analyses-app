@@ -111,6 +111,24 @@ class FakeAccounts implements AccountGateway {
   void close() {}
 }
 
+class FakeAndroidPush implements AccountAndroidPush {
+  final received = StreamController<void>.broadcast();
+  final pending = Completer<void>();
+  final requests = <(String, String)>[];
+
+  @override
+  Stream<void> get testMessages => received.stream;
+
+  @override
+  Future<void> synchronize(AccountSession session) async {}
+
+  @override
+  Future<void> sendTest(AccountSession session, String language) {
+    requests.add((session.sessionId, language));
+    return pending.future;
+  }
+}
+
 void main() {
   late FakeAccounts api;
   late MemorySession storage;
@@ -135,6 +153,36 @@ void main() {
     );
   });
   tearDown(() => model.dispose());
+  test('Android test distinguishes FCM acceptance from receipt', () async {
+    final push = FakeAndroidPush();
+    model.dispose();
+    model = AccountViewModel(
+      endpoint: Uri.parse('https://api.example.test/'),
+      gatewayFactory: (_, _) => api,
+      storage: storage,
+      onConnect: (_) async => true,
+      onDisconnect: () {},
+      androidPush: push,
+    );
+    addTearDown(push.received.close);
+    await model.submit(
+      'synthetic@example.test',
+      'synthetic password',
+      'Phone',
+      '',
+    );
+    final sending = model.sendPushTest('ru');
+    await model.sendPushTest('ru');
+    expect(push.requests, [('s1', 'ru')]);
+    push.pending.complete();
+    await sending;
+    expect(model.pushMessage, 'accepted');
+    push.received.add(null);
+    await Future<void>.delayed(Duration.zero);
+    expect(model.pushMessage, 'received');
+    await model.logout();
+    expect(model.pushMessage, isNull);
+  });
   test('login persists session, explicit cloud connect, logout preserves local records', () async {
     await model.submit(
       'synthetic@example.test',

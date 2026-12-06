@@ -2455,7 +2455,24 @@ const EXAMPLE=appParams.get('demo')==='1';
 const exampleReportLink=EXAMPLE&&appParams.get('report')==='1';
 $("#firstHome").hidden=EXAMPLE;
 $("#demoSummary").hidden=!EXAMPLE;
-const store={get(k,d){try{const v=localStorage.getItem(EXAMPLE?"oh-example:"+k:k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(EXAMPLE?"oh-example:"+k:k,JSON.stringify(v))}catch(e){}}};
+function storageKey(key){
+  if(exampleReportLink){
+    return ['oh-history-filters:demo-link','oh2-ov'].includes(key)?'oh-public:'+key:null;
+  }
+  return EXAMPLE?'oh-example:'+key:key;
+}
+const store={
+  get(key,fallback){
+    const name=storageKey(key);
+    if(name===null)return fallback;
+    try{const value=localStorage.getItem(name);return value?JSON.parse(value):fallback}catch(e){return fallback}
+  },
+  set(key,value){
+    const name=storageKey(key);
+    if(name===null)return;
+    try{localStorage.setItem(name,JSON.stringify(value))}catch(e){}
+  }
+};
 
 /* роли и вкладки */
 const TABS={patient:[['summary','Главная'],['docs','Врачи рядом'],['add','Добавить анализ'],['book','Где сдать'],['more','Ещё']]};
@@ -3115,6 +3132,7 @@ function detailHTML(m){
   const showC=VAR==='B';
   const tog=`<label class="chk ctog"><input type="checkbox" data-chartt ${showC?'checked':''}> Показать на графике</label>`;
   const chart=`<div class="cwrap" data-cw="${key}" ${showC?'':'hidden'}>${chartBox(m)}</div>`;
+  if(exampleReportLink)return `<div class="dmain">${table+tog+chart}</div>`;
   const inB=BASK.has(key),inS=SQ.has(key);
   const ai=`<button class="aibtn" type="button" data-ai="${key}" aria-expanded="false">${svgI(SPARK,16)} Объяснить показатель</button><div class="aibox" hidden></div>`;
   return `<div class="dgrid"><div class="dmain">${showC?tog+chart+table:table+'<div class="dbtns">'+ai+tog+'</div>'+chart}</div>
@@ -3673,7 +3691,7 @@ function openHistory(keepSelection=false){
   const groups=doctorData.groups.map(g=>({title:g.title,rows:g.rows.filter(m=>indices.some(i=>point(m,i)))})).filter(g=>g.rows.length);
   const results=groups.length?'<div class="report-scroll"><table class="report-table htab">'+viewerTableHTML(groups,indices,point,doctorData)+'</table></div>'
     : dates.length?'<p class="why viewer-empty">За выбранный период сдач нет. Выберите другой диапазон.</p>':'<div class="why viewer-empty">Здесь будут результаты подтверждённых сдач. <button type="button" class="link" data-report-add>Добавить анализ</button></div>';
-  const events=indices.length?analysisTimeline(first,last,{dates,heading:true,open:showEvents,comparison:doctorFilters.period==='recent'&&indices.length>1,...(shared?{events:EVDEF,diary:[]}:null)}):'';
+  const events=indices.length?analysisTimeline(first,last,{dates,heading:true,open:showEvents,comparison:doctorFilters.period==='recent'&&indices.length>1,...((shared||exampleReportLink)?{events:EVDEF,diary:[]}:null)}):'';
   const filterHost=$('#reportFilters');
   filterHost.hidden=false;
   syncAnalysisFilters(filterHost,doctorFilters);

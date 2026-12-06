@@ -125,6 +125,8 @@ final class LabResult extends HealthRecord {
     this.notes = '',
     this.coding,
     this.documentSource,
+    this.visitId,
+    this.visitMinuteOfDay,
   });
   final String name, unit, reference, laboratory, method, specimen, notes;
   final SourceValue value;
@@ -132,6 +134,10 @@ final class LabResult extends HealthRecord {
   final AnalysisCategory category;
   final LabResultCoding? coding;
   final DocumentRecordSource? documentSource;
+  final String? visitId;
+
+  /// Local clock time on the report, without an inferred UTC offset.
+  final int? visitMinuteOfDay;
   @override
   RecordKind get kind => RecordKind.result;
   @override
@@ -139,6 +145,12 @@ final class LabResult extends HealthRecord {
     super.validate();
     _required(name, 'name');
     value.validate();
+    if (visitId case final id?) _required(id, 'visitId');
+    if (visitMinuteOfDay case final minute?) {
+      if (visitId == null || minute < 0 || minute >= 1440) {
+        throw const InvalidRecord('visitMinuteOfDay');
+      }
+    }
     if (documentSource case final s?) {
       if ([
             s.documentId,

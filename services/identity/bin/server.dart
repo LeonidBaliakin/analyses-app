@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:identity_service/firebase_push.dart';
 import 'package:identity_service/identity_service.dart';
 import 'package:mailer/mailer.dart';
 import 'package:mailer/smtp_server.dart';
@@ -35,11 +36,16 @@ Future<void> main(List<String> args) async {
   if (serviceKey.length < 32 || mailBytes.length != 32) {
     throw StateError('Invalid identity key configuration');
   }
+  final pushCredentials = env['GOOGLE_APPLICATION_CREDENTIALS'];
+  final firebase = pushCredentials == null || pushCredentials.isEmpty
+      ? null
+      : FirebasePush.fromFile(pushCredentials);
   final service = IdentityService(
     db,
     serviceKey: serviceKey,
     mailKey: SecretKey(mailBytes),
     secureCookie: env['IDENTITY_SECURE_COOKIE'] != 'false',
+    sendAndroidPush: firebase?.sendTest,
   );
   await service.migrate();
   final smtp = SmtpServer(

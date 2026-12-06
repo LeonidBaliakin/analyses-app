@@ -8,6 +8,8 @@ import '../../presentation/reference_widgets.dart';
 import '../../presentation/planned_results.dart';
 import '../device_access/device_access.dart';
 import 'src/directory_view_model.dart';
+import 'src/demo_appointment_view.dart';
+import 'src/demo_lab_offers.dart';
 
 export 'src/directory_view_model.dart';
 export 'src/visit_checklist.dart';
@@ -18,6 +20,8 @@ import 'package:medical_domain/medical_domain.dart';
 class DirectoryPage extends StatefulWidget {
   const DirectoryPage({
     this.doctors = false,
+    this.demoAppointments = false,
+    this.demoLabs = false,
     this.model,
     this.requestLocationOnOpen = true,
     this.loadChecklists,
@@ -27,7 +31,7 @@ class DirectoryPage extends StatefulWidget {
     this.onFindTests,
     super.key,
   });
-  final bool doctors;
+  final bool doctors, demoAppointments, demoLabs;
   final Future<List<VisitChecklist>> Function()? loadChecklists;
   final List<ChecklistEvidence> Function()? checklistEvidence;
   final CalendarDate Function()? today;
@@ -48,6 +52,7 @@ class _DirectoryPageState extends State<DirectoryPage> {
     text: widget.doctors ? model.doctorQuery : model.labQuery,
   );
   DeviceAccessViewModel? _device;
+  bool get _usingSample => widget.demoAppointments || widget.demoLabs;
   bool _locationScheduled = false;
 
   @override
@@ -88,6 +93,7 @@ class _DirectoryPageState extends State<DirectoryPage> {
   }
 
   void _syncLocation() {
+    if (_usingSample) return;
     final location = _device?.location;
     final coordinates = location?.coordinates;
     GeoPoint? point;
@@ -135,36 +141,37 @@ class _DirectoryPageState extends State<DirectoryPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SectionHeading(widget.doctors ? l.nearbyDoctors : l.labsTitle),
-                ListenableBuilder(
-                  listenable: _device!,
-                  builder: (context, _) => Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.location_on_outlined,
-                        color: p.accent,
-                        size: 20,
-                      ),
-                      Text(
-                        locationLabel(l, _device!),
-                        style: TextStyle(color: p.secondary),
-                      ),
-                      TextButton.icon(
-                        key: const Key('choose-directory-location'),
-                        onPressed: () => showLocationSelection(context),
-                        icon: const Icon(
-                          Icons.edit_location_alt_outlined,
+                if (!_usingSample)
+                  ListenableBuilder(
+                    listenable: _device!,
+                    builder: (context, _) => Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          color: p.accent,
                           size: 20,
                         ),
-                        label: Text(l.change),
-                      ),
-                    ],
+                        Text(
+                          locationLabel(l, _device!),
+                          style: TextStyle(color: p.secondary),
+                        ),
+                        TextButton.icon(
+                          key: const Key('choose-directory-location'),
+                          onPressed: () => showLocationSelection(context),
+                          icon: const Icon(
+                            Icons.edit_location_alt_outlined,
+                            size: 20,
+                          ),
+                          label: Text(l.change),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
 
-                if (model.origin == null)
+                if (!_usingSample && model.origin == null)
                   Text(
                     l.directoryNeedPoint,
                     style: TextStyle(fontSize: 11, color: p.secondary),
@@ -250,12 +257,14 @@ class _DirectoryPageState extends State<DirectoryPage> {
                       for (final item in planned)
                         _PlannedResultRow(
                           item: item,
-                          onFind: () => item.onFind != null
-                              ? item.onFind!()
-                              : model.setQuery(
-                                  item.label,
-                                  doctors: widget.doctors,
-                                ),
+                          onFind:
+                              item.onFind ??
+                              (widget.doctors
+                                  ? null
+                                  : () => model.setQuery(
+                                      item.label,
+                                      doctors: false,
+                                    )),
                         ),
                       const Divider(),
                     ],
@@ -340,83 +349,88 @@ class _DirectoryPageState extends State<DirectoryPage> {
                       child: Text(l.basicTestSet),
                     ),
                   ),
-                QuietFold(
-                  key: const Key('directory-filters'),
-                  compact: true,
-                  title: Text(l.directoryFilters),
-                  children: [
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final city = AppSelect<DirectoryCity>(
-                          label: l.directoryCity,
-                          value: model.city,
-                          options: [
-                            AppSelectOption(
-                              value: DirectoryCity.spb,
-                              label: l.directorySpb,
-                            ),
-                            AppSelectOption(
-                              value: DirectoryCity.voronezh,
-                              label: l.directoryVoronezh,
-                            ),
-                          ],
-                          onChanged: model.selectCity,
-                        );
-                        final network = AppSelect<String?>(
-                          key: const Key('directory-network'),
-                          label: l.directoryNetwork,
-                          value: model.networkId,
-                          options: [
-                            AppSelectOption(
-                              value: null,
-                              label: l.directoryAllNetworks,
-                            ),
-                            for (final id in model.availableNetworks)
+                if (!_usingSample)
+                  QuietFold(
+                    key: const Key('directory-filters'),
+                    compact: true,
+                    title: Text(l.directoryFilters),
+                    children: [
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final city = AppSelect<DirectoryCity>(
+                            label: l.directoryCity,
+                            value: model.city,
+                            options: [
                               AppSelectOption(
-                                value: id,
-                                label: model.networkLabel(id),
+                                value: DirectoryCity.spb,
+                                label: l.directorySpb,
                               ),
-                          ],
-                          onChanged: model.selectNetwork,
-                        );
-                        if (constraints.maxWidth >= 600) {
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                              AppSelectOption(
+                                value: DirectoryCity.voronezh,
+                                label: l.directoryVoronezh,
+                              ),
+                            ],
+                            onChanged: model.selectCity,
+                          );
+                          final network = AppSelect<String?>(
+                            key: const Key('directory-network'),
+                            label: l.directoryNetwork,
+                            value: model.networkId,
+                            options: [
+                              AppSelectOption(
+                                value: null,
+                                label: l.directoryAllNetworks,
+                              ),
+                              for (final id in model.availableNetworks)
+                                AppSelectOption(
+                                  value: id,
+                                  label: model.networkLabel(id),
+                                ),
+                            ],
+                            onChanged: model.selectNetwork,
+                          );
+                          if (constraints.maxWidth >= 600) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: city),
+                                const SizedBox(width: 12),
+                                Expanded(child: network),
+                              ],
+                            );
+                          }
+                          return Column(
                             children: [
-                              Expanded(child: city),
-                              const SizedBox(width: 12),
-                              Expanded(child: network),
+                              city,
+                              const SizedBox(height: 12),
+                              network,
                             ],
                           );
-                        }
-                        return Column(
-                          children: [city, const SizedBox(height: 12), network],
-                        );
-                      },
-                    ),
+                        },
+                      ),
 
-                    AppSelect<String?>(
-                      key: const Key('directory-specialty'),
-                      label: l.directorySpecialty,
-                      value: model.specialtyId,
-                      options: [
-                        AppSelectOption(
-                          value: null,
-                          label: l.directoryAllSpecialties,
-                        ),
-                        for (final specialty in model.availableSpecialties(
-                          l.localeName,
-                        ))
+                      AppSelect<String?>(
+                        key: const Key('directory-specialty'),
+                        label: l.directorySpecialty,
+                        value: model.specialtyId,
+                        options: [
                           AppSelectOption(
-                            value: specialty.id,
-                            label: specialty.label.inLanguage(l.localeName),
+                            value: null,
+                            label: l.directoryAllSpecialties,
                           ),
-                      ],
-                      onChanged: model.selectSpecialty,
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                ),
+                          for (final specialty in model.availableSpecialties(
+                            l.localeName,
+                          ))
+                            AppSelectOption(
+                              value: specialty.id,
+                              label: specialty.label.inLanguage(l.localeName),
+                            ),
+                        ],
+                        onChanged: model.selectSpecialty,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                  ),
               ],
             ),
           ),
@@ -426,92 +440,123 @@ class _DirectoryPageState extends State<DirectoryPage> {
               padding: const EdgeInsets.only(bottom: 10),
               child: Text(l.directoryLinkFailed),
             ),
-          PaperCard(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SectionHeading(
-                  widget.doctors
-                      ? l.directoryResults(hits.length)
-                      : l.nearbyLabs,
-                ),
-                const SizedBox(height: 12),
-                if (model.outsideCoverage)
-                  Text(l.directoryOutsideCoverage)
-                else if (hits.isEmpty)
-                  Text(l.directoryEmpty),
-                for (final hit in hits)
-                  _ProviderCard(
-                    hit: hit,
-                    model: model,
-                    onChecklist: widget.loadChecklists == null
-                        ? null
-                        : _showChecklist,
+          if (widget.doctors && widget.demoAppointments)
+            DemoAppointmentView(
+              specialties: {
+                for (final option in model.availableSpecialties('ru'))
+                  if (model.specialtyIds.contains(option.id) ||
+                      model.specialtyId == option.id)
+                    option.label.ru.toLowerCase(),
+              },
+              query: model.doctorQuery,
+              today: DateTime.now(),
+              onReference: widget.loadChecklists == null
+                  ? null
+                  : (name) {
+                      final option = model
+                          .availableSpecialties('ru')
+                          .where(
+                            (option) => option.label.ru.toLowerCase() == name,
+                          )
+                          .firstOrNull;
+                      _showChecklist(option?.id ?? '', name);
+                    },
+            )
+          else if (widget.demoLabs)
+            DemoLabOffers(
+              tests: [
+                for (final option in model.availableTests('ru'))
+                  if (model.testIds.contains(option.id)) option.label.ru,
+              ],
+            )
+          else
+            PaperCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SectionHeading(
+                    widget.doctors
+                        ? l.directoryResults(hits.length)
+                        : l.nearbyLabs,
                   ),
-                QuietFold(
-                  key: const Key('directory-sources'),
-                  title: Text(l.directorySource),
-                  children: [
-                    if (model.catalog.publishedAt case final publishedAt?) ...[
-                      Text(
-                        l.directoryPublished(
-                          DateFormat.yMMMd(l.localeName)
-                              .format(publishedAt.toLocal()),
+                  const SizedBox(height: 12),
+                  if (model.outsideCoverage)
+                    Text(l.directoryOutsideCoverage)
+                  else if (hits.isEmpty)
+                    Text(l.directoryEmpty),
+                  for (final hit in hits)
+                    _ProviderCard(
+                      hit: hit,
+                      model: model,
+                      onChecklist: widget.loadChecklists == null
+                          ? null
+                          : _showChecklist,
+                    ),
+                  QuietFold(
+                    key: const Key('directory-sources'),
+                    title: Text(l.directorySource),
+                    children: [
+                      if (model.catalog.publishedAt
+                          case final publishedAt?) ...[
+                        Text(
+                          l.directoryPublished(
+                            DateFormat.yMMMd(l.localeName)
+                                .format(publishedAt.toLocal()),
+                          ),
+                          key: const Key('directory-publication-date'),
+                          style: TextStyle(color: p.secondary, fontSize: 13),
                         ),
-                        key: const Key('directory-publication-date'),
+                        const SizedBox(height: 4),
+                      ],
+                      Text(
+                        l.directorySnapshot(
+                          DateFormat.yMMMd(l.localeName)
+                              .format(model.catalog.checkedAt),
+                        ),
                         style: TextStyle(color: p.secondary, fontSize: 13),
                       ),
                       const SizedBox(height: 4),
-                    ],
-                    Text(
-                      l.directorySnapshot(
-                        DateFormat.yMMMd(l.localeName)
-                            .format(model.catalog.checkedAt),
+                      Text(
+                        l.directoryPublicationNotice,
+                        style: TextStyle(color: p.secondary, fontSize: 13),
                       ),
-                      style: TextStyle(color: p.secondary, fontSize: 13),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l.directoryPublicationNotice,
-                      style: TextStyle(color: p.secondary, fontSize: 13),
-                    ),
-                    if (model.refreshCatalog != null) ...[
-                      TextButton.icon(
-                        onPressed: model.isRefreshing ? null : model.refresh,
-                        icon: model.isRefreshing
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.refresh),
-                        label: Text(l.directoryRefresh),
-                      ),
-                      if (model.refreshFailed)
-                        Text(
-                          l.directoryRefreshFailed,
-                          style: TextStyle(color: p.secondary, fontSize: 13),
+                      if (model.refreshCatalog != null) ...[
+                        TextButton.icon(
+                          onPressed: model.isRefreshing ? null : model.refresh,
+                          icon: model.isRefreshing
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.refresh),
+                          label: Text(l.directoryRefresh),
                         ),
-                    ],
+                        if (model.refreshFailed)
+                          Text(
+                            l.directoryRefreshFailed,
+                            style: TextStyle(color: p.secondary, fontSize: 13),
+                          ),
+                      ],
 
-                    Text(
-                      l.directoryCoverage,
-                      style: TextStyle(fontSize: 12, color: p.secondary),
-                    ),
-                    TextButton(
-                      onPressed: () => model.open(
-                        Uri.parse('https://www.openstreetmap.org/copyright'),
+                      Text(
+                        l.directoryCoverage,
+                        style: TextStyle(fontSize: 12, color: p.secondary),
                       ),
-                      child: Text(l.directoryMapAttribution),
-                    ),
-                  ],
-                ),
-              ],
+                      TextButton(
+                        onPressed: () => model.open(
+                          Uri.parse('https://www.openstreetmap.org/copyright'),
+                        ),
+                        child: Text(l.directoryMapAttribution),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       );
     },
@@ -643,6 +688,8 @@ class _ProviderCard extends StatelessWidget {
               style: TextStyle(color: p.secondary, fontSize: 13),
             ),
           ],
+          if (doctor != null)
+            Text(l.directoryAppointment(l.directoryCheckWebsite)),
           if (hit.tests.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -776,7 +823,7 @@ class _ProviderCard extends StatelessWidget {
 class _PlannedResultRow extends StatelessWidget {
   const _PlannedResultRow({required this.item, required this.onFind});
   final PlannedResult item;
-  final VoidCallback onFind;
+  final VoidCallback? onFind;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
@@ -785,11 +832,12 @@ class _PlannedResultRow extends StatelessWidget {
       runSpacing: 2,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        TextButton(
-          key: ValueKey('planned-find-${item.id}'),
-          onPressed: onFind,
-          child: Text(l.plannedResultFind),
-        ),
+        if (onFind != null)
+          TextButton(
+            key: ValueKey('planned-find-${item.id}'),
+            onPressed: onFind,
+            child: Text(l.plannedResultFind),
+          ),
         IconButton(
           key: ValueKey('planned-remove-${item.id}'),
           tooltip: l.plannedResultRemove,

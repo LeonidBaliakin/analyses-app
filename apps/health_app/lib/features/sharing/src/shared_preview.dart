@@ -257,9 +257,6 @@ class _ReadOnlySharedPageState extends State<ReadOnlySharedPage> {
                           onExport: widget.exportPdf == null
                               ? null
                               : () => export(false),
-                          onShare: widget.exportPdf == null
-                              ? null
-                              : () => export(true),
                           exporting: exporting,
                         ),
                       ],

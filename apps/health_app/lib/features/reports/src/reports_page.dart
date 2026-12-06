@@ -67,11 +67,20 @@ class ReportsPage extends StatefulWidget {
     required this.model,
     this.onClose,
     this.exportPdf,
+    this.onShareReport,
+    this.onAddAnalysis,
+    this.onOpenOriginal,
+    this.historyPreferences,
+    this.saveHistoryPreferences,
     super.key,
   });
   final ReportsViewModel model;
   final HistoryPdfExporter? exportPdf;
-  final VoidCallback? onClose;
+  final VoidCallback? onClose, onAddAnalysis;
+  final ValueChanged<HistoryPrintSnapshot>? onShareReport;
+  final void Function(BuildContext, String)? onOpenOriginal;
+  final List<String>? historyPreferences;
+  final ValueChanged<List<String>>? saveHistoryPreferences;
   @override
   State<ReportsPage> createState() => _ReportsPageState();
 }
@@ -95,7 +104,12 @@ class _ReportsPageState extends State<ReportsPage> {
     super.didChangeDependencies();
     final data = localHistoryData(_all, context);
     if (_history == null) {
-      _history = HistoryViewModel(data, today: widget.model.records.today);
+      _history = HistoryViewModel(
+        data,
+        today: widget.model.records.today,
+        preferences: widget.historyPreferences,
+        savePreferences: widget.saveHistoryPreferences,
+      );
     } else {
       _history!.updateData(data);
     }
@@ -160,9 +174,17 @@ class _ReportsPageState extends State<ReportsPage> {
 
   void _details(HistoryRow row) {
     final l = AppLocalizations.of(context);
-    final series = _all.series.firstWhere(
+    final report = _all;
+    final history = _history!;
+    final visits = history.visits.toSet();
+    final source = report.series.firstWhere(
       (s) => s.results.any((r) => r.id == row.id),
     );
+    final selected = source.results
+        .where((result) => visits.contains(localHistoryPoint(result).visit))
+        .toList();
+    if (selected.isEmpty) return;
+    final series = ResultSeries(selected);
     showReferenceSheet(
       context,
       row.name,
@@ -170,20 +192,15 @@ class _ReportsPageState extends State<ReportsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ContextChart(
-            data: localResultContextChart(_all, series, _history!.period),
+            data: localResultContextChart(report, series, history.period),
             optionKey: 'result.${row.id}',
             layers: true,
           ),
           MedicineContextView(
-            courses: _all.medications,
-            dates: series.results
-                .where((r) => _history!.period.includes(r.date))
-                .map((r) => r.date)
-                .toList(),
+            courses: report.medications,
+            dates: selected.map((r) => r.date).toList(),
           ),
-          for (final result in series.results.where(
-            (r) => _history!.period.includes(r.date),
-          ))
+          for (final result in selected)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Column(
@@ -191,6 +208,15 @@ class _ReportsPageState extends State<ReportsPage> {
                 children: [
                   for (final field in recordFields(l, result))
                     if (field.$2.isNotEmpty) Text('${field.$1}: ${field.$2}'),
+                  if (result.documentSource case final s?)
+                    if (widget.onOpenOriginal != null)
+                      Builder(
+                        builder: (context) => TextButton(
+                          onPressed: () =>
+                              widget.onOpenOriginal!(context, s.originalId),
+                          child: Text(l.originalsPreview),
+                        ),
+                      ),
                   if (result.documentSource != null)
                     Text(
                       '${l.reportOriginal}: ${result.documentSource!.fields['evidence'] ?? ''}',
@@ -224,6 +250,8 @@ class _ReportsPageState extends State<ReportsPage> {
             child: AnalysisHistoryView(
               model: _history!,
               onClose: widget.onClose,
+              onShareReport: widget.onShareReport,
+              onAddAnalysis: widget.onAddAnalysis,
               onCopy: m.copy == null
                   ? null
                   : () async {

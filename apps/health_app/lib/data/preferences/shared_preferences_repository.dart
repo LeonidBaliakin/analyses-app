@@ -60,3 +60,30 @@ final class SharedPreferencesRepository implements PreferencesRepository {
     }),
   );
 }
+
+final class PreferencesSupportDraftStore implements SupportDraftStore {
+  const PreferencesSupportDraftStore(this.preferences);
+  final SharedPreferencesAsync preferences;
+
+  @override
+  Future<SupportDraft?> read(String key) async {
+    final value = await preferences.getString(key);
+    if (value == null) return null;
+    final data = jsonDecode(value) as Map<String, dynamic>;
+    return (
+      topic: data['topic'] as String,
+      message: data['message'] as String,
+      contact: data['contact'] as String,
+    );
+  }
+
+  @override
+  Future<void> save(String key, SupportDraft draft) => preferences.setString(
+    key,
+    jsonEncode({
+      'topic': draft.topic,
+      'message': draft.message,
+      'contact': draft.contact,
+    }),
+  );
+}

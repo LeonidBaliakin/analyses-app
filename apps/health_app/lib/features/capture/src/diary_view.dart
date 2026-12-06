@@ -7,6 +7,11 @@ import '../../../presentation/reference_widgets.dart';
 import '../../../presentation/calendar_input.dart';
 import 'diary_view_model.dart';
 
+typedef DiaryTrendsBuilder = Widget Function(
+  BuildContext context,
+  List<HomeMeasurement> entries,
+);
+
 Future<void> showMeasurementDiary(
   BuildContext context, {
   required String profileId,
@@ -14,6 +19,8 @@ Future<void> showMeasurementDiary(
   required String Function() newId,
   required Future<bool> Function(List<HealthRecord>, String) save,
   List<HomeMeasurement> entries = const [],
+  void Function(BuildContext)? onSuggestMeasurement,
+  DiaryTrendsBuilder? buildTrends,
 }) async {
   final l = AppLocalizations.of(context);
   final model = DiaryViewModel(
@@ -37,7 +44,11 @@ Future<void> showMeasurementDiary(
     await showReferenceSheet(
       context,
       l.measurementDiary,
-      _DiaryView(model: model, entries: entries),
+      _DiaryView(
+        model: model,
+        onSuggestMeasurement: onSuggestMeasurement,
+        buildTrends: buildTrends,
+      ),
 
       maxWidth: 600,
     );
@@ -47,9 +58,14 @@ Future<void> showMeasurementDiary(
 }
 
 class _DiaryView extends StatefulWidget {
-  const _DiaryView({required this.model, required this.entries});
+  const _DiaryView({
+    required this.model,
+    this.onSuggestMeasurement,
+    this.buildTrends,
+  });
   final DiaryViewModel model;
-  final List<HomeMeasurement> entries;
+  final void Function(BuildContext)? onSuggestMeasurement;
+  final DiaryTrendsBuilder? buildTrends;
   @override
   State<_DiaryView> createState() => _DiaryViewState();
 }
@@ -266,6 +282,14 @@ class _DiaryViewState extends State<_DiaryView> {
             child: Text(l.diarySave),
           ),
           const SizedBox(height: 20),
+          if (m.entries.isNotEmpty && widget.buildTrends != null) ...[
+            Text(
+              l.diaryTrends,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            widget.buildTrends!(context, m.entries),
+          ],
           Text(
             l.diaryEntries,
             style: const TextStyle(fontWeight: FontWeight.w800),
@@ -277,6 +301,14 @@ class _DiaryViewState extends State<_DiaryView> {
               padding: const EdgeInsets.only(bottom: 10),
               child: Text(
                 '${e.date}${e.minuteOfDay == null ? '' : ' ${(e.minuteOfDay! ~/ 60).toString().padLeft(2, '0')}:${(e.minuteOfDay! % 60).toString().padLeft(2, '0')}'} · ${e.name} — ${e.value.raw} ${e.unit}',
+              ),
+            ),
+          if (widget.onSuggestMeasurement != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => widget.onSuggestMeasurement!(context),
+                child: Text(l.supportSuggestMeasurement),
               ),
             ),
         ],

@@ -1,6 +1,8 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../presentation/demo_catalog.dart';
@@ -22,12 +24,14 @@ class SharingPage extends StatefulWidget {
     this.onOpenSettings,
     this.model,
     this.history,
+    this.snapshot,
     this.exportPdf,
     super.key,
   });
   final DemoCatalog catalog;
   final SharingViewModel? model;
   final HistoryData Function(BuildContext)? history;
+  final HistoryPrintSnapshot? snapshot;
   final HistoryPdfExporter? exportPdf;
   final VoidCallback? onOpenSettings;
   @override
@@ -46,12 +50,44 @@ class _SharingPageState extends State<SharingPage> {
     super.dispose();
   }
 
+  Future<void> _copyLink(BuildContext context, String link) async {
+    final l = AppLocalizations.of(context);
+    var status = l.linkCopied;
+    try {
+      await Clipboard.setData(ClipboardData(text: link));
+    } catch (_) {
+      status = l.copyFailed;
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(status)));
+    }
+  }
+
+  Future<void> _openExample(BuildContext context, String link) async {
+    try {
+      if (await launchUrl(
+        Uri.parse(link),
+        mode: LaunchMode.externalApplication,
+      )) {
+        return;
+      }
+    } catch (_) {
+      // A platform without a browser can still copy the sample address.
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).shareOpenFailed)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
     return ListenableBuilder(
       listenable: model,
-      builder: (context, _) => DemoPage(
+      builder: (context, _) => ReferencePage(
         children: [
           PaperCard(
             child: Column(
@@ -79,62 +115,72 @@ class _SharingPageState extends State<SharingPage> {
                     ),
                     child: LayoutBuilder(
                       builder: (context, c) {
-                        final link = model.demoLink;
-                        final qr = link == null
-                            ? SizedBox(
-                                width: 144,
-                                height: 144,
-                                child: Center(child: Text(l.localValueInvalid)),
-                              )
-                            : DemoShareQr(
-                                link: link,
-                                label: l.shareExample,
-                                size: c.maxWidth < 160
-                                    ? c.maxWidth
-                                    : c.maxWidth < 360
-                                    ? c.maxWidth * .42
-                                    : 144,
-                              );
+                        const link =
+                            'https://leonidbaliakin.github.io/analyses-app/?demo=1&report=1';
+                        final qr = DemoShareQr(
+                          link: link,
+                          label: l.shareExample,
+                          size: c.maxWidth < 160
+                              ? c.maxWidth
+                              : c.maxWidth < 360
+                              ? c.maxWidth * .42
+                              : 144,
+                        );
                         final text = Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SelectableText(
-                              link ?? l.localValueInvalid,
-                              key: const Key('sharing-dynamic-link'),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontFamily: 'monospace',
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            FilledButton(
-                              onPressed: link == null
-                                  ? null
-                                  : () async {
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                OutlinedButton(
+                                  key: const Key('sharing-open-example'),
+                                  onPressed: () => _openExample(context, link),
+                                  child: Text(l.shareOpenExample),
+                                ),
+                                Builder(
+                                  builder: (buttonContext) => FilledButton.icon(
+                                    onPressed: () async {
                                       try {
-                                        await Clipboard.setData(
-                                          ClipboardData(text: link),
-                                        );
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                                SnackBar(
-                                                  content: Text(l.linkCopied),
-                                                ),
-                                              );
+                                        final box =
+                                            buttonContext.findRenderObject()
+                                                as RenderBox;
+                                        final result = await SharePlus.instance
+                                            .share(
+                                              ShareParams(
+                                                uri: Uri.parse(link),
+                                                title: l.shareExample,
+                                                sharePositionOrigin:
+                                                    box.localToGlobal(
+                                                      Offset.zero,
+                                                    ) &
+                                                    box.size,
+                                                mailToFallbackEnabled: false,
+                                              ),
+                                            );
+                                        if (result.status !=
+                                            ShareResultStatus.unavailable) {
+                                          return;
                                         }
                                       } catch (_) {
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                                SnackBar(
-                                                  content: Text(l.copyFailed),
-                                                ),
-                                              );
-                                        }
+                                        // Clipboard covers unsupported share surfaces.
+                                      }
+                                      if (buttonContext.mounted) {
+                                        await _copyLink(buttonContext, link);
                                       }
                                     },
-                              child: Text(l.copyLink),
+                                    icon: const Icon(
+                                      Icons.send_outlined,
+                                      size: 16,
+                                    ),
+                                    label: Text(l.shareSendLink),
+                                  ),
+                                ),
+                                OutlinedButton(
+                                  onPressed: () => _copyLink(context, link),
+                                  child: Text(l.copyLink),
+                                ),
+                              ],
                             ),
                           ],
                         );
@@ -300,7 +346,7 @@ class _SharingPageState extends State<SharingPage> {
                 const SizedBox(height: 8),
                 if (!model.validPeriod)
                   Text(l.localDateInvalid, style: TextStyle(color: p.red)),
-                if (widget.history != null)
+                if (widget.snapshot != null || widget.history != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: OutlinedButton.icon(
@@ -308,9 +354,19 @@ class _SharingPageState extends State<SharingPage> {
                       onPressed: !model.validPeriod
                           ? null
                           : () {
-                              final source = widget.history!(context),
-                                  data = model.preview(source),
-                                  period = model.previewPeriod(source);
+                              final snapshot = widget.snapshot;
+                              final source = snapshot == null
+                                  ? widget.history!(context)
+                                  : HistoryData(
+                                      rows: snapshot.rows,
+                                      events: snapshot.events,
+                                      isDemo: snapshot.isDemo,
+                                    );
+                              final data = model.preview(source);
+                              final period =
+                                  snapshot != null && model.period == 0
+                                  ? snapshot.period
+                                  : model.previewPeriod(source);
                               Navigator.of(context, rootNavigator: true).push(
                                 MaterialPageRoute<void>(
                                   builder: (context) => ReadOnlySharedPage(
@@ -328,7 +384,7 @@ class _SharingPageState extends State<SharingPage> {
                     ),
                   ),
                 Text(
-                  l.sharingDemo,
+                  l.sharePublicSampleNote,
                   style: TextStyle(fontSize: 12, color: p.secondary),
                 ),
               ],

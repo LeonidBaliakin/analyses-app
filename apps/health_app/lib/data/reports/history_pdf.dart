@@ -41,10 +41,14 @@ Future<Uint8List> buildHistoryPdf(
   );
   String date(CalendarDate d) =>
       '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${(d.year % 100).toString().padLeft(2, '0')}';
-  final dates = report.dates;
+  final visits = report.visits;
   // Page batches prevent an arbitrarily long history making unreadable columns.
-  for (var first = 0; first < (dates.isEmpty ? 1 : dates.length); first += 9) {
-    final batch = dates.skip(first).take(9).toList();
+  for (
+    var first = 0;
+    first < (visits.isEmpty ? 1 : visits.length);
+    first += 9
+  ) {
+    final batch = visits.skip(first).take(9).toList();
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4.landscape,
@@ -86,7 +90,12 @@ Future<Uint8List> buildHistoryPdf(
               l.indicator,
               l.pdfUnit,
               l.pdfReference,
-              for (final d in batch) date(d),
+              for (final v in batch)
+                [
+                  date(v.date),
+                  historyVisitTime(v),
+                  v.source ?? '',
+                ].where((part) => part.isNotEmpty).join('\n'),
             ],
             headerStyle: pw.TextStyle(
               fontSize: 8,
@@ -110,7 +119,7 @@ Future<Uint8List> buildHistoryPdf(
                   row.points.map((p) => p.reference).toSet().join('\n'),
                   for (final d in batch)
                     row.points
-                        .where((p) => p.date == d)
+                        .where((p) => p.visit == d)
                         .map(
                           (p) =>
                               '${p.value}${p.status == 'high'

@@ -8,3 +8,4 @@ export 'src/document_record_source.dart';
 export 'src/health_report.dart';
 
 export 'src/profile_details.dart';
+export 'src/lab_reference_range.dart';

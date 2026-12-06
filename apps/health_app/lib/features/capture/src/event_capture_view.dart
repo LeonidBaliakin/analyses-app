@@ -6,6 +6,7 @@ import 'package:medical_domain/medical_domain.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../presentation/reference_widgets.dart';
 import '../../../presentation/calendar_input.dart';
+import '../../../platform/event_dictation.dart';
 import 'event_capture_view_model.dart';
 
 Future<void> showEventCapture(
@@ -14,6 +15,7 @@ Future<void> showEventCapture(
   required CalendarDate today,
   required String Function() newId,
   required Future<bool> Function(List<HealthRecord>, String) save,
+  MedicalProfile Function()? currentProfile,
   List<EventCaptureRow>? initialRows,
   String? title,
 }) async {
@@ -22,6 +24,7 @@ Future<void> showEventCapture(
     today: today,
     newId: newId,
     save: save,
+    currentProfile: currentProfile,
     initialRows: initialRows,
   );
   try {
@@ -66,8 +69,91 @@ class EventCaptureView extends StatefulWidget {
 
 class _EventCaptureViewState extends State<EventCaptureView> {
   final _dates = <String, TextEditingController>{};
+  final _dictation = EventDictation();
+  final _storyFocus = FocusNode();
+  late final _story = TextEditingController(text: widget.model.story);
+  bool _listening = false, _dictationError = false, _approvedDictation = false;
+
+  Future<void> _toggleDictation() async {
+    if (_listening) {
+      _dictation.stop();
+      setState(() => _listening = false);
+      return;
+    }
+    if (!_dictation.supported) {
+      _storyFocus.requestFocus();
+      setState(() => voice = true);
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    void start() {
+      final started = _dictation.start(
+        language: l.localeName == 'ru' ? 'ru-RU' : 'en-US',
+        onText: (text) {
+          if (!mounted || widget.model.rows != null || text.trim().isEmpty) {
+            return;
+          }
+          final merged = [
+            _story.text.trimRight(),
+            text.trim(),
+          ].where((part) => part.isNotEmpty).join(' ');
+          _story.value = TextEditingValue(
+            text: merged,
+            selection: TextSelection.collapsed(offset: merged.length),
+          );
+          widget.model.story = merged;
+        },
+        onEnd: () {
+          if (mounted) setState(() => _listening = false);
+        },
+        onError: () {
+          if (mounted) {
+            setState(() {
+              _listening = false;
+              _dictationError = true;
+            });
+          }
+        },
+      );
+      setState(() {
+        _listening = started;
+        _dictationError = !started;
+      });
+    }
+
+    if (_approvedDictation) {
+      start();
+      return;
+    }
+    await showReferenceSheet(
+      context,
+      l.captureDictate,
+      Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.captureDictationConsent),
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _approvedDictation = true;
+                start();
+              },
+              child: Text(l.captureDictate),
+            ),
+          ],
+        ),
+      ),
+      plainHeader: true,
+    );
+  }
+
   @override
   void dispose() {
+    _dictation.dispose();
+    _story.dispose();
+    _storyFocus.dispose();
     for (final c in _dates.values) {
       c.dispose();
     }
@@ -126,7 +212,8 @@ class _EventCaptureViewState extends State<EventCaptureView> {
             const SizedBox(height: 7),
             TextFormField(
               key: const ValueKey('event-story'),
-              initialValue: m.story,
+              controller: _story,
+              focusNode: _storyFocus,
               minLines: 4,
               maxLines: 8,
               decoration: InputDecoration(hintText: l.captureHint),
@@ -138,16 +225,24 @@ class _EventCaptureViewState extends State<EventCaptureView> {
               runSpacing: 8,
               children: [
                 OutlinedButton.icon(
-                  onPressed: () => setState(() => voice = true),
-                  icon: const Icon(Icons.mic_none),
-                  label: Text(l.captureDictate),
+                  onPressed: _toggleDictation,
+                  icon: Icon(
+                    _listening ? Icons.stop_circle_outlined : Icons.mic_none,
+                  ),
+                  label: Text(
+                    _listening ? l.captureDictationStop : l.captureDictate,
+                  ),
                 ),
                 TextButton(
                   onPressed: () => setState(() => example = !example),
                   child: Text(l.captureExample),
                 ),
                 FilledButton(
-                  onPressed: () => m.review(),
+                  onPressed: () {
+                    _dictation.dispose();
+                    if (_listening) setState(() => _listening = false);
+                    m.review();
+                  },
                   child: Text(l.captureCheck),
                 ),
               ],
@@ -156,6 +251,15 @@ class _EventCaptureViewState extends State<EventCaptureView> {
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Text(l.captureSample),
+              ),
+            if (_listening || _dictationError)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _listening
+                      ? l.captureDictationActive
+                      : l.captureDictationFailed,
+                ),
               ),
             if (voice)
               Padding(

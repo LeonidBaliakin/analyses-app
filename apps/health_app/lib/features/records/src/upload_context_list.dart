@@ -5,6 +5,7 @@ import 'package:medical_domain/medical_domain.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../capture/capture.dart';
 import 'records_view_model.dart';
+import 'lab_visit_reasons.dart';
 
 class LocalUploadContexts extends StatefulWidget {
   const LocalUploadContexts({required this.model, super.key});
@@ -84,7 +85,9 @@ class _LocalUploadContextsState extends State<LocalUploadContexts> {
           child: Text(l.retry),
         );
       }
-      final drafts = snapshot.data ?? [];
+      final drafts = (snapshot.data ?? [])
+          .where((draft) => !draft.id.startsWith(LabVisitReasons.prefix))
+          .toList();
       if (drafts.isEmpty) return const SizedBox.shrink();
       return PaperCard(
         child: Column(
@@ -94,7 +97,7 @@ class _LocalUploadContextsState extends State<LocalUploadContexts> {
               l.uploadContextTitle,
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
-            for (final d in drafts)
+            for (final d in drafts) ...[
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
@@ -105,14 +108,23 @@ class _LocalUploadContextsState extends State<LocalUploadContexts> {
                 subtitle: Text(
                   [
                     d[UploadContextField.sampleDate],
-                    d.confirmed
-                        ? l.uploadContextConfirmed
-                        : l.uploadContextDraftSaved,
+                    if (d.confirmed) l.uploadContextConfirmed,
                   ].where((s) => s.isNotEmpty).join(' · '),
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => open(d),
+                trailing: d.confirmed
+                    ? const Icon(Icons.check_circle_outline)
+                    : null,
+                onTap: d.confirmed ? () => open(d) : null,
               ),
+              if (!d.confirmed)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton(
+                    onPressed: () => open(d),
+                    child: Text(l.uploadNeedsReview),
+                  ),
+                ),
+            ],
           ],
         ),
       );

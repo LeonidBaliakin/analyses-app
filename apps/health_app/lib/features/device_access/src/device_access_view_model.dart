@@ -25,6 +25,9 @@ final class DeviceAccessViewModel extends ChangeNotifier {
   AccessIssue? locationIssue;
   AccessIssue? introductionIssue;
   final List<SelectedAttachment> _attachments = [];
+  final _attachmentSources = <SelectedAttachment, AttachmentSource>{};
+  AttachmentSource attachmentSource(SelectedAttachment attachment) =>
+      _attachmentSources[attachment] ?? AttachmentSource.files;
   List<SelectedAttachment> get attachments => List.unmodifiable(_attachments);
   DeviceLocation? location;
   DeviceLocation? lastLocation;
@@ -64,6 +67,7 @@ final class DeviceAccessViewModel extends ChangeNotifier {
         attachmentIssue = AccessIssue.cancelled;
       } else {
         _attachments.add(selected);
+        _attachmentSources[selected] = source;
       }
     }, (issue) => attachmentIssue = issue);
   }
@@ -71,6 +75,7 @@ final class DeviceAccessViewModel extends ChangeNotifier {
   void removeAttachment(SelectedAttachment attachment) {
     if (_disposed || isBusy) return;
     _attachments.remove(attachment);
+    _attachmentSources.remove(attachment);
     _notify();
   }
 

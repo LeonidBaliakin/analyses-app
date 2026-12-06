@@ -72,3 +72,9 @@ abstract interface class SessionStorage {
   Future<void> write(String value);
   Future<void> clear();
 }
+
+abstract interface class AccountAndroidPush {
+  Stream<void> get testMessages;
+  Future<void> synchronize(AccountSession session);
+  Future<void> sendTest(AccountSession session, String language);
+}

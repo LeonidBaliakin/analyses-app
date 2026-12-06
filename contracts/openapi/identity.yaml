@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Accounts and device sessions
-  version: 1.0.0
+  version: 1.1.0
   description: Public API via Documents. All responses are no-store. Cookie transport
     sets HttpOnly/SameSite=Lax/Secure, returns no token in JSON. Internal service-key
     introspection is not publicly proxied.
@@ -185,6 +185,103 @@ paths:
         '403': *id003
         '409': *id004
         '429': *id005
+        '503': *id006
+  /v1/auth/android-push:
+    put:
+      summary: Bind or remove the Android FCM registration of the current device session
+      operationId: put_android_push
+      security:
+      - bearerSession: []
+      parameters:
+      - &androidPushRequestHeader
+        name: X-App-Request
+        in: header
+        required: true
+        schema: {type: string, enum: ['1']}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: [string, 'null']
+                  description: The Android FCM registration token. Null clears the binding.
+                  minLength: 20
+                  maxLength: 4096
+      responses:
+        '200':
+          description: Registration state
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schemaVersion, registered]
+                properties:
+                  schemaVersion: {const: 1}
+                  registered: {type: boolean}
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '409':
+          description: Token already belongs to another active account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429': *id005
+        '503': *id006
+  /v1/auth/android-push/test:
+    post:
+      summary: Request a test push for the current device session
+      operationId: post_android_push_test
+      security:
+      - bearerSession: []
+      parameters:
+      - *androidPushRequestHeader
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [language]
+              properties:
+                language: {type: string, enum: [ru, en]}
+      responses:
+        '202':
+          description: Firebase accepted this test message
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schemaVersion, accepted]
+                properties:
+                  schemaVersion: {const: 1}
+                  accepted: {const: true}
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '409':
+          description: This session has no valid Android FCM registration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Device cooldown or account rate limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: Firebase delivery status is uncertain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '503': *id006
   /v1/auth/sessions:
     get:

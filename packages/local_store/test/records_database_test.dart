@@ -82,6 +82,24 @@ void main() {
     expect(await db.customSelect('SELECT * FROM outbox').get(), hasLength(3));
   });
 
+  test('first owner and record share one transaction and one replay', () async {
+    final batch = [
+      command('first-owner', profile),
+      command('first-row', result()),
+    ];
+    await db.customStatement(
+      "CREATE TRIGGER fail_first_row BEFORE INSERT ON record_history WHEN NEW.record_id = 'r' BEGIN SELECT RAISE(ABORT,'synthetic failure'); END",
+    );
+    await expectLater(db.commitBatch(batch), throwsA(anything));
+    expect(await db.read('p'), isEmpty);
+    expect(await db.history('p', 'p'), isEmpty);
+    expect(await db.customSelect('SELECT * FROM outbox').get(), isEmpty);
+    await db.customStatement('DROP TRIGGER fail_first_row');
+    expect(await db.commitBatch(batch), [1, 1]);
+    expect(await db.commitBatch(batch), [1, 1]);
+    expect(await db.customSelect('SELECT * FROM outbox').get(), hasLength(2));
+  });
+
   test('extended profile survives restart, replay, revision history and transaction rollback', () async {
     await db.commit(command('profile-v1', profile));
     final revised = profile.copyWith(

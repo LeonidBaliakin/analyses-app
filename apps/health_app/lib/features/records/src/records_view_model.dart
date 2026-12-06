@@ -216,6 +216,28 @@ final class RecordsViewModel extends ChangeNotifier {
     }
   }
 
+  Future<bool> saveWithLocalOwner(
+    List<RecordMutation> records, {
+    required String operationId,
+    required String defaultProfileName,
+  }) async {
+    final needsProfile = profile == null;
+    final saved = await saveBatch([
+      if (needsProfile)
+        RecordMutation(
+          operationId: '$operationId:profile',
+          expectedRevision: 0,
+          record: MedicalProfile(id: profileId, name: defaultProfileName),
+        ),
+      ...records,
+    ]);
+    // Another window may have created the owner while the form was open.
+    if (!saved && needsProfile && error == RecordsError.conflict) {
+      await load();
+    }
+    return saved;
+  }
+
   Future<List<RecordEntry>> history(String id) =>
       _records.repository.history(profileId, id);
 

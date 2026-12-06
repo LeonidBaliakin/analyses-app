@@ -41,6 +41,10 @@ Future<void> showDemoEventCapture(
   BuildContext context,
   DemoCatalog catalog, {
   bool diary = false,
+  void Function(BuildContext)? onSuggestMeasurement,
+  DiaryTrendsBuilder? buildDiaryTrends,
+  List<HomeMeasurement> measurements = const [],
+  ValueChanged<List<HomeMeasurement>>? onDemoMeasurements,
   Future<void> Function()? onSaveAttempt,
 }) {
   var sequence = 0;
@@ -51,6 +55,10 @@ Future<void> showDemoEventCapture(
         DateTime.now().day,
       );
   Future<bool> save(List<HealthRecord> records, String operation) async {
+    if (diary && onDemoMeasurements != null) {
+      onDemoMeasurements(records.whereType<HomeMeasurement>().toList());
+      return true;
+    }
     await (onSaveAttempt?.call() ??
         showUnavailable(context, AppLocalizations.of(context).signIn));
     return false;
@@ -59,7 +67,10 @@ Future<void> showDemoEventCapture(
   if (diary) {
     return showMeasurementDiary(
       context,
+      onSuggestMeasurement: onSuggestMeasurement,
+      buildTrends: buildDiaryTrends,
       profileId: 'synthetic-preview',
+      entries: measurements,
       today: today,
       newId: () => 'preview-${now.microsecondsSinceEpoch}-${sequence++}',
       save: save,

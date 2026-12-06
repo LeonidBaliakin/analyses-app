@@ -11,7 +11,8 @@ export 'package:document_processing/document_processing.dart'
         confirmedUploadContextRecords;
 
 import 'src/upload_context_view.dart';
-export 'src/diary_view.dart' show showMeasurementDiary;
+export 'src/diary_view.dart' show showMeasurementDiary, DiaryTrendsBuilder;
+export 'src/diary_entries.dart';
 export 'src/event_capture_view.dart' show showEventCapture;
 
 import 'package:design_system/design_system.dart';
@@ -41,7 +42,6 @@ Future<void> showAddAnalysis(
       onDiary: onDiary,
     ),
     maxWidth: 480,
-    plainHeader: true,
   );
 }
 
@@ -77,7 +77,10 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
     if (scope == null || _opening) return;
     setState(() => _opening = true);
     try {
-      final draft = await scope.create(attachment);
+      final draft = await scope.create(
+        attachment,
+        model.attachmentSource(attachment),
+      );
       if (draft != null) {
         if (context.mounted) {
           await showUploadContext(context, model: draft);
@@ -106,24 +109,62 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
 
   Widget _buildOptions(BuildContext context) {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
+    Widget option(
+      IconData icon,
+      String title,
+      String description,
+      VoidCallback? action,
+    ) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 61),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          alignment: Alignment.centerLeft,
+        ),
+        onPressed: action,
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: p.orangeSoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: p.ink, size: 18),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    description,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      color: p.secondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, size: 18),
+          ],
+        ),
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (onManualEntry != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: FilledButton.icon(
-              onPressed: model.isBusy || _opening
-                  ? null
-                  : () {
-                      Navigator.of(context).pop();
-                      onManualEntry!();
-                    },
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(l.addManually),
-            ),
-          ),
-        for (final option in [
+        for (final attachment in [
           (
             Icons.photo_camera_outlined,
             l.addPhotoTitle,
@@ -143,67 +184,35 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
             AttachmentSource.files,
           ),
         ])
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 61),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                alignment: Alignment.centerLeft,
-              ),
-              onPressed:
-                  model.isBusy ||
-                      _opening ||
-                      (option.$4 == AttachmentSource.camera &&
-                          !model.supportsCamera)
-                  ? null
-                  : () async {
-                      final count = model.attachments.length;
-                      await model.pick(option.$4);
-                      if (!context.mounted ||
-                          model.attachments.length <= count) {
-                        return;
-                      }
-                      await _context(context, model.attachments.last);
-                    },
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: p.accentSoft,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(option.$1, color: p.accent, size: 19),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          option.$2,
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          option.$3,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: p.secondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          option(
+            attachment.$1,
+            attachment.$2,
+            attachment.$3,
+            model.isBusy ||
+                    _opening ||
+                    (attachment.$4 == AttachmentSource.camera &&
+                        !model.supportsCamera)
+                ? null
+                : () async {
+                    final count = model.attachments.length;
+                    await model.pick(attachment.$4);
+                    if (!context.mounted || model.attachments.length <= count) {
+                      return;
+                    }
+                    await _context(context, model.attachments.last);
+                  },
+          ),
+        if (onManualEntry != null)
+          option(
+            Icons.edit_outlined,
+            l.addManually,
+            l.labVisitManualHint,
+            model.isBusy || _opening
+                ? null
+                : () {
+                    Navigator.of(context).pop();
+                    onManualEntry!();
+                  },
           ),
         if (!model.supportsCamera)
           Text(l.cameraUnavailable, style: TextStyle(color: p.secondary)),
@@ -225,51 +234,15 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
               enabled: !model.isBusy && !_opening,
               onTap: () => _context(context, attachment),
             ),
-        const SizedBox(height: 10),
+        option(
+          Icons.mail_outline,
+          l.homeEmailImport,
+          l.homeEmailImportHint,
+          _opening || model.isBusy ? null : () => _email(context),
+        ),
         Text(
           l.uploadReviewHint,
           style: TextStyle(color: p.secondary, fontSize: 12),
-        ),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text(l.forwardMail),
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: SelectableText('a.ivanov@in.orange-health.ru'),
-                ),
-                IconButton(
-                  tooltip: l.copyAddress,
-                  icon: const Icon(Icons.copy),
-                  onPressed: () async {
-                    try {
-                      await Clipboard.setData(
-                        const ClipboardData(
-                          text: 'a.ivanov@in.orange-health.ru',
-                        ),
-                      );
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l.addressCopied)),
-                        );
-                      }
-                    } on Exception {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(l.copyFailed)));
-                      }
-                    }
-                  },
-                ),
-              ],
-            ),
-            Text(
-              l.demoEmail,
-              style: TextStyle(color: p.secondary, fontSize: 12),
-            ),
-          ],
         ),
         if (showOtherRecords) ...[
           const Divider(),
@@ -282,6 +255,60 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
           RecordActions(onAddEvent: onAddEvent, onDiary: onDiary),
         ],
       ],
+    );
+  }
+
+  Future<void> _email(BuildContext context) async {
+    const address = 'a.ivanov@in.orange-health.ru';
+    final l = AppLocalizations.of(context);
+    try {
+      await Clipboard.setData(const ClipboardData(text: address));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.homeEmailCopied)));
+      }
+      return;
+    } catch (_) {
+      // The fallback lets users select the demo address.
+    }
+    if (!context.mounted) return;
+    return showReferenceSheet(
+      context,
+      l.homeEmailImport,
+      Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.homeEmailImportHint),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Expanded(child: SelectableText(address)),
+                IconButton(
+                  tooltip: l.copyAddress,
+                  icon: const Icon(Icons.copy),
+                  onPressed: () async {
+                    var message = l.addressCopied;
+                    try {
+                      await Clipboard.setData(
+                        const ClipboardData(text: address),
+                      );
+                    } on Exception {
+                      message = l.copyFailed;
+                    }
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(message)));
+                    }
+                  },
+                ),
+              ],
+            ),
+            Text(l.demoEmail),
+          ],
+        ),
+      ),
+      plainHeader: true,
     );
   }
 }

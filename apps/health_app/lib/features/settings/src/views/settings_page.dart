@@ -7,13 +7,17 @@ import '../../../device_access/device_access.dart';
 import '../models/app_preferences.dart';
 import '../view_models/settings_view_model.dart';
 
-class SettingsPage extends StatefulWidget {
+class SettingsPage extends StatelessWidget {
   const SettingsPage({
     required this.viewModel,
     required this.onClose,
     required this.onStartIntroduction,
     this.onOpenAccount,
     this.onOpenSharing,
+    this.onSupport,
+    this.onRequestDeletion,
+    this.exampleSignedIn,
+    this.onConfigureHome,
     this.demoMode = false,
     this.accessToMine,
     this.sharedWithMe,
@@ -21,51 +25,57 @@ class SettingsPage extends StatefulWidget {
   });
   final SettingsViewModel viewModel;
   final bool demoMode;
+  final bool? exampleSignedIn;
   final Widget? accessToMine, sharedWithMe;
   final VoidCallback onClose;
   final VoidCallback onStartIntroduction;
-  final VoidCallback? onOpenAccount, onOpenSharing;
-  @override
-  State<SettingsPage> createState() => _SettingsPageState();
-}
-
-class _SettingsPageState extends State<SettingsPage> {
-  final support = TextEditingController();
-  int supportTopic = 0;
-  @override
-  void dispose() {
-    support.dispose();
-    super.dispose();
-  }
-
+  final VoidCallback? onOpenAccount, onOpenSharing, onConfigureHome;
+  final VoidCallback? onSupport, onRequestDeletion;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context),
         p = OrangePalette.of(context),
-        model = widget.viewModel;
+        model = viewModel;
     return ListenableBuilder(
       listenable: model,
       builder: (context, _) => ReferencePage(
-        showDemoNotice: widget.demoMode,
+        showDemoNotice: demoMode,
         children: [
+          if (onConfigureHome != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: PaperCard(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    onPressed: onConfigureHome,
+                    icon: const Icon(Icons.tune, size: 18),
+                    label: Text(l.homeConfigureFromSettings),
+                  ),
+                ),
+              ),
+            ),
           PaperCard(
             padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l.settings,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 10),
                 QuietFold(
                   title: Text(l.account),
                   initiallyExpanded: true,
                   children: [
-                    if (widget.onOpenAccount != null) ...[
+                    if (exampleSignedIn case final signedIn?) ...[
+                      Text(
+                        signedIn ? l.demoLoginSignedIn : l.demoLoginExplanation,
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          onPressed: onOpenAccount,
+                          child: Text(signedIn ? l.demoLogout : l.demoLogin),
+                        ),
+                      ),
+                    ] else if (onOpenAccount != null) ...[
                       Text(
                         l.accountDescription,
                         style: TextStyle(fontSize: 12, color: p.secondary),
@@ -73,7 +83,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton(
-                          onPressed: widget.onOpenAccount,
+                          onPressed: onOpenAccount,
                           child: Text(l.accountManage),
                         ),
                       ),
@@ -128,21 +138,18 @@ class _SettingsPageState extends State<SettingsPage> {
                   QuietFold(
                     title: Text(title),
                     children: [
-                      if (title == l.accessToMine &&
-                          widget.accessToMine != null)
-                        widget.accessToMine!
-                      else if (title == l.sharedWithMe &&
-                          widget.sharedWithMe != null)
-                        widget.sharedWithMe!
+                      if (title == l.accessToMine && accessToMine != null)
+                        accessToMine!
+                      else if (title == l.sharedWithMe && sharedWithMe != null)
+                        sharedWithMe!
                       else
                         Text(
                           l.noSharedAccess,
                           style: TextStyle(fontSize: 12, color: p.secondary),
                         ),
-                      if (title == l.accessToMine &&
-                          widget.onOpenSharing != null)
+                      if (title == l.accessToMine && onOpenSharing != null)
                         TextButton(
-                          onPressed: widget.onOpenSharing,
+                          onPressed: onOpenSharing,
                           child: Text(l.sharingTitle),
                         ),
                     ],
@@ -171,50 +178,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     const DeviceAccessSettings(),
                   ],
                 ),
-                QuietFold(
-                  title: Text(l.support),
-                  children: [
-                    AppSelect<int>(
-                      label: l.supportSubject,
-                      value: supportTopic,
-                      options: [
-                        for (var i = 0; i < 5; i++)
-                          AppSelectOption(
-                            value: i,
-                            label: [
-                              l.supportRecognition,
-                              l.supportBug,
-                              l.supportAccess,
-                              l.supportIdea,
-                              l.supportOther,
-                            ][i],
-                          ),
-                      ],
-                      onChanged: (value) =>
-                          setState(() => supportTopic = value),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      l.supportHint,
-                      style: TextStyle(fontSize: 12, color: p.muted),
-                    ),
-                    const SizedBox(height: 14),
-                    TextField(
-                      key: const Key('support-message'),
-                      controller: support,
-                      maxLines: 4,
-                      decoration: InputDecoration(labelText: l.supportMessage),
-                    ),
-                    const SizedBox(height: 10),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: FilledButton(
-                        onPressed: () => showUnavailable(context, l.send),
-                        child: Text(l.send),
-                      ),
-                    ),
-                  ],
-                ),
+                if (onSupport != null)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.headset_mic_outlined),
+                    title: Text(l.support),
+                    onTap: onSupport,
+                  ),
                 QuietFold(
                   key: const Key('appearance-fold'),
                   title: Text(l.appearance),
@@ -299,11 +269,20 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
           ),
+          if (onRequestDeletion != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                style: TextButton.styleFrom(foregroundColor: p.red),
+                onPressed: onRequestDeletion,
+                child: Text(l.supportDeleteData),
+              ),
+            ),
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton(
-              onPressed: widget.onStartIntroduction,
+              onPressed: onStartIntroduction,
               child: Text(l.restartTour),
             ),
           ),

@@ -69,6 +69,39 @@ Future<void> choose<T>(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets(
+    'example sign-in masks phone, checks the code and confirms sign-out',
+    (tester) async {
+      await launch(tester);
+      Future<void> press(Finder finder) async {
+        await tester.ensureVisible(finder);
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      await press(find.byKey(const Key('shell-profile-menu')));
+      await press(find.text('Sign in').last);
+      final phone = find.byKey(const ValueKey('demo-contact-true'));
+      await tester.enterText(phone, '8 921 123 45 67');
+      expect(
+        tester.widget<TextFormField>(phone).controller!.text,
+        '+7 (921) 123-45-67',
+      );
+      await press(find.text('Get code'));
+      await tester.enterText(find.byKey(const Key('demo-code')), '000000');
+      await press(find.text('Sign in').last);
+      expect(find.text('Check the code and try again.'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('demo-code')), '123456');
+      await press(find.text('Sign in').last);
+      await press(find.byKey(const Key('shell-profile-menu')));
+      await press(find.text('Sign out').last);
+      expect(find.text('Sign out of your account?'), findsOneWidget);
+      await press(find.widgetWithText(FilledButton, 'Sign out'));
+      await press(find.byKey(const Key('shell-profile-menu')));
+      expect(find.widgetWithText(ListTile, 'Sign in'), findsOneWidget);
+    },
+  );
+
   for (final language in [AppLanguage.ru, AppLanguage.en]) {
     for (final textScale in [1.0, 2.0]) {
       testWidgets(
@@ -103,7 +136,7 @@ void main() {
             }
             final ink = tester.widget<Ink>(
               find.descendant(
-                of: find.byKey(const Key('nav-4')),
+                of: find.byKey(const Key('nav-1')),
                 matching: find.byType(Ink),
               ),
             );
@@ -260,8 +293,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await launch(tester);
-      expect(find.text('Orange of Health'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('nav-1')));
+      expect(find.byKey(const Key('home-classic')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('nav-4')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('more-results')));
       await tester.pumpAndSettle();
       expect(find.text('Test visits'), findsOneWidget);
       tester.view.physicalSize = const Size(1200, 800);
@@ -288,7 +323,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ферритин').last);
     await tester.pumpAndSettle();
-    expect(find.text('Значение, мкг/л'), findsOneWidget);
+    expect(find.text('Значение'), findsOneWidget);
     expect(find.text('Изм.'), findsOneWidget);
     expect(find.text('283 ↑'), findsWidgets);
     expect(tester.takeException(), isNull);
@@ -349,19 +384,21 @@ void main() {
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     final model = await launch(tester, language: AppLanguage.system);
-    expect(find.text('Последняя сдача'), findsOneWidget);
+    expect(find.byKey(const Key('open-analysis-history')), findsOneWidget);
     tester.platformDispatcher.localesTestValue = const [Locale('de')];
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     await tester.pumpAndSettle();
-    expect(find.text('Latest tests'), findsOneWidget);
+    expect(find.byKey(const Key('open-analysis-history')), findsOneWidget);
     expect(
-      Theme.of(tester.element(find.text('Latest tests'))).brightness,
+      Theme.of(tester.element(find.byKey(const Key('open-analysis-history'))))
+          .brightness,
       Brightness.dark,
     );
     await model.setThemeMode(AppThemeMode.light);
     await tester.pumpAndSettle();
     expect(
-      Theme.of(tester.element(find.text('Latest tests'))).brightness,
+      Theme.of(tester.element(find.byKey(const Key('open-analysis-history'))))
+          .brightness,
       Brightness.light,
     );
   });
@@ -428,14 +465,14 @@ void main() {
             );
             await launch(tester, language: language, themeMode: mode);
             expect(tester.takeException(), isNull);
-            await tester.tap(find.byKey(const Key('nav-1')));
+            final more = find.byKey(const Key('nav-4'));
+            await tester.ensureVisible(more);
+            await tester.tap(more);
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
-            await tester.tap(
-              find.byTooltip(
-                language == AppLanguage.ru ? 'Настройки' : 'Settings',
-              ),
-            );
+            final settings = find.byKey(const Key('more-settings'));
+            await tester.ensureVisible(settings);
+            await tester.tap(settings);
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
           },

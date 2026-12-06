@@ -1,5 +1,7 @@
 import 'package:medical_domain/medical_domain.dart';
 
+enum ProfileCompletion { empty, partial, filled }
+
 /// Display projection. It never classifies medical results or infers diagnoses.
 final class ProfileOverviewState {
   ProfileOverviewState(
@@ -48,6 +50,81 @@ final class ProfileOverviewState {
     ].where((f) => details[f].isNotEmpty).length,
     _ => 0,
   };
+  ProfileCompletion completion(int section) {
+    final entries = switch (section) {
+      0 => _eventFields(ProfileEventKind.complaint),
+      1 => [
+        birthDate != null,
+        details[ProfileField.sex].isNotEmpty,
+        (double.tryParse(details[ProfileField.height].replaceAll(',', '.')) ??
+                0) >
+            0,
+      ],
+      2 => medications.map((course) => course.name.trim().isNotEmpty).toList(),
+      3 =>
+        measurements
+            .where(
+              (entry) => ['weight', 'вес'].contains(entry.name.toLowerCase()),
+            )
+            .map(
+              (entry) =>
+                  (double.tryParse(entry.value.raw.replaceAll(',', '.')) ?? 0) >
+                  0,
+            )
+            .toList(),
+      4 => _eventFields(ProfileEventKind.illness),
+      5 => _eventFields(ProfileEventKind.hospitalization),
+      6 => _eventFields(ProfileEventKind.allergy),
+      7 => [
+        for (final kind in ProfileHistoryKind.values)
+          details.history.any(
+            (entry) => entry.kind == kind && entry.text.trim().isNotEmpty,
+          ),
+      ],
+      8 => [
+        for (final field in [
+          ProfileField.city,
+          ProfileField.activity,
+          ProfileField.sleep,
+          ProfileField.diet,
+          ProfileField.smoking,
+          ProfileField.alcohol,
+        ])
+          details[field].trim().isNotEmpty,
+      ],
+      _ => <bool>[],
+    };
+    if (entries.isNotEmpty && entries.every((present) => present)) {
+      return ProfileCompletion.filled;
+    }
+    final measurementsEntered =
+        section == 1 &&
+        [
+          ProfileField.waist,
+          ProfileField.hips,
+          ProfileField.chest,
+        ].any((field) => details[field].trim().isNotEmpty);
+    final hasRecords =
+        [0, 2, 3, 4, 5, 6, 7].contains(section) && count(section) > 0;
+    return entries.any((present) => present) ||
+            measurementsEntered ||
+            hasRecords
+        ? ProfileCompletion.partial
+        : ProfileCompletion.empty;
+  }
+
+  List<bool> _eventFields(ProfileEventKind kind) => [
+    for (final event in details.events.where((event) => event.kind == kind))
+      event.name.trim().isNotEmpty &&
+          (kind == ProfileEventKind.allergy || event.start != null),
+  ];
+
   int get completeness =>
-      ((List.generate(9, count).where((n) => n > 0).length / 9) * 100).round();
+      ((List.generate(
+                    9,
+                    completion,
+                  ).where((state) => state == ProfileCompletion.filled).length /
+                  9) *
+              100)
+          .round();
 }

@@ -285,6 +285,9 @@ class DemoHistoryPage extends StatefulWidget {
     this.selectedSystemIds,
     this.readOnly = false,
     this.onClose,
+    this.onShareReport,
+    this.historyPreferences,
+    this.saveHistoryPreferences,
     super.key,
   });
   final DemoCatalog catalog;
@@ -293,6 +296,9 @@ class DemoHistoryPage extends StatefulWidget {
   final HistoryPdfExporter? exportPdf;
   final Future<bool> Function(String, String)? export;
   final VoidCallback? onClose;
+  final ValueChanged<HistoryPrintSnapshot>? onShareReport;
+  final List<String>? historyPreferences;
+  final ValueChanged<List<String>>? saveHistoryPreferences;
   @override
   State<DemoHistoryPage> createState() => _DemoHistoryPageState();
 }
@@ -308,6 +314,12 @@ class _DemoHistoryPageState extends State<DemoHistoryPage> {
       _model = HistoryViewModel(
         demoHistoryData(context, widget.catalog),
         today: CalendarDate(now.year, now.month, now.day),
+        preferences: widget.selectedSystemIds == null
+            ? widget.historyPreferences
+            : null,
+        savePreferences: widget.selectedSystemIds == null
+            ? widget.saveHistoryPreferences
+            : null,
       );
       if (widget.selectedSystemIds case final ids?) {
         for (final result in widget.catalog.results.where(
@@ -357,6 +369,7 @@ class _DemoHistoryPageState extends State<DemoHistoryPage> {
   Widget build(BuildContext context) => AnalysisHistoryView(
     model: _model!,
     onClose: widget.onClose,
+    onShareReport: widget.onShareReport,
     onOpenRow: (row) => showResultDetails(
       context,
       widget.catalog,
@@ -366,7 +379,9 @@ class _DemoHistoryPageState extends State<DemoHistoryPage> {
     onExport: widget.export == null && widget.exportPdf == null
         ? null
         : _export,
-    onShare: widget.exportPdf == null ? null : () => _export(share: true),
+    onShare: widget.exportPdf == null || widget.readOnly
+        ? null
+        : () => _export(share: true),
     exporting: _exporting,
   );
 }

@@ -5,7 +5,6 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../presentation/demo_catalog.dart';
 import '../../../../presentation/reference_widgets.dart';
 import '../../../../presentation/result_actions.dart';
-import '../view_models/result_explanation.dart';
 import '../view_models/result_presentation.dart';
 import '../view_models/system_guidance.dart';
 import '../view_models/system_results_view_model.dart';
@@ -41,9 +40,7 @@ class _SystemResultsViewState extends State<SystemResultsView> {
       final l = AppLocalizations.of(context),
           p = OrangePalette.of(context),
           actions = ResultActionsScope.maybeOf(context),
-          specialties = demoSystemSpecialties(widget.system.id),
-          guidance = demoSystemGuidance(l, widget.system),
-          also = demoAlsoSpecialties(l, widget.system.id);
+          guidance = demoSystemGuidance(l, widget.system);
       return LayoutBuilder(
         builder: (context, c) {
           final columns =
@@ -231,39 +228,6 @@ class _SystemResultsViewState extends State<SystemResultsView> {
                     ],
                   ),
                 ),
-              Container(
-                key: ValueKey('system-specialists-${widget.system.id}'),
-                margin: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: p.accentSoft,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${l.resultUISpecialists}: ${specialties.map((s) => resultSpecialtyLabel(l, s)).join(', ')}.${also == null ? '' : ' ${l.resultUIAlsoSpecialists(also)}'} ${l.resultUIPrimaryCareHelp}',
-                      style: TextStyle(fontSize: 13, color: p.secondary),
-                    ),
-                    if (!widget.readOnly)
-                      TextButton(
-                        onPressed: actions == null
-                            ? null
-                            : () => actions.findDoctors(specialties),
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, 28),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(l.resultUIFindNearby),
-                      ),
-                  ],
-                ),
-              ),
             ],
           );
         },

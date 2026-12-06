@@ -203,6 +203,14 @@ class HttpAccountGateway implements AccountGateway {
     token = '';
   }
 
+  Future<void> registerAndroidPush(String? token) async {
+    await _request('PUT', 'android-push', {'token': token});
+  }
+
+  Future<void> sendAndroidPushTest(String language) async {
+    await _request('POST', 'android-push/test', {'language': language});
+  }
+
   @override
   void close() => _client.close();
 }

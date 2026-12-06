@@ -1,3 +1,5 @@
+import '../../documents/documents.dart' show showOriginalPreview;
+
 import 'package:design_system/design_system.dart';
 import 'package:document_domain/document_domain.dart';
 import 'package:document_processing/document_processing.dart';
@@ -81,7 +83,12 @@ class _ProcessingPageState extends State<ProcessingPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(m.original?.fileName ?? ''),
+                      if (m.original case final source?)
+                        TextButton(
+                          onPressed: () =>
+                              showOriginalPreview(context, m.originals, source),
+                          child: Text(l.originalsPreview),
+                        ),
                       const SizedBox(height: 12),
                       Text(l.processingConsent),
                       const SizedBox(height: 12),
@@ -170,6 +177,8 @@ class _ProcessingPageState extends State<ProcessingPage> {
                             trailing:
                                 !m.running &&
                                     !_dirty &&
+                                    job.runtimeId !=
+                                        ProcessingViewModel.manualRuntime &&
                                     [
                                       ProcessingStatus.queued,
                                       ProcessingStatus.ocr,
@@ -183,6 +192,14 @@ class _ProcessingPageState extends State<ProcessingPage> {
                                 : null,
                           ),
                       ],
+                      if (m.draft == null)
+                        OutlinedButton.icon(
+                          onPressed: m.running || m.saving
+                              ? null
+                              : m.startManual,
+                          icon: const Icon(Icons.edit_outlined),
+                          label: Text(l.addManually),
+                        ),
                       if (m.draft == null)
                         for (final job in m.jobs.where(
                           (j) =>
@@ -214,18 +231,19 @@ class _ProcessingPageState extends State<ProcessingPage> {
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         Text(l.processingReviewHint),
-                        ExpansionTile(
-                          title: Text(l.processingOcrText),
-                          children: [
-                            for (final page in d.pages)
-                              Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: SelectableText(
-                                  '${page['number']}\n${page['text']}',
+                        if (d.pages.isNotEmpty)
+                          ExpansionTile(
+                            title: Text(l.processingOcrText),
+                            children: [
+                              for (final page in d.pages)
+                                Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: SelectableText(
+                                    '${page['number']}\n${page['text']}',
+                                  ),
                                 ),
-                              ),
-                          ],
-                        ),
+                            ],
+                          ),
                         DraftReviewForm(
                           key: ValueKey('${d.jobId}:${d.revision}'),
                           model: m,

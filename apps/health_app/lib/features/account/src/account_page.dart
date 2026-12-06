@@ -1,3 +1,5 @@
+import 'demo_sign_in.dart' show confirmSignOut;
+
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
@@ -276,6 +278,32 @@ class _AccountPageState extends State<AccountPage> {
                             onPressed: widget.onOpenSync,
                             child: Text(l.syncTitle),
                           ),
+                        if (m.androidPush != null) ...[
+                          const SizedBox(height: 16),
+                          OutlinedButton(
+                            onPressed: m.busy || m.pushTesting
+                                ? null
+                                : () => m.sendPushTest(
+                                    Localizations.localeOf(context)
+                                        .languageCode,
+                                  ),
+                            child: Text(l.accountPushTest),
+                          ),
+                          if (m.pushMessage case final status?)
+                            Semantics(
+                              liveRegion: true,
+                              child: Text(switch (status) {
+                                'accepted' => l.accountPushAccepted,
+                                'received' => l.accountPushReceived,
+                                'push_permission' => l.accountPushPermission,
+                                'push_delivery_uncertain' =>
+                                  l.accountPushUncertain,
+                                'push_not_registered' => l.accountPushRetry,
+                                'rate_limited' => l.accountPushRateLimited,
+                                _ => l.accountPushUnavailable,
+                              }),
+                            ),
+                        ],
                         const SizedBox(height: 24),
                         Text(
                           l.cloudTitle,
@@ -377,7 +405,13 @@ class _AccountPageState extends State<AccountPage> {
                           ),
                         const SizedBox(height: 24),
                         OutlinedButton(
-                          onPressed: m.busy ? null : () => m.logout(),
+                          onPressed: m.busy
+                              ? null
+                              : () async {
+                                  if (await confirmSignOut(context)) {
+                                    await m.logout();
+                                  }
+                                },
                           child: Text(l.accountLogout),
                         ),
                         TextButton(

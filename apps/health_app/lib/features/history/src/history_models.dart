@@ -1,5 +1,19 @@
 import 'package:medical_domain/medical_domain.dart';
 
+/// Older records and the sample can still use a date-only column.
+typedef HistoryVisit = ({
+  CalendarDate date,
+  String? id,
+  String? source,
+  int? minuteOfDay,
+});
+
+String historyVisitTime(HistoryVisit visit) {
+  final minute = visit.minuteOfDay;
+  if (minute == null) return '';
+  return '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
+}
+
 /// Presentation data. Medical identity and compatibility are resolved upstream.
 final class HistoryPoint {
   const HistoryPoint({
@@ -10,8 +24,18 @@ final class HistoryPoint {
     this.source = '',
     this.status = '',
     this.details = '',
+    this.visitId,
+    this.visitMinuteOfDay,
   });
   final CalendarDate date;
+  final String? visitId;
+  final int? visitMinuteOfDay;
+  HistoryVisit get visit => (
+    date: date,
+    id: visitId,
+    source: visitId == null ? null : source,
+    minuteOfDay: visitMinuteOfDay,
+  );
   final String value, unit, reference, source, status, details;
 }
 
@@ -64,15 +88,24 @@ final class HistoryPrintSnapshot {
   HistoryPrintSnapshot({
     required Iterable<HistoryRow> rows,
     required Iterable<CalendarDate> dates,
+    Iterable<HistoryVisit>? visits,
     required Iterable<HistoryEvent> events,
     required this.period,
     required this.isDemo,
     this.profile = '',
   }) : rows = List.unmodifiable(rows),
        dates = List.unmodifiable(dates),
+       visits = List.unmodifiable(
+         visits ??
+             dates.map(
+               (date) =>
+                   (date: date, id: null, source: null, minuteOfDay: null),
+             ),
+       ),
        events = List.unmodifiable(events);
   final List<HistoryRow> rows;
   final List<CalendarDate> dates;
+  final List<HistoryVisit> visits;
   final List<HistoryEvent> events;
   final ReportPeriod period;
   final bool isDemo;

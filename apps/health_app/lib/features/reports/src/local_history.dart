@@ -7,6 +7,27 @@ import '../../../presentation/record_fields.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../history/history.dart';
 
+HistoryPoint localHistoryPoint(LabResult result) => HistoryPoint(
+  date: result.date,
+  value: result.value.raw,
+  unit: result.unit,
+  reference: result.reference,
+  status: switch (LabReferenceRange.parse(result.reference)
+      ?.positionOf(result.value)) {
+    ReferencePosition.below => 'low',
+    ReferencePosition.above => 'high',
+    ReferencePosition.within => 'ok',
+    null => '',
+  },
+  source: result.laboratory,
+  visitId: result.visitId ?? result.documentSource?.originalId,
+  visitMinuteOfDay: result.visitMinuteOfDay,
+  details: [
+    result.notes,
+    result.documentSource?.fields['evidence'] ?? '',
+  ].where((v) => v.isNotEmpty).join(' · '),
+);
+
 HistoryData localHistoryData(HealthReport report, BuildContext context) =>
     HistoryData(
       rows: [
@@ -23,18 +44,7 @@ HistoryData localHistoryData(HealthReport report, BuildContext context) =>
               series.latest.method,
             ].where((v) => v.isNotEmpty).join(' · '),
             points: [
-              for (final result in series.results)
-                HistoryPoint(
-                  date: result.date,
-                  value: result.value.raw,
-                  unit: result.unit,
-                  reference: result.reference,
-                  source: result.laboratory,
-                  details: [
-                    result.notes,
-                    result.documentSource?.fields['evidence'] ?? '',
-                  ].where((v) => v.isNotEmpty).join(' · '),
-                ),
+              for (final result in series.results) localHistoryPoint(result),
             ],
           ),
       ],

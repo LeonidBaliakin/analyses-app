@@ -75,6 +75,19 @@ Future<void> selectTerm(WidgetTester tester, String field, String label) async {
   await tap(tester, find.widgetWithText(MenuItemButton, label).last);
 }
 
+Future<void> addDetailedResult(WidgetTester tester, {bool ru = false}) async {
+  final item = find.text(ru ? 'Добавить вручную' : 'Add manually');
+  if (item.evaluate().isEmpty) {
+    await tap(tester, find.text(ru ? 'Управление записями' : 'Manage records'));
+  }
+  await tap(tester, item);
+}
+
+Future<void> openResult(WidgetTester tester, String label) async {
+  await tap(tester, find.byKey(const ValueKey('open-lab-visit')).first);
+  await tap(tester, find.text(label));
+}
+
 MemoryRecordsRepository withProfile() => MemoryRecordsRepository()
   ..entries[RecordsViewModel.profileId] = const RecordEntry(
     MedicalProfile(id: RecordsViewModel.profileId, name: 'Synthetic person'),
@@ -82,6 +95,110 @@ MemoryRecordsRepository withProfile() => MemoryRecordsRepository()
   );
 
 void main() {
+  testWidgets(
+    'manual visit shows the local date without changing its stored value',
+    (tester) async {
+      final repository = MemoryRecordsRepository();
+      await launch(tester, repository, language: AppLanguage.ru);
+      await tap(tester, find.byKey(const Key('history-add-analysis')));
+      await tap(tester, find.text('Внести вручную'));
+      expect(
+        tester
+            .widget<TextFormField>(find.byKey(const Key('record-date')))
+            .controller!
+            .text,
+        '24.11.2026',
+      );
+      await enter(tester, 'date', '05.12.2026');
+      await enter(tester, 'laboratory', 'Test Lab');
+      await enter(tester, 'name', 'Synthetic assay');
+      await enter(tester, 'value', '5,20');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tap(tester, find.widgetWithText(FilledButton, 'Сохранить'));
+      await tap(tester, find.text('Подтвердить и сохранить'));
+      final stored = repository.entries.values
+          .map((entry) => entry.record)
+          .whereType<LabResult>()
+          .single;
+      expect(stored.date, CalendarDate(2026, 12, 5));
+      expect(stored.value.raw, '5,20');
+    },
+  );
+
+  testWidgets(
+    'first visit opens directly, saves atomically on retry and deletes the group',
+    (tester) async {
+      final repository = MemoryRecordsRepository();
+      await launch(tester, repository);
+      expect(find.text('Test visits'), findsOneWidget);
+      expect(find.byKey(const Key('create-profile')), findsNothing);
+      await tap(tester, find.byKey(const Key('history-add-analysis')));
+      await tap(tester, find.text('Add manually'));
+      expect(find.text('Enter results manually'), findsOneWidget);
+      expect(repository.mutations, isEmpty);
+      await enter(tester, 'laboratory', 'Synthetic lab');
+      await enter(tester, 'name', 'Synthetic assay A');
+      await enter(tester, 'value', '5,200');
+      await enter(tester, 'lower', '1');
+      await enter(tester, 'upper', '8');
+      await tap(tester, find.text('Add indicator'));
+      Finder second(String field) => find.byWidgetPredicate(
+        (widget) =>
+            widget is TextFormField &&
+            widget.key is ValueKey<String> &&
+            (widget.key! as ValueKey<String>).value.startsWith('visit-') &&
+            (widget.key! as ValueKey<String>).value.endsWith('-$field'),
+      );
+      await tester.ensureVisible(second('name'));
+      await tester.enterText(second('name'), 'Synthetic assay B');
+      await tester.ensureVisible(second('value'));
+      await tester.enterText(second('value'), '4.100');
+      final save = find.widgetWithText(FilledButton, 'Save');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tap(tester, save);
+      expect(repository.mutations, isEmpty);
+      repository.failWrite = true;
+      await tap(tester, find.text('Confirm and save'));
+      expect(repository.entries, isEmpty);
+      expect(find.text('Enter results manually'), findsOneWidget);
+      repository.failWrite = false;
+      await tap(tester, save);
+      await tap(tester, find.text('Confirm and save'));
+      final profile = repository.entries[RecordsViewModel.profileId]!.record;
+      expect(profile, isA<MedicalProfile>());
+      expect((profile as MedicalProfile).name, 'My profile');
+      expect(profile.birthDate, isNull);
+      expect(find.text('Synthetic lab'), findsOneWidget);
+      final results = repository.entries.values
+          .map((entry) => entry.record)
+          .whereType<LabResult>()
+          .toList();
+      expect(results, hasLength(2));
+      expect(results.map((r) => r.visitId).toSet(), hasLength(1));
+      expect(results.first.visitId, isNotNull);
+      expect(
+        results.map((r) => r.value.raw),
+        unorderedEquals(['5,200', '4.100']),
+      );
+      await tap(tester, find.byKey(const ValueKey('open-lab-visit')));
+      expect(find.textContaining('Original reference: 1 – 8'), findsOneWidget);
+      await tap(tester, find.byTooltip('Close'));
+      await tap(tester, find.byTooltip('Delete'));
+      expect(find.text('Delete this lab visit?'), findsOneWidget);
+      await tap(tester, find.widgetWithText(FilledButton, 'Delete'));
+      expect(
+        repository.entries.values
+            .where((e) => e.record is LabResult)
+            .every((e) => e.deleted),
+        isTrue,
+      );
+    },
+  );
+
   testWidgets(
     'editing a value preserves the saved release and historical label',
     (tester) async {
@@ -139,7 +256,7 @@ void main() {
           activeReleaseId: active.id,
         ),
       );
-      await tap(tester, find.text('HGB'));
+      await openResult(tester, 'HGB');
       expect(
         find.text('Dictionary indicator: Historical hemoglobin'),
         findsOneWidget,
@@ -176,7 +293,7 @@ void main() {
           language: language,
           theme: ru ? AppThemeMode.dark : AppThemeMode.light,
         );
-        await tap(tester, find.text(ru ? 'Добавить вручную' : 'Add manually'));
+        await addDetailedResult(tester, ru: ru);
         await enter(tester, 'name', 'HGB');
         await enter(tester, 'value', '0,0100');
         await enter(tester, 'unit', 'г/л');
@@ -223,7 +340,7 @@ void main() {
           saved.coding!.terminologyReleaseId,
           bundledTerminology.activeReleaseId,
         );
-        await tap(tester, find.text('HGB'));
+        await openResult(tester, 'HGB');
         expect(
           find.text(
             '${ru ? 'Показатель из словаря' : 'Dictionary indicator'}: $indicator',
@@ -240,7 +357,7 @@ void main() {
     (tester) async {
       final repository = withProfile();
       await launch(tester, repository);
-      await tap(tester, find.text('Add manually'));
+      await addDetailedResult(tester);
       await enter(tester, 'name', 'Glucose');
       await enter(tester, 'value', '5,20');
       expect(find.textContaining('Several concepts match.'), findsOneWidget);
@@ -279,14 +396,14 @@ void main() {
       ),
     );
     await launch(tester, db);
-    await tap(tester, find.text('Add manually'));
+    await addDetailedResult(tester);
     await enter(tester, 'name', 'Synthetic durable assay');
     await enter(tester, 'value', '1,00');
     await enter(tester, 'unit', 'г/л');
     await selectTerm(tester, 'indicator', 'Hemoglobin in blood');
     await selectTerm(tester, 'unit', 'g/L · Gram per litre');
     await tap(tester, find.byKey(const Key('record-save')));
-    await tap(tester, find.text('Synthetic durable assay'));
+    await openResult(tester, 'Synthetic durable assay');
     await tap(tester, find.text('Edit'));
     await enter(tester, 'value', '2,00');
     await tap(tester, find.byKey(const Key('record-save')));
@@ -305,8 +422,8 @@ void main() {
     await tester.runAsync(db.close);
     db = RecordsDatabase(NativeDatabase(file));
     await launch(tester, db);
-    expect(find.text('Synthetic durable assay'), findsOneWidget);
-    await tap(tester, find.text('Synthetic durable assay'));
+    expect(find.byKey(const ValueKey('open-lab-visit')), findsOneWidget);
+    await openResult(tester, 'Synthetic durable assay');
     await tap(tester, find.text('Edit'));
     expect(find.text('Hemoglobin in blood'), findsOneWidget);
     expect(
@@ -331,6 +448,7 @@ void main() {
       final repository = MemoryRecordsRepository();
       await launch(tester, repository);
       expect(find.text('Ferritin'), findsNothing);
+      await tap(tester, find.text('Manage records'));
       await tap(tester, find.byKey(const Key('create-profile')));
       await enter(tester, 'name', 'Synthetic person');
       await enter(tester, 'birthDate', '1990-02-31');
@@ -338,8 +456,11 @@ void main() {
       expect(find.text('Enter a valid date as YYYY-MM-DD'), findsOneWidget);
       await enter(tester, 'birthDate', '1990-02-28');
       await tap(tester, find.byKey(const Key('record-save')));
-      expect(find.text('Synthetic person'), findsOneWidget);
-      await tap(tester, find.text('Add manually'));
+      expect(
+        repository.entries[RecordsViewModel.profileId]?.record,
+        isA<MedicalProfile>(),
+      );
+      await addDetailedResult(tester);
       await enter(tester, 'name', 'Synthetic assay');
       await enter(tester, 'value', '0,0100');
       await enter(tester, 'unit', 'test-unit');
@@ -360,7 +481,7 @@ void main() {
         'Synthetic lab',
       );
       await tester.pumpAndSettle();
-      await tap(tester, find.text('Synthetic assay'));
+      await openResult(tester, 'Synthetic assay');
       expect(find.text('Original reference: 0,001–0,020'), findsOneWidget);
       expect(find.text('Laboratory: Synthetic lab'), findsOneWidget);
       expect(find.text('Manually entered and confirmed'), findsOneWidget);
@@ -371,7 +492,7 @@ void main() {
   ) async {
     final repository = withProfile()..failWrite = true;
     await launch(tester, repository);
-    await tap(tester, find.text('Add manually'));
+    await addDetailedResult(tester);
     await enter(tester, 'name', 'Synthetic assay');
     await enter(tester, 'value', '5,200');
     await tap(tester, find.byKey(const Key('record-save')));
@@ -386,7 +507,7 @@ void main() {
     repository.failWrite = false;
     await tap(tester, find.byKey(const Key('record-save')));
     expect(repository.mutations, hasLength(1));
-    expect(find.text('Synthetic assay'), findsOneWidget);
+    expect(find.byKey(const ValueKey('open-lab-visit')), findsOneWidget);
   });
   testWidgets(
     'RU dark form retains input across rotation, hinge and large text',
@@ -401,7 +522,7 @@ void main() {
         language: AppLanguage.ru,
         theme: AppThemeMode.dark,
       );
-      await tap(tester, find.text('Добавить вручную'));
+      await addDetailedResult(tester, ru: true);
       await enter(tester, 'name', 'Синтетический показатель');
       await enter(tester, 'value', '1,00');
       tester.view.physicalSize = const Size(1000, 800);

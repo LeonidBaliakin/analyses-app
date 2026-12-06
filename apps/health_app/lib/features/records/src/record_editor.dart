@@ -185,11 +185,17 @@ class _RecordEditorState extends State<_RecordEditor> {
     String? hint,
   }) {
     final l = AppLocalizations.of(context);
+    final existing = widget.entry?.record;
+    final visitField =
+        (key == 'date' || key == 'laboratory') &&
+        existing is LabResult &&
+        existing.visitId != null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         key: Key('record-$key'),
         controller: _fields[key],
+        readOnly: visitField,
         onChanged: (_) {
           _changed();
           if (widget.kind == RecordKind.result &&
@@ -211,7 +217,7 @@ class _RecordEditorState extends State<_RecordEditor> {
           helperMaxLines: 4,
           errorMaxLines: 4,
           hintText: date ? l.localDateHint : null,
-          suffixIcon: date
+          suffixIcon: date && !visitField
               ? IconButton(
                   tooltip: l.chooseDate,
                   icon: const Icon(Icons.calendar_today_outlined, size: 17),
@@ -300,6 +306,9 @@ class _RecordEditorState extends State<_RecordEditor> {
             LabResult(documentSource: final source) => source,
             _ => null,
           },
+          visitId: (widget.entry?.record as LabResult?)?.visitId,
+          visitMinuteOfDay:
+              (widget.entry?.record as LabResult?)?.visitMinuteOfDay,
           notes: _text('notes'),
         );
       case RecordKind.medication:

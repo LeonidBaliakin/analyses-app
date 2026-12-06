@@ -1,0 +1,213 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_app/features/summary/src/views/home_grid.dart';
+import 'package:health_app/app/health_app.dart';
+import 'package:health_app/features/records/records.dart';
+import 'package:health_app/features/results/results.dart';
+import 'package:health_app/features/settings/settings.dart';
+import 'package:health_app/presentation/demo_catalog.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/memory_preferences_repository.dart';
+import 'support/memory_records_repository.dart';
+
+Future<void> press(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Future<void> launch(
+  WidgetTester tester,
+  MemoryPreferencesRepository store, {
+  RecordsViewModel? records,
+}) async {
+  final settings = SettingsViewModel(repository: store);
+  await settings.load();
+  final catalog = await tester.runAsync(DemoCatalog.load);
+  await tester.pumpWidget(
+    HealthApp(settings: settings, catalog: catalog!, records: records),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  final location = find.byKey(const Key('home-personal'));
+
+  testWidgets('empty Home and example keep separate widgets and modes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryPreferencesRepository()
+      ..value = const AppPreferences(
+        language: AppLanguage.en,
+        introductionCompleted: true,
+      );
+    final model = RecordsViewModel(
+      repository: MemoryRecordsRepository(),
+      newId: () => 'synthetic-id',
+      clock: () => DateTime(2026, 12, 3),
+    );
+    await model.load();
+    await launch(tester, store, records: model);
+    expect(find.text('Add your first test'), findsOneWidget);
+    expect(find.byKey(const Key('home-widget-metric:0-1')), findsNothing);
+    await press(tester, find.text('View example'));
+    expect(find.byKey(const Key('open-analysis-history')), findsOneWidget);
+    await press(tester, location);
+    expect(find.byKey(const Key('home-widget-metric:0-1')), findsOneWidget);
+    await press(tester, find.text('Back to my data'));
+    expect(find.text('Add your first test'), findsOneWidget);
+    expect(tester.widget<Semantics>(location).properties.selected, isFalse);
+    expect(store.value.uiSelections['home.local.order'], isNull);
+    expect(store.value.uiSelections['home.example.mode'], ['personal']);
+  });
+
+  testWidgets('dashboard controls save order and format across restart', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryPreferencesRepository()
+      ..value = const AppPreferences(
+        language: AppLanguage.en,
+        themeMode: AppThemeMode.dark,
+        introductionCompleted: true,
+        uiSelections: {
+          'home.example.mode': ['personal'],
+          'home.example.guide': ['seen'],
+        },
+      );
+    await launch(tester, store);
+    await press(tester, find.text('Customize'));
+    final diary = find.widgetWithText(CheckboxListTile, 'Measurement diary');
+    await press(tester, diary);
+    final comparison = find.byKey(
+      const ValueKey('home-format-system:0-comparison'),
+    );
+    await press(tester, comparison);
+    await press(tester, find.widgetWithText(FilledButton, 'Done'));
+    expect(store.value.uiSelections['home.example.formats'], ['system:0']);
+    final systemCard = find.byKey(const Key('home-widget-system:0'));
+    for (final latest in ['6.7 %', '5.8 %']) {
+      expect(
+        find.descendant(of: systemCard, matching: find.text(latest)),
+        findsOneWidget,
+      );
+    }
+    expect(store.value.uiSelections['home.example.order']?.last, 'diary');
+    await press(tester, find.text('Reorder'));
+    final last = find.byKey(const Key('home-widget-diary'));
+    await press(
+      tester,
+      find.descendant(of: last, matching: find.byTooltip('Move earlier')),
+    );
+    expect(store.value.uiSelections['home.example.order'], [
+      'metric:0-1',
+      'metric:0-0',
+      'system:1',
+      'diary',
+      'system:0',
+    ]);
+    await tester.pumpWidget(const SizedBox());
+    await launch(tester, store);
+    expect(find.byKey(const Key('home-widget-diary')), findsOneWidget);
+    expect(tester.widget<Semantics>(location).properties.selected, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('guide visits ten steps and links expanded result rows', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryPreferencesRepository()
+      ..value = const AppPreferences(
+        language: AppLanguage.en,
+        introductionCompleted: true,
+      );
+    await launch(tester, store);
+    await press(tester, location);
+    void step(int index) =>
+        expect(find.text('Step $index of 10'), findsOneWidget);
+    final next = find.widgetWithText(TextButton, 'Next');
+    step(1);
+    await press(tester, next);
+    step(2);
+    await press(
+      tester,
+      find.widgetWithText(CheckboxListTile, 'Measurement diary'),
+    );
+    await press(tester, next);
+    step(3);
+    await press(tester, find.widgetWithText(ChoiceChip, 'Indicators'));
+    step(4);
+    expect(find.byKey(const Key('home-metric-search')), findsOneWidget);
+    await press(tester, next);
+    step(5);
+    await press(tester, next);
+    step(6);
+    await press(tester, next);
+    step(7);
+    await press(tester, find.widgetWithText(FilledButton, 'Done'));
+    step(8);
+    expect(store.value.uiSelections['home.example.order'], contains('diary'));
+    await press(tester, find.widgetWithText(TextButton, 'Expand card'));
+    final expanded = find.byKey(const Key('home-expanded-trend-system:1'));
+    expect(expanded, findsOneWidget);
+    await press(
+      tester,
+      find.byKey(const Key('home-system-indicator-metric:1-0')),
+    );
+    expect(
+      tester.widget<ResultDetailView>(find.byType(ResultDetailView)).result.id,
+      '1-0',
+    );
+    await press(tester, find.byTooltip('Close').last);
+    await press(tester, next);
+    step(9);
+    await press(tester, next);
+    step(10);
+    await press(tester, find.widgetWithText(TextButton, 'Move later'));
+    expect(store.value.uiSelections['home.example.order']?.first, 'metric:0-0');
+    await press(tester, find.widgetWithText(TextButton, 'Close'));
+    expect(find.text('Step 10 of 10'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the next card fills the open space below the shorter card', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const Center(
+        child: SizedBox(
+          width: 400,
+          child: HomeGrid(
+            columns: 2,
+            spacing: 10,
+            children: [
+              HomeGridTile(
+                columns: 1,
+                child: SizedBox(key: Key('tall'), height: 170),
+              ),
+              HomeGridTile(
+                columns: 1,
+                child: SizedBox(key: Key('short'), height: 50),
+              ),
+              HomeGridTile(
+                columns: 1,
+                child: SizedBox(key: Key('next'), height: 50),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final shortCard = tester.getRect(find.byKey(const Key('short')));
+    final nextCard = tester.getRect(find.byKey(const Key('next')));
+    expect(nextCard.top, shortCard.bottom + 10);
+    expect(nextCard.left, shortCard.left);
+  });
+}

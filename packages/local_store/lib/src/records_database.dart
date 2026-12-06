@@ -12,7 +12,7 @@ import 'upload_context_store.dart';
 /// SQL schema and transactions stay here; only domain values cross the port.
 final class RecordsDatabase extends GeneratedDatabase
     with DraftStorage, SyncStorage, UploadContextStorage
-    implements HealthRecordBatchRepository, OriginalRepository {
+    implements HealthRecordBatchRepository, LocalOriginalRemoval {
   RecordsDatabase(super.executor, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
   final DateTime Function() _clock;
@@ -127,14 +127,44 @@ final class RecordsDatabase extends GeneratedDatabase
     OriginalDocument original,
     Uint8List bytes,
   ) async {
+    await _storeOriginal(original, bytes);
+  }
+
+  /// Accepts a local analysis and its first owner in one transaction.
+  Future<OriginalDocument> importAnalysisOriginal(
+    OriginalDocument original,
+    Uint8List bytes,
+    MedicalProfile fallbackOwner,
+  ) {
+    if (fallbackOwner.id != original.profileId) {
+      throw const OriginalFailure('profile');
+    }
+    return _storeOriginal(original, bytes, fallbackOwner: fallbackOwner);
+  }
+
+  Future<OriginalDocument> _storeOriginal(
+    OriginalDocument original,
+    Uint8List bytes, {
+    MedicalProfile? fallbackOwner,
+  }) async {
     final copy = Uint8List.fromList(bytes);
     original.verify(copy);
-    await transaction(() async {
+    return transaction(() async {
       final owner = await customSelect(
-        "SELECT id FROM records WHERE id = ? AND kind = 'profile' AND deleted = 0",
-        variables: [Variable(original.profileId)],
+        """SELECT id FROM records WHERE id = ? AND profile_id = ?
+          AND kind = 'profile' AND deleted = 0""",
+        variables: [Variable(original.profileId), Variable(original.profileId)],
       ).getSingleOrNull();
-      if (owner == null) throw const OriginalFailure('profile');
+      if (owner == null) {
+        if (fallbackOwner == null) throw const OriginalFailure('profile');
+        await commit(
+          RecordMutation(
+            operationId: '${original.originalId}:original-owner',
+            record: fallbackOwner,
+            expectedRevision: 0,
+          ),
+        );
+      }
       final existing = await customSelect(
         'SELECT * FROM originals WHERE original_id = ?',
         variables: [Variable(original.originalId)],
@@ -152,7 +182,19 @@ final class RecordsDatabase extends GeneratedDatabase
           throw const OriginalFailure('conflict');
         }
         old.verify(existing.read<Uint8List>('bytes'));
-        return;
+        return old;
+      }
+      if (fallbackOwner != null) {
+        final duplicate = await customSelect(
+          '''SELECT * FROM originals WHERE profile_id = ? AND sha256 = ?
+              ORDER BY imported_at, original_id LIMIT 1''',
+          variables: [Variable(original.profileId), Variable(original.sha256)],
+        ).getSingleOrNull();
+        if (duplicate != null) {
+          final saved = _original(duplicate);
+          saved.verify(duplicate.read<Uint8List>('bytes'));
+          return saved;
+        }
       }
       await customStatement(
         '''INSERT INTO originals VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
@@ -170,6 +212,12 @@ final class RecordsDatabase extends GeneratedDatabase
           null,
           copy,
         ],
+      );
+      return _original(
+        await customSelect(
+          'SELECT * FROM originals WHERE original_id = ?',
+          variables: [Variable(original.originalId)],
+        ).getSingle(),
       );
     });
   }
@@ -194,6 +242,47 @@ final class RecordsDatabase extends GeneratedDatabase
   }
 
   @override
+  Future<void> removeUnusedOriginal(
+    String profileId,
+    String originalId,
+  ) => transaction(() async {
+    final candidate = await customSelect(
+      'SELECT sha256, cloud_state FROM originals WHERE profile_id = ? AND original_id = ?',
+      variables: [Variable(profileId), Variable(originalId)],
+    ).getSingleOrNull();
+    if (candidate == null) return;
+    final referenced = await customSelect(
+      '''SELECT 1 FROM processing_jobs WHERE profile_id = ? AND original_id = ?
+          UNION ALL SELECT 1 FROM record_history WHERE profile_id = ?
+            AND json_extract(payload, '\$.documentSource.originalId') = ?
+          LIMIT 1''',
+      variables: [
+        Variable(profileId),
+        Variable(originalId),
+        Variable(profileId),
+        Variable(originalId),
+      ],
+    ).getSingleOrNull();
+    if (candidate.read<String>('cloud_state') !=
+            OriginalCloudState.local.name ||
+        referenced != null) {
+      throw const OriginalFailure('in_use');
+    }
+    final selection = candidate.read<String>('sha256');
+    await customStatement(
+      '''DELETE FROM upload_context_drafts WHERE profile_id = ?
+            AND selection_id = ? AND confirmation_request IS NULL
+            AND NOT EXISTS (SELECT 1 FROM originals WHERE profile_id = ?
+                 AND sha256 = ? AND original_id != ?)''',
+      [profileId, selection, profileId, selection, originalId],
+    );
+    await customStatement(
+      'DELETE FROM originals WHERE profile_id = ? AND original_id = ?',
+      [profileId, originalId],
+    );
+  });
+
+  @override
   Future<void> setOriginalCloudState(
     String profileId,
     String originalId,
@@ -204,10 +293,16 @@ final class RecordsDatabase extends GeneratedDatabase
         (destinationId == null || destinationId.isEmpty)) {
       throw const OriginalFailure('connection');
     }
-    await customStatement(
+    final updated = await customUpdate(
       'UPDATE originals SET cloud_state = ?, cloud_destination = ? WHERE profile_id = ? AND original_id = ?',
-      [state.name, destinationId, profileId, originalId],
+      variables: [
+        Variable(state.name),
+        Variable(destinationId),
+        Variable(profileId),
+        Variable(originalId),
+      ],
     );
+    if (updated == 0) throw const OriginalFailure('missing');
   }
 
   RecordEntry _entry(QueryRow row) => RecordEntry(

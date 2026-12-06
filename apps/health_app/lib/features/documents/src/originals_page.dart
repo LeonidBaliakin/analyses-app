@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../platform/device_access.dart';
 import 'originals_view_model.dart';
+import 'original_preview.dart';
 import '../../processing/processing.dart';
 
 class OriginalsPage extends StatefulWidget {
@@ -12,10 +13,11 @@ class OriginalsPage extends StatefulWidget {
     required this.model,
     this.onClose,
     this.processing,
+    this.onRemoved,
     super.key,
   });
   final OriginalsViewModel model;
-  final VoidCallback? onClose;
+  final VoidCallback? onClose, onRemoved;
   final ProcessingViewModel? processing;
   @override
   State<OriginalsPage> createState() => _OriginalsPageState();
@@ -88,6 +90,30 @@ class _OriginalsPageState extends State<OriginalsPage> {
     token.dispose();
   }
 
+  Future<void> _remove(OriginalDocument original) async {
+    final l = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.originalsRemoveTitle),
+        content: Text(original.fileName),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.localCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.localDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await widget.model.remove(original);
+    if (mounted && widget.model.notice == 'removed') widget.onRemoved?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -124,21 +150,30 @@ class _OriginalsPageState extends State<OriginalsPage> {
                           key: const Key('import-original'),
                           onPressed: model.busy
                               ? null
-                              : () => model.pick(AttachmentSource.files),
+                              : () => model.pick(
+                                  AttachmentSource.files,
+                                  defaultOwnerName: l.labVisitDefaultProfile,
+                                ),
                           icon: const Icon(Icons.file_open_outlined),
                           label: Text(l.originalsImport),
                         ),
                         OutlinedButton(
                           onPressed: model.busy
                               ? null
-                              : () => model.pick(AttachmentSource.gallery),
+                              : () => model.pick(
+                                  AttachmentSource.gallery,
+                                  defaultOwnerName: l.labVisitDefaultProfile,
+                                ),
                           child: Text(l.addGalleryTitle),
                         ),
                         if (model.device.supportsCamera)
                           OutlinedButton(
                             onPressed: model.busy
                                 ? null
-                                : () => model.pick(AttachmentSource.camera),
+                                : () => model.pick(
+                                    AttachmentSource.camera,
+                                    defaultOwnerName: l.labVisitDefaultProfile,
+                                  ),
                             child: Text(l.addPhotoTitle),
                           ),
                         OutlinedButton(
@@ -173,6 +208,7 @@ class _OriginalsPageState extends State<OriginalsPage> {
                             'access' || 'unauthorized' => l.originalsAccess,
                             'connection' => l.originalsConnectionError,
                             'profile' => l.originalsProfileRequired,
+                            'in_use' => l.originalsRemoveInUse,
                             _ => l.originalsFailed,
                           },
                           style: TextStyle(
@@ -191,6 +227,7 @@ class _OriginalsPageState extends State<OriginalsPage> {
                         child: Text(switch (model.notice) {
                           'local' => l.originalsLocalSaved,
                           'uploaded' => l.originalsCloudSaved,
+                          'removed' => l.originalsRemoved,
                           _ => l.originalsVerified,
                         }),
                       ),
@@ -241,6 +278,18 @@ class _OriginalsPageState extends State<OriginalsPage> {
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: [
+                                  TextButton(
+                                    onPressed: model.busy
+                                        ? null
+                                        : () => showOriginalPreview(
+                                            context,
+                                            model.repository,
+                                            original,
+                                            onExport: () =>
+                                                model.export(original),
+                                          ),
+                                    child: Text(l.originalsPreview),
+                                  ),
                                   if (widget.processing != null)
                                     TextButton(
                                       onPressed: model.busy
@@ -258,6 +307,13 @@ class _OriginalsPageState extends State<OriginalsPage> {
                                         : () => model.export(original),
                                     child: Text(l.originalsExport),
                                   ),
+                                  if (model.canRemove(original))
+                                    TextButton(
+                                      onPressed: model.busy
+                                          ? null
+                                          : () => _remove(original),
+                                      child: Text(l.localDelete),
+                                    ),
                                   TextButton(
                                     onPressed: model.busy || !model.connected
                                         ? null
