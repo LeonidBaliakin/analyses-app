@@ -165,6 +165,8 @@ Future<Uint8List> buildHistoryPdf(
   return doc.save();
 }
 
+const _androidPdfExport = MethodChannel('app.analyses.health_app/pdf_export');
+
 Future<bool> exportHistoryPdf(
   HistoryPrintSnapshot snapshot,
   String language,
@@ -182,10 +184,14 @@ Future<bool> exportHistoryPdf(
     await file.saveTo(filename);
     return true;
   }
-  if ([
-    TargetPlatform.android,
-    TargetPlatform.iOS,
-  ].contains(defaultTargetPlatform)) {
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    return await _androidPdfExport.invokeMethod<bool>('savePdf', {
+          'filename': filename,
+          'bytes': bytes,
+        }) ??
+        false;
+  }
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
     return Printing.layoutPdf(
       name: filename,
       format: PdfPageFormat.a4.landscape,
