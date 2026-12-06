@@ -80,8 +80,21 @@ class DemoAppointmentView extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    '${money.format(row.appointment.price)} ₽ · ${l.directoryKilometers(distance.format(row.appointment.distance))}',
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        '${money.format(row.appointment.price)} ₽',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      Text(
+                        l.directoryKilometers(
+                          distance.format(row.appointment.distance),
+                        ),
+                        style: TextStyle(color: p.secondary),
+                      ),
+                    ],
                   ),
                   Text(
                     l.directoryAppointment(
@@ -90,25 +103,27 @@ class DemoAppointmentView extends StatelessWidget {
                           : row.appointment.slot,
                     ),
                   ),
-                  Wrap(
-                    spacing: 6,
-                    children: [
-                      if (onReference != null)
-                        TextButton(
-                          onPressed: () =>
-                              onReference!(row.appointment.specialty),
-                          child: Text(l.visitChecklistButton),
-                        ),
-                      FilledButton(
-                        onPressed: () => showReferenceSheet(
-                          context,
-                          l.directoryBookWebsite,
-                          Text(l.directoryDemoBooking(row.appointment.clinic)),
-                          plainHeader: true,
-                        ),
-                        child: Text(l.directoryBookWebsite),
+                  if (onReference != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () =>
+                            onReference!(row.appointment.specialty),
+                        child: Text(l.visitChecklistButton),
                       ),
-                    ],
+                    ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => showReferenceSheet(
+                        context,
+                        l.directoryBookWebsite,
+                        Text(l.directoryDemoBooking(row.appointment.clinic)),
+                        plainHeader: true,
+                      ),
+                      child: Text(l.directoryBookWebsite),
+                    ),
                   ),
                 ],
               ),

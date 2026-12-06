@@ -119,11 +119,15 @@ class DemoLabOffers extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 4,
                     children: [
-                      Text('${priceFormat.format(offer.price)} ₽'),
+                      Text(
+                        '${priceFormat.format(offer.price)} ₽',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
                       Text(
                         l.directoryKilometers(
                           distanceFormat.format(offer.lab.km),
                         ),
+                        style: TextStyle(color: p.secondary),
                       ),
                       if (offer == balanced)
                         StatusPill(
@@ -145,14 +149,18 @@ class DemoLabOffers extends StatelessWidget {
                         ),
                     ],
                   ),
-                  TextButton(
-                    onPressed: () => showReferenceSheet(
-                      context,
-                      l.directoryBookWebsite,
-                      Text(l.directoryDemoBooking(offer.lab.name)),
-                      plainHeader: true,
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => showReferenceSheet(
+                        context,
+                        l.directoryBookWebsite,
+                        Text(l.directoryDemoBooking(offer.lab.name)),
+                        plainHeader: true,
+                      ),
+                      child: Text(l.directoryBookWebsite),
                     ),
-                    child: Text(l.directoryBookWebsite),
                   ),
                 ],
               ),

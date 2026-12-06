@@ -19,6 +19,9 @@ Widget harness(
   String language = 'en',
   bool dark = false,
   bool doctors = false,
+  bool demoLabs = false,
+  bool demoAppointments = false,
+  bool requestLocationOnOpen = true,
 }) => DeviceAccessScope(
   model: device,
   child: MaterialApp(
@@ -32,7 +35,13 @@ Widget harness(
     ],
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
-      body: DirectoryPage(model: directory, doctors: doctors),
+      body: DirectoryPage(
+        model: directory,
+        doctors: doctors,
+        demoLabs: demoLabs,
+        demoAppointments: demoAppointments,
+        requestLocationOnOpen: requestLocationOnOpen,
+      ),
     ),
   ),
 );
@@ -509,6 +518,89 @@ void main() {
     await tester.ensureVisible(find.text('Список на сдачу'));
     await tester.tap(find.text('Список на сдачу'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('demo lab booking is a full-width primary action', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(480, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final device = DeviceAccessViewModel(gateway: FakeDeviceAccess());
+    final directory = DirectoryViewModel(catalog: bundledDirectory());
+    addTearDown(device.dispose);
+    addTearDown(directory.dispose);
+    directory.selectBasicTests();
+    await tester.pumpWidget(
+      harness(
+        device,
+        directory,
+        language: 'ru',
+        demoLabs: true,
+        requestLocationOnOpen: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(directory.testIds, isNotEmpty);
+    final book = find.text('Записаться на сайте');
+    expect(book, findsWidgets);
+    final button = find.widgetWithText(FilledButton, 'Записаться на сайте');
+    expect(button, findsWidgets);
+    await tester.ensureVisible(button.first);
+    await tester.pumpAndSettle();
+    final card = find
+        .ancestor(of: button.first, matching: find.byType(PaperCard))
+        .first;
+    final buttonBox = tester.getRect(button.first);
+    final cardBox = tester.getRect(card);
+    expect(buttonBox.width, greaterThan(cardBox.width - 40));
+    expect(buttonBox.top, greaterThan(tester.getRect(card).center.dy));
+    await tester.tap(button.first);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.textContaining('Лаборатория «Невская»'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('demo doctor keeps the reference action and books via dialog', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(480, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final device = DeviceAccessViewModel(gateway: FakeDeviceAccess());
+    final directory = DirectoryViewModel(catalog: bundledDirectory());
+    addTearDown(device.dispose);
+    addTearDown(directory.dispose);
+    await tester.pumpWidget(
+      harness(
+        device,
+        directory,
+        language: 'ru',
+        doctors: true,
+        demoAppointments: true,
+        requestLocationOnOpen: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final book = find.text('Записаться на сайте');
+    expect(book, findsWidgets);
+    final button = find.widgetWithText(FilledButton, 'Записаться на сайте');
+    expect(button, findsWidgets);
+    await tester.ensureVisible(button.first);
+    await tester.pumpAndSettle();
+    final card = find
+        .ancestor(of: button.first, matching: find.byType(PaperCard))
+        .first;
+    final buttonBox = tester.getRect(button.first);
+    final cardBox = tester.getRect(card);
+    expect(buttonBox.width, greaterThan(cardBox.width - 40));
+    expect(buttonBox.top, greaterThan(tester.getRect(card).center.dy));
+    await tester.tap(button.first);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.textContaining('Клиника'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }
