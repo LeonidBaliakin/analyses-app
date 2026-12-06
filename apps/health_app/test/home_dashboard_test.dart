@@ -88,6 +88,42 @@ void main() {
     expect(store.value.uiSelections['home.example.mode'], ['personal']);
   });
 
+  testWidgets('demo branches offer one direct return to my data', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryPreferencesRepository()
+      ..value = const AppPreferences(
+        language: AppLanguage.en,
+        introductionCompleted: true,
+      );
+    final model = RecordsViewModel(
+      repository: MemoryRecordsRepository(),
+      newId: () => 'synthetic-id',
+      clock: () => DateTime(2026, 12, 3),
+    );
+    await model.load();
+    await launch(tester, store, records: model);
+    await press(tester, find.text('View example'));
+    final backToOwn = find.text('Back to my data');
+    for (final key in ['nav-1', 'nav-3']) {
+      await press(tester, find.byKey(Key(key)));
+      expect(backToOwn, findsOneWidget, reason: key);
+    }
+    for (final key in ['more-results', 'more-sharing']) {
+      await press(tester, find.byKey(const Key('nav-4')));
+      await press(tester, find.byKey(Key(key)));
+      expect(backToOwn, findsOneWidget, reason: key);
+      expect(find.text('Sign in'), findsNothing);
+    }
+    await press(tester, backToOwn);
+    expect(find.text('Add your first test'), findsOneWidget);
+    expect(backToOwn, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('dashboard controls save order and format across restart', (
     tester,
   ) async {

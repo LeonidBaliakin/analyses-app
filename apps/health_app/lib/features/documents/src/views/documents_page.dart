@@ -17,6 +17,7 @@ class DocumentsPage extends StatefulWidget {
     this.onDiary,
     this.contextRepository,
     this.contextProfileId = 'synthetic-preview',
+    this.showDemoNotice = true,
     super.key,
   });
   final DemoCatalog catalog;
@@ -24,6 +25,7 @@ class DocumentsPage extends StatefulWidget {
   final VoidCallback? onAddEvent, onDiary;
   final UploadContextRepository? contextRepository;
   final String contextProfileId;
+  final bool showDemoNotice;
   @override
   State<DocumentsPage> createState() => _DocumentsPageState();
 }
@@ -51,7 +53,8 @@ class _DocumentsPageState extends State<DocumentsPage> {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
     return ListenableBuilder(
       listenable: model,
-      builder: (context, _) => DemoPage(
+      builder: (context, _) => ReferencePage(
+        showDemoNotice: widget.showDemoNotice,
         children: [
           VisitHistoryActions(
             onAdd: widget.onAdd,

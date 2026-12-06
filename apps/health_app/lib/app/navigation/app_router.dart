@@ -663,6 +663,7 @@ GoRouter createAppRouter(
                     onAddEvent: () => showDemoEventCapture(context, catalog),
                     onDiary: () => openCapture(context, diary: true),
                     onAdd: () => addAnalysis(context),
+                    showDemoNotice: records == null,
                   ),
                 ),
               ),

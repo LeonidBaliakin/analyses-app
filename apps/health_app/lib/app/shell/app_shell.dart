@@ -196,6 +196,40 @@ class AppShell extends StatelessWidget {
                             )
                           : const SizedBox.shrink(),
                     ),
+                    if (showingExample != null && onToggleExample != null)
+                      ValueListenableBuilder<bool>(
+                        valueListenable: showingExample!,
+                        builder: (context, example, _) {
+                          if (!example ||
+                              current != 1 &&
+                                  current != 2 &&
+                                  current != 3 &&
+                                  current != 5) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  l.demoTitle,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: onToggleExample,
+                                  child: Text(l.homeOwnData),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                     Expanded(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
