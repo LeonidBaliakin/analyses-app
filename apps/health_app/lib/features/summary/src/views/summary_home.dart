@@ -787,6 +787,12 @@ class SummaryHomeState extends State<SummaryHome> {
     if (supplied != null) return supplied;
     final expanded = _expanded == item.id;
     final highlight = item.highlight;
+    final headerColor = item.headerColor;
+    final headerInk = headerColor == null
+        ? null
+        : headerColor.computeLuminance() > 0.179
+        ? Colors.black
+        : Colors.white;
     final format = _comparisons.contains(item.id)
         ? HomePreview.comparison
         : HomePreview.chart;
@@ -805,8 +811,21 @@ class SummaryHomeState extends State<SummaryHome> {
             button: true,
             child: InkWell(
               onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
+              borderRadius: BorderRadius.circular(8),
+              child: Ink(
+                key: headerColor == null
+                    ? null
+                    : ValueKey('home-heading-${item.id}'),
+                decoration: headerColor == null
+                    ? null
+                    : BoxDecoration(
+                        color: headerColor,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                padding: EdgeInsets.symmetric(
+                  vertical: headerColor == null ? 5 : 8,
+                  horizontal: headerColor == null ? 0 : 8,
+                ),
                 child: Row(
                   children: [
                     if (item.iconAsset case final asset?)
@@ -815,12 +834,12 @@ class SummaryHomeState extends State<SummaryHome> {
                         width: 30,
                         height: 30,
                         colorFilter: ColorFilter.mode(
-                          p.accent,
+                          headerInk ?? p.accent,
                           BlendMode.srcIn,
                         ),
                       )
                     else
-                      Icon(item.icon, color: p.accent, size: 19),
+                      Icon(item.icon, color: headerInk ?? p.accent, size: 19),
                     const SizedBox(width: 7),
                     Expanded(
                       child: Column(
@@ -828,7 +847,10 @@ class SummaryHomeState extends State<SummaryHome> {
                         children: [
                           Text(
                             item.title,
-                            style: const TextStyle(fontWeight: FontWeight.w800),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: headerInk,
+                            ),
                           ),
                           if (item.kind == HomeWidgetKind.system &&
                               item.description.isNotEmpty)
@@ -836,7 +858,7 @@ class SummaryHomeState extends State<SummaryHome> {
                               item.description,
                               style: TextStyle(
                                 fontSize: 10,
-                                color: p.secondary,
+                                color: headerInk ?? p.secondary,
                               ),
                             ),
                         ],
@@ -848,6 +870,7 @@ class SummaryHomeState extends State<SummaryHome> {
             ),
           ),
           if (item.kind == HomeWidgetKind.system && highlight != null) ...[
+            if (headerColor != null) const SizedBox(height: 6),
             HomePreviewView(metric: highlight, format: format),
             if (!expanded)
               Padding(

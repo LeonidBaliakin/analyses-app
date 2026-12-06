@@ -23,6 +23,7 @@ final class HomeWidgetData {
     required this.icon,
     this.description = '',
     this.iconAsset,
+    this.headerColor,
     this.updatedDate,
     this.metrics = const [],
     this.unit = '',
@@ -36,6 +37,10 @@ final class HomeWidgetData {
   final HomeWidgetKind kind;
   final IconData icon;
   final String? iconAsset, updatedDate;
+
+  /// Group color for the system card header, mirroring the HTML demo
+  /// (.system-widget-header / homeSystemFace). Null keeps the default surface.
+  final Color? headerColor;
   final List<HomeWidgetData> metrics;
   final List<HomePoint> points;
   final double? low, high;
@@ -109,11 +114,18 @@ List<HomeWidgetData> demoHomeWidgets(
   DemoCatalog catalog,
 ) => [
   ...homeSpecialWidgets(AppLocalizations.of(context)),
-  for (final system in catalog.systems) _demoSystemData(context, system),
+  for (final system in catalog.systems)
+    _demoSystemData(context, catalog, system),
 ];
 
-HomeWidgetData _demoSystemData(BuildContext context, DemoSystem system) {
+HomeWidgetData _demoSystemData(
+  BuildContext context,
+  DemoCatalog catalog,
+  DemoSystem system,
+) {
   final title = systemTitle(context, system.id);
+  final section = catalog.sections.indexWhere((ids) => ids.contains(system.id));
+  final colors = OrangePalette.systemColors;
   final results = system.results
       .where((result) => result.current != null)
       .toList();
@@ -128,6 +140,9 @@ HomeWidgetData _demoSystemData(BuildContext context, DemoSystem system) {
     description: systemSubtitle(context, system.id),
     icon: Icons.dashboard_outlined,
     iconAsset: 'assets/icons/${system.icon}.svg',
+    headerColor: section >= 0 && section < colors.length
+        ? colors[section]
+        : null,
     updatedDate: latest?.date,
     metrics: [
       for (final result in results) demoHomeMetric(result, description: title),
@@ -198,6 +213,7 @@ List<HomeWidgetData> localHomeWidgets(
         kind: HomeWidgetKind.system,
         title: categoryPresentation(context, category).title,
         icon: categoryPresentation(context, category).icon,
+        headerColor: categoryPresentation(context, category).color,
         metrics: byCategory[category] ?? const [],
       ),
   ];

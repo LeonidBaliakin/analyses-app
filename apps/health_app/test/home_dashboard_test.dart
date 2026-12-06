@@ -368,6 +368,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('system card headers preserve group color at large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(480, 884);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final store = MemoryPreferencesRepository()
+      ..value = const AppPreferences(
+        language: AppLanguage.en,
+        themeMode: AppThemeMode.dark,
+        introductionCompleted: true,
+        uiSelections: {
+          'home.example.mode': ['personal'],
+        },
+      );
+    await launch(tester, store);
+    final first = find.byKey(const Key('home-heading-system:0'));
+    final second = find.byKey(const Key('home-heading-system:1'));
+    Color? background(Finder header) =>
+        (tester.widget<Ink>(header).decoration as BoxDecoration).color;
+    expect(background(first), isNotNull);
+    expect(background(second), isNotNull);
+    expect(background(first), isNot(background(second)));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    tester.view.physicalSize = const Size(320, 884);
+    await tester.pumpAndSettle();
+    expect(first, findsOneWidget);
+    expect(second, findsOneWidget);
+    final firstCard = find.byKey(const Key('home-widget-system:0'));
+    final expand = find.descendant(
+      of: firstCard,
+      matching: find.byTooltip('Expand card'),
+    );
+    await press(tester, expand);
+    expect(
+      find.byKey(const Key('home-expanded-trend-system:0')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the next card fills the open space below the shorter card', (
     tester,
   ) async {
