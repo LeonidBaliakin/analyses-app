@@ -181,6 +181,7 @@ class _SupportDraftFormState extends State<_SupportDraftForm> {
           ExcludeSemantics(child: Text(l.supportMessage)),
           const SizedBox(height: 4),
           Semantics(
+            label: l.supportMessage,
             child: TextFormField(
               key: const Key('support-message'),
               controller: _message,

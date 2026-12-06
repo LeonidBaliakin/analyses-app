@@ -50,6 +50,8 @@ void main() {
       final field = find.byKey(const Key('support-message'));
       final save = find.widgetWithText(FilledButton, 'Save draft');
       final messageLabel = find.textContaining('Message');
+      final messageFieldLabel = find.bySemanticsLabel('Message');
+      SemanticsHandle? semantics;
       Future<void> submit() async {
         await tester.ensureVisible(save);
         await tester.tap(save);
@@ -80,6 +82,8 @@ void main() {
               : isEmpty,
         );
         expect(messageLabel, findsOneWidget);
+        semantics ??= tester.ensureSemantics();
+        expect(messageFieldLabel, findsOneWidget);
         expect(
           tester.getTopLeft(messageLabel).dy,
           lessThan(tester.getTopLeft(field).dy),
@@ -107,6 +111,7 @@ void main() {
         await close();
       }
       expect(store.drafts, hasLength(6));
+      semantics?.dispose();
     },
   );
 }
