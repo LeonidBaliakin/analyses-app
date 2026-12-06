@@ -124,17 +124,17 @@ class _SummaryPageState extends State<SummaryPage> {
                   ),
           ),
           const SizedBox(height: 24),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 10,
-            runSpacing: 4,
-            children: [
-              SectionHeading(l.systemsHeading),
-              if (widget.previewFormat case final format?)
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 230),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final heading = SectionHeading(l.systemsHeading);
+              if (widget.previewFormat case final format?) {
+                final inline =
+                    constraints.maxWidth >= 400 &&
+                    MediaQuery.textScalerOf(context).scale(17) <= 22;
+                final picker = SizedBox(
+                  width: inline ? 160 : null,
                   child: DropdownButton<HomePreview>(
+                    key: const Key('home-system-format-picker'),
                     isExpanded: true,
                     value: format,
                     onChanged: (selected) {
@@ -153,8 +153,23 @@ class _SummaryPageState extends State<SummaryPage> {
                         ),
                     ],
                   ),
-                ),
-            ],
+                );
+                if (inline) {
+                  return Row(
+                    children: [
+                      Expanded(child: heading),
+                      const SizedBox(width: 10),
+                      picker,
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [heading, const SizedBox(height: 4), picker],
+                );
+              }
+              return heading;
+            },
           ),
           const SizedBox(height: 8),
           TextField(

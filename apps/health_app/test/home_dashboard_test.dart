@@ -201,6 +201,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('system format picker adapts to width and text scale', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(480, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final store = MemoryPreferencesRepository()
+      ..value = const AppPreferences(
+        language: AppLanguage.ru,
+        introductionCompleted: true,
+      );
+    await launch(tester, store);
+    final heading = find.text('Показатели по системам');
+    final picker = find.byKey(const Key('home-system-format-picker'));
+    expect(heading, findsOneWidget);
+    expect(picker, findsOneWidget);
+    expect(
+      tester.getCenter(picker).dy,
+      closeTo(tester.getCenter(heading).dy, 2),
+    );
+    expect(
+      tester.getCenter(picker).dx,
+      greaterThan(tester.getCenter(heading).dx),
+    );
+    await press(tester, picker);
+    await press(tester, find.text('Две последние сдачи').last);
+    expect(
+      find.descendant(of: picker, matching: find.text('Две последние сдачи')),
+      findsOneWidget,
+    );
+
+    tester.view.physicalSize = const Size(320, 900);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await tester.pumpAndSettle();
+    expect(heading, findsOneWidget);
+    expect(picker, findsOneWidget);
+    expect(
+      tester.getTopLeft(picker).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(heading).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the next card fills the open space below the shorter card', (
     tester,
   ) async {
