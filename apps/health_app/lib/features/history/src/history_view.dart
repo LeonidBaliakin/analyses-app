@@ -115,7 +115,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
     ),
   );
 
-  Widget _period(BuildContext context, bool compact) {
+  Widget _period(BuildContext context, bool compact, {bool tight = false}) {
     final m = widget.model,
         l = AppLocalizations.of(context),
         p = OrangePalette.of(context);
@@ -142,32 +142,37 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
         for (final value in HistoryPeriod.values)
           PopupMenuItem(value: value, child: Text(labels[value.index])),
       ],
-      child: Container(
-        constraints: BoxConstraints(maxWidth: compact ? 150 : 200),
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(
-          color: p.card,
-          border: Border.all(color: p.line),
-          borderRadius: BorderRadius.circular(7),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                labels[m.periodKind.index],
-                style: TextStyle(
-                  fontSize: 12,
-                  height: 1.25,
-                  fontWeight: FontWeight.w700,
-                  color: p.accent,
-                ),
+      child: tight
+          ? Padding(
+              padding: const EdgeInsets.all(10),
+              child: Icon(Icons.filter_alt_outlined, size: 17, color: p.accent),
+            )
+          : Container(
+              constraints: BoxConstraints(maxWidth: compact ? 150 : 200),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: p.card,
+                border: Border.all(color: p.line),
+                borderRadius: BorderRadius.circular(7),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      labels[m.periodKind.index],
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.25,
+                        fontWeight: FontWeight.w700,
+                        color: p.accent,
+                      ),
+                    ),
+                  ),
+                  const Icon(Icons.expand_more, size: 13),
+                ],
               ),
             ),
-            const Icon(Icons.expand_more, size: 13),
-          ],
-        ),
-      ),
     );
   }
 
@@ -180,6 +185,9 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
       child: LayoutBuilder(
         builder: (context, c) {
           final compact = c.maxWidth <= 590 || (_rotated && c.maxHeight < 590);
+          final tight =
+              c.maxWidth < 390 ||
+              MediaQuery.textScalerOf(context).scale(12) > 16;
           Widget action(
             IconData icon,
             String tooltip,
@@ -232,7 +240,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                         _query.clear();
                         _syncDates();
                       }),
-                    _period(context, compact),
+                    if (!compact) _period(context, false),
                     action(Icons.screen_rotation_outlined, l.historyRotate, () {
                       setState(() => _rotated = !_rotated);
                       m.setManualRotation(
@@ -442,6 +450,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                         ),
                       ),
                     ),
+                    if (compact) _period(context, true, tight: tight),
                     const Spacer(),
                     if (widget.onShareReport != null)
                       action(

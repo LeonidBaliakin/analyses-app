@@ -170,6 +170,93 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+    testWidgets('period placement follows compact layout $language', (
+      tester,
+    ) async {
+      final repo = MemoryRecordsRepository();
+      repo.entries['local-profile'] = const RecordEntry(
+        MedicalProfile(id: 'local-profile', name: 'SYNTHETIC'),
+        1,
+      );
+      repo.entries['r'] = RecordEntry(
+        LabResult(
+          id: 'r',
+          profileId: 'local-profile',
+          name: 'Synthetic marker',
+          date: CalendarDate(2026, 11, 1),
+          value: const SourceValue('< 0,0100', ResultValueKind.comparison),
+          category: AnalysisCategory.blood,
+          unit: 'unknown',
+        ),
+        1,
+      );
+      final records = RecordsViewModel(
+        repository: repo,
+        newId: () => '',
+        clock: () => DateTime(2026, 11, 25),
+      );
+      await records.load();
+      final model = ReportsViewModel(
+        records: records,
+        clock: () => DateTime(2026, 11, 25),
+        export: (name, html) async => true,
+      );
+      addTearDown(model.dispose);
+      addTearDown(records.dispose);
+      tester.view.physicalSize = const Size(480, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      Widget home() => MediaQuery(
+        data: MediaQueryData(size: Size(tester.view.physicalSize.width, 900)),
+        child: ReportsPage(model: model),
+      );
+      // The default test surface is 800x600; the view size alone does not
+      // resize the render tree, so pump at the target width explicitly.
+      await tester.binding.setSurfaceSize(const Size(480, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(app(Scaffold(body: home()), language, false));
+      await tester.pumpAndSettle();
+      final period = find.byKey(const Key('history-period'));
+      final events = find.byKey(const Key('history-events-toggle'));
+      final export = find.byKey(const Key('history-export'));
+      expect(period, findsOneWidget);
+      expect(events, findsOneWidget);
+      expect(export, findsOneWidget);
+      final periodCenter = tester.getCenter(period).dx;
+      final eventsCenter = tester.getCenter(events).dx;
+      final exportCenter = tester.getCenter(export).dx;
+      expect(
+        periodCenter > eventsCenter && periodCenter < exportCenter,
+        isTrue,
+        reason:
+            'compact period sits between legend and export '
+            '(period=$periodCenter events=$eventsCenter export=$exportCenter)',
+      );
+      await tester.tap(period);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(language == 'ru' ? 'Выбрать даты' : 'Choose dates').last,
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('report-from')),
+        '2026-11-01',
+      );
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(320, 900);
+      await tester.binding.setSurfaceSize(const Size(320, 900));
+      await tester.pumpWidget(app(Scaffold(body: home()), language, false));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('report-from')))
+            .controller!
+            .text,
+        '2026-11-01',
+      );
+      expect(tester.takeException(), isNull);
+    });
     testWidgets('conflict exposes both values and explicit choice $language', (
       tester,
     ) async {
