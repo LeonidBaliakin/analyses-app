@@ -245,6 +245,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('first home shortcuts stay compact and grow with text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(480, 884);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final store = MemoryPreferencesRepository()
+      ..value = const AppPreferences(
+        language: AppLanguage.ru,
+        introductionCompleted: true,
+      );
+    final records = RecordsViewModel(
+      repository: MemoryRecordsRepository(),
+      newId: () => 'shortcut-fixture',
+      clock: () => DateTime(2026, 12, 6),
+    );
+    await records.load();
+    await launch(tester, store, records: records);
+    final tiles = [
+      find.byKey(const Key('create-profile')),
+      find.byKey(const Key('home-diary')),
+      find.byKey(const Key('home-event')),
+    ];
+    for (final tile in tiles) {
+      expect(tester.getSize(tile).height, inInclusiveRange(60, 66));
+    }
+    tester.view.physicalSize = const Size(320, 900);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await tester.pumpAndSettle();
+    for (final tile in tiles) {
+      await tester.ensureVisible(tile);
+      expect(tester.getSize(tile).height, greaterThan(66));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the next card fills the open space below the shorter card', (
     tester,
   ) async {

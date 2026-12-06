@@ -471,11 +471,23 @@ class SummaryHomeState extends State<SummaryHome> {
                           ? p.orangeSoft
                           : p.accentSoft,
                     ),
-                    title: Text(
-                      label,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    minTileHeight: 62,
+                    minVerticalPadding: 6,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                    title: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        Text(
+                          hint,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                     ),
-                    subtitle: Text(hint),
                     trailing: const Icon(Icons.chevron_right),
                   ),
                 ),
