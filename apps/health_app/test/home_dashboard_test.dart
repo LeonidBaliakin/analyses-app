@@ -318,6 +318,15 @@ void main() {
         greaterThanOrEqualTo(tester.getBottomLeft(find.byWidget(element)).dy),
       );
     }
+    // The chevron sits right next to the label, like .home-history-action,
+    // not stretched to the far edge of the card.
+    final chevron = find.descendant(
+      of: card,
+      matching: find.byIcon(Icons.chevron_right),
+    );
+    expect(chevron, findsOneWidget);
+    final gap = tester.getTopLeft(chevron).dx - tester.getTopRight(action).dx;
+    expect(gap, inInclusiveRange(0, 8));
     await press(tester, action);
     expect(find.byKey(const Key('history-period')), findsOneWidget);
     expect(tester.takeException(), isNull);

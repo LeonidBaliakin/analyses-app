@@ -879,8 +879,9 @@ class _HomeHistoryCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
+                  Flexible(
                     child: Text(
                       l.openTable,
                       style: TextStyle(
@@ -890,6 +891,7 @@ class _HomeHistoryCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(width: 2),
                   Icon(Icons.chevron_right, size: 14, color: p.accent),
                 ],
               ),
