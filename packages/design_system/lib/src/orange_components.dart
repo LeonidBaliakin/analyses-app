@@ -47,20 +47,25 @@ class PaperCard extends StatelessWidget {
   const PaperCard({
     required this.child,
     this.padding = const EdgeInsets.all(18),
+    this.header,
     this.stripe,
+    this.borderColor,
     super.key,
   });
   final Widget child;
+  final Widget? header;
   final EdgeInsetsGeometry padding;
   final Color? stripe;
+  final Color? borderColor;
   @override
   Widget build(BuildContext context) {
     final p = OrangePalette.of(context);
+    final borderWidth = borderColor == null ? 1.0 : 2.0;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: p.card,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: p.line),
+        border: Border.all(color: borderColor ?? p.line, width: borderWidth),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: .035),
@@ -70,7 +75,7 @@ class PaperCard extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(1),
+        padding: EdgeInsets.all(borderWidth),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Material(
@@ -80,6 +85,7 @@ class PaperCard extends StatelessWidget {
               children: [
                 if (stripe != null)
                   SizedBox(height: 3, child: ColoredBox(color: stripe!)),
+                ?header,
                 Padding(padding: padding, child: child),
               ],
             ),
@@ -307,11 +313,14 @@ class QuietFold extends StatefulWidget {
     required this.children,
     this.initiallyExpanded = false,
     this.compact = false,
+    this.filledHeader = false,
+    this.onExpansionChanged,
     super.key,
   });
   final Widget title;
   final List<Widget> children;
-  final bool initiallyExpanded, compact;
+  final bool initiallyExpanded, compact, filledHeader;
+  final ValueChanged<bool>? onExpansionChanged;
   @override
   State<QuietFold> createState() => _QuietFoldState();
 }
@@ -321,49 +330,68 @@ class _QuietFoldState extends State<QuietFold> {
   @override
   Widget build(BuildContext context) {
     final p = OrangePalette.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (!widget.compact) Divider(color: p.line, height: 1),
-        Semantics(
-          expanded: _open,
-          button: true,
-          child: InkWell(
-            onTap: () => setState(() => _open = !_open),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: widget.compact ? 28 : 44),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                child: Row(
-                  children: [
-                    if (widget.compact)
-                      Icon(
-                        _open ? Icons.arrow_drop_down : Icons.arrow_right,
-                        size: 13,
-                        color: p.accent,
-                      ),
-                    Expanded(
-                      child: DefaultTextStyle.merge(
-                        style: TextStyle(
-                          fontSize: widget.compact ? 12 : 13,
-                          fontWeight: FontWeight.w700,
-                          color: widget.compact ? p.accent : p.ink,
-                        ),
-                        child: widget.title,
-                      ),
+    final header = Semantics(
+      expanded: _open,
+      button: true,
+      child: InkWell(
+        onTap: () {
+          setState(() => _open = !_open);
+          widget.onExpansionChanged?.call(_open);
+        },
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: widget.compact ? 28 : 44),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: 7,
+              horizontal: widget.filledHeader ? 8 : 0,
+            ),
+            child: Row(
+              children: [
+                if (widget.compact)
+                  Icon(
+                    _open ? Icons.arrow_drop_down : Icons.arrow_right,
+                    size: 13,
+                    color: p.accent,
+                  ),
+                Expanded(
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(
+                      fontSize: widget.compact ? 12 : 13,
+                      fontWeight: FontWeight.w700,
+                      color: widget.compact ? p.accent : p.ink,
                     ),
-                    if (!widget.compact)
-                      Icon(
-                        _open ? Icons.expand_less : Icons.expand_more,
-                        size: 17,
-                        color: p.accent,
-                      ),
-                  ],
+                    child: widget.title,
+                  ),
                 ),
-              ),
+                if (!widget.compact)
+                  Icon(
+                    _open ? Icons.expand_less : Icons.expand_more,
+                    size: 17,
+                    color: p.accent,
+                  ),
+              ],
             ),
           ),
         ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.filledHeader)
+          Material(
+            color: p.accentSoft,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(9),
+              side: BorderSide(color: p.line),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: header,
+          )
+        else ...[
+          if (!widget.compact) Divider(color: p.line, height: 1),
+          header,
+        ],
         Offstage(
           offstage: !_open,
           child: TickerMode(

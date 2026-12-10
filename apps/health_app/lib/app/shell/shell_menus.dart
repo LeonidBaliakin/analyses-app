@@ -129,7 +129,7 @@ Future<void> showShellMore(
               ),
               (
                 'diary',
-                Icons.monitor_heart_outlined,
+                Icons.calendar_month_outlined,
                 l.measurementDiary,
                 onDiary,
               ),
@@ -143,11 +143,12 @@ Future<void> showShellMore(
               ),
             ];
             final columns =
-                constraints.maxWidth >= 275 &&
+                constraints.maxWidth >= 264 &&
                     MediaQuery.textScalerOf(context).scale(1) <= 1.4
                 ? 2
                 : 1;
-            final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
+            final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
+            final compact = width < 160;
             void select(VoidCallback action) {
               Navigator.of(context).pop();
               action();
@@ -157,8 +158,8 @@ Future<void> showShellMore(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     for (final (id, icon, label, action) in entries)
                       if (action != null)
@@ -186,16 +187,31 @@ Future<void> showShellMore(
                             child: Row(
                               children: [
                                 Container(
-                                  width: 32,
-                                  height: 32,
+                                  width: compact ? 29 : 34,
+                                  height: compact ? 29 : 34,
                                   decoration: BoxDecoration(
                                     color: p.orangeSoft,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  child: Icon(icon, color: p.accent, size: 19),
+                                  child: Icon(
+                                    icon,
+                                    color:
+                                        Theme.of(context).brightness ==
+                                            Brightness.dark
+                                        ? Colors.white
+                                        : const Color(0xFFA9400B),
+                                    size: compact ? 18 : 21,
+                                  ),
                                 ),
                                 const SizedBox(width: 7),
-                                Expanded(child: Text(label)),
+                                Expanded(
+                                  child: Text(
+                                    label,
+                                    style: TextStyle(
+                                      fontSize: compact ? 12 : 14,
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),

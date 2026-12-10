@@ -1769,6 +1769,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get directoryDoctorSearch => 'Doctor, specialty or clinic';
 
   @override
+  String get demoDoctorSearch => 'Specialty or surname';
+
+  @override
   String get directoryLabSearch => 'Test, provider or address';
 
   @override
@@ -3547,17 +3550,118 @@ class AppLocalizationsEn extends AppLocalizations {
   String get directoryOtherDoctors => 'Other doctors nearby';
 
   @override
+  String get directoryAllDoctorsNearby => 'All doctors nearby';
+
+  @override
+  String directoryDoctorResults(int count) {
+    return 'Doctors nearby: $count';
+  }
+
+  @override
+  String get directoryExampleDoctorNote =>
+      'Example doctors and prices are illustrative. Book on the clinic\'s website.';
+
+  @override
+  String get exampleContactsSignedIn =>
+      'Signed in to the example. The data is stored on this device.';
+
+  @override
+  String get exampleContactsSaveError =>
+      'Could not save the example contact details.';
+
+  @override
+  String get exampleNotificationsLocal =>
+      'The example does not send notifications.';
+
+  @override
+  String get directoryInitialAppointment => 'initial consultation';
+
+  @override
+  String get directoryResearchReference => 'Test reference →';
+
+  @override
   String get directoryBalanced => 'Best balance';
 
   @override
   String get directoryCheapest => 'Lowest price';
 
   @override
+  String get demoLabDefaultAddress => 'Saint Petersburg, Marata Street';
+
+  @override
+  String get demoLabLocationTitle => 'Where are you?';
+
+  @override
+  String get demoLabLocationNote =>
+      'This address is used in the example. Distances and travel times are illustrative.';
+
+  @override
+  String get demoLabAddressField => 'City, street';
+
+  @override
+  String get demoLabSearch => 'Find a test, for example ferritin';
+
+  @override
+  String get demoLabUseSamplePosition => 'Use the demo location';
+
+  @override
+  String get demoLabSamplePosition => 'Saint Petersburg, demo location';
+
+  @override
+  String get demoLabApplyAddress => 'Done';
+
+  @override
+  String get demoLabAddressSaveFailed =>
+      'Could not save the example address. Try again.';
+
+  @override
+  String get demoLabAroundClock => 'open 24 hours';
+
+  @override
+  String get demoLabSameDay => 'on the day of the test';
+
+  @override
+  String get demoLabOneDay => 'in 1 day';
+
+  @override
+  String get demoLabOneToTwoDays => 'in 1–2 days';
+
+  @override
+  String get demoLabTwoDays => 'in 2 days';
+
+  @override
+  String demoLabResultTime(String time) {
+    return 'results $time';
+  }
+
+  @override
+  String demoLabPriceBreakdown(String tests, String draw) {
+    return 'tests $tests ₽ + blood draw $draw ₽';
+  }
+
+  @override
+  String demoLabDistance(String distance) {
+    return '$distance km';
+  }
+
+  @override
+  String demoLabTravelTime(int minutes) {
+    return '~$minutes min travel time';
+  }
+
+  @override
+  String get demoOtherLabs => 'Other labs nearby';
+
+  @override
+  String get demoLabOffersNote =>
+      'Labs, prices, opening hours and turnaround times are illustrative. Use the live directory to check details or book with the lab.';
+
+  @override
   String get directorySoonest => 'Earliest appointment';
 
   @override
   String directoryAppointment(String slot) {
-    return 'Next appointment · $slot';
+    return 'Next appointment: $slot';
   }
 
   @override
@@ -3579,6 +3683,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAboveRange => 'Above reference';
+
+  @override
+  String get homeAllWithinReference => 'Within reference limits';
+
+  @override
+  String get homeWithinReference => 'within reference';
+
+  @override
+  String homeOutsideReference(int count) {
+    return '$count outside reference limits';
+  }
+
+  @override
+  String get homeReferenceMissing => 'no reference';
+
+  @override
+  String get homeHasResults => 'Results available';
 
   @override
   String get homeBelowRange => 'Below reference';
@@ -3633,6 +3754,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyFilterClose => 'Close date filters';
 
   @override
+  String get historyFilters => 'Filters';
+
+  @override
+  String get historyFilterTitle => 'History filters';
+
+  @override
+  String get historyFilterApply => 'Apply';
+
+  @override
+  String get historyBetweenVisits => 'Events between visits';
+
+  @override
   String get supportMeasurement => 'New measurement type';
 
   @override
@@ -3673,6 +3806,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareSendLink => 'Send link';
+
+  @override
+  String get shareSend => 'Send';
+
+  @override
+  String get sharePageTitle => 'Share';
 
   @override
   String get shareOpenExample => 'Open sample report';

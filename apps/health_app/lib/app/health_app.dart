@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:design_system/design_system.dart';
@@ -47,6 +49,7 @@ class HealthApp extends StatefulWidget {
     this.sync,
     this.account,
     this.directory,
+    this.exampleLocationRepository,
     this.supportDraftStore,
     super.key,
   });
@@ -62,6 +65,7 @@ class HealthApp extends StatefulWidget {
   final SyncViewModel? sync;
   final AccountViewModel? account;
   final DirectoryViewModel? directory;
+  final LocationRepository? exampleLocationRepository;
   final SupportDraftStore? supportDraftStore;
 
   @override
@@ -78,20 +82,30 @@ class _HealthAppState extends State<HealthApp> {
   String _newId() =>
       widget.records?.newId() ??
       'preview-${DateTime.now().microsecondsSinceEpoch}-${_demoSequence++}';
+
+  PrepareUploadContext _beginUploadSelection() {
+    final local = widget.records != null && !_showDemo.value;
+    return (attachment, source) => _uploadContext(attachment, source, local);
+  }
+
   Future<UploadContextViewModel?> _uploadContext(
     SelectedAttachment attachment,
     AttachmentSource source,
+    bool local,
   ) async {
-    if (attachment.size > maxOriginalBytes) throw const OriginalFailure('size');
+    if (!mounted) return null;
+    final size = await attachment.length();
+    if (size < 1 || size > maxOriginalBytes) {
+      throw const OriginalFailure('size');
+    }
     final bytes = await attachment.readBytes();
     if (bytes.isEmpty ||
         bytes.length > maxOriginalBytes ||
-        bytes.length != attachment.size) {
+        bytes.length != size) {
       throw const OriginalFailure('size');
     }
     final selection = originalSha256(bytes);
-    final records = widget.records,
-        local = widget.records != null && !_showDemo.value;
+    final records = widget.records;
     final originals = widget.originals;
     if (local && originals != null) {
       final context = _navigationKey.currentContext;
@@ -275,7 +289,12 @@ class _HealthAppState extends State<HealthApp> {
       _showDemo.value ? _sampleDirectory : _directory;
 
   DirectoryViewModel _createSampleDirectory() {
-    final model = DirectoryViewModel(catalog: bundledDirectory());
+    final model = DirectoryViewModel(
+      catalog: bundledDirectory(),
+      exampleLocationRepository: widget.exampleLocationRepository,
+      sampleDoctorSpecialties: true,
+    );
+    unawaited(model.restoreExampleAddress());
     final options = model.availableTests('ru');
     for (final name in ['Общий анализ крови', 'Ферритин']) {
       final test = options
@@ -371,7 +390,7 @@ class _HealthAppState extends State<HealthApp> {
               notifier: widget.settings,
               items: _plannedResults,
               child: UploadContextScope(
-                create: _uploadContext,
+                beginSelection: _beginUploadSelection,
                 openOriginal: widget.originals == null
                     ? null
                     : _openSelectedOriginal,

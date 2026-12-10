@@ -11,11 +11,13 @@ export 'package:document_processing/document_processing.dart'
         confirmedUploadContextRecords;
 
 import 'src/upload_context_view.dart';
+import 'src/upload_context_view_model.dart';
 export 'src/diary_view.dart' show showMeasurementDiary, DiaryTrendsBuilder;
 export 'src/diary_entries.dart';
 export 'src/event_capture_view.dart' show showEventCapture;
 
 import 'package:design_system/design_system.dart';
+import 'package:document_domain/document_domain.dart' show OriginalFailure;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -69,35 +71,44 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
   VoidCallback? get onAddEvent => widget.onAddEvent;
   VoidCallback? get onDiary => widget.onDiary;
   bool _opening = false;
+  final _attachmentFailures = <SelectedAttachment, String>{};
+
   Future<void> _context(
     BuildContext context,
-    SelectedAttachment attachment,
+    List<SelectedAttachment> attachments,
   ) async {
     final scope = UploadContextScope.maybeOf(context);
-    if (scope == null || _opening) return;
+    if (scope == null || _opening || attachments.isEmpty) return;
+    final prepare = scope.beginSelection();
+    final sources = attachments.map(model.attachmentSource).toList();
     setState(() => _opening = true);
-    try {
-      final draft = await scope.create(
-        attachment,
-        model.attachmentSource(attachment),
-      );
-      if (draft != null) {
-        if (context.mounted) {
-          await showUploadContext(context, model: draft);
+    UploadContextViewModel? firstDraft;
+    for (final (index, attachment) in attachments.indexed) {
+      try {
+        final draft = await prepare(attachment, sources[index]);
+        if (draft == null || draft.saveFailed) {
+          _attachmentFailures[attachment] = 'failed';
         } else {
-          draft.dispose();
+          _attachmentFailures.remove(attachment);
         }
+        if (firstDraft == null) {
+          firstDraft = draft;
+        } else {
+          draft?.dispose();
+        }
+      } on OriginalFailure catch (failure) {
+        _attachmentFailures[attachment] = failure.code;
+      } catch (_) {
+        _attachmentFailures[attachment] = 'failed';
       }
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context).uploadContextOpenFailed),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _opening = false);
+    }
+    if (!context.mounted) {
+      firstDraft?.dispose();
+      return;
+    }
+    setState(() => _opening = false);
+    if (firstDraft case final draft?) {
+      await showUploadContext(context, model: draft);
     }
   }
 
@@ -109,18 +120,25 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
 
   Widget _buildOptions(BuildContext context) {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
+    final hasUploadContext = UploadContextScope.maybeOf(context) != null;
+    final iconColor = Theme.of(context).brightness == Brightness.dark
+        ? Colors.white
+        : const Color(0xFFA9400B);
     Widget option(
       IconData icon,
       String title,
       String description,
       VoidCallback? action,
     ) => Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 8),
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 61),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           alignment: Alignment.centerLeft,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
+          ),
         ),
         onPressed: action,
         child: Row(
@@ -132,7 +150,7 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
                 color: p.orangeSoft,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, color: p.ink, size: 18),
+              child: Icon(icon, color: iconColor, size: 22),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -155,7 +173,7 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, size: 18),
+            Icon(Icons.chevron_right, color: iconColor, size: 17),
           ],
         ),
       ),
@@ -178,7 +196,7 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
             AttachmentSource.gallery,
           ),
           (
-            Icons.description_outlined,
+            Icons.folder_outlined,
             l.filePdf,
             l.addFilesHint,
             AttachmentSource.files,
@@ -194,12 +212,8 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
                         !model.supportsCamera)
                 ? null
                 : () async {
-                    final count = model.attachments.length;
-                    await model.pick(attachment.$4);
-                    if (!context.mounted || model.attachments.length <= count) {
-                      return;
-                    }
-                    await _context(context, model.attachments.last);
+                    final selected = await model.pick(attachment.$4);
+                    if (context.mounted) await _context(context, selected);
                   },
           ),
         if (onManualEntry != null)
@@ -216,23 +230,33 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
           ),
         if (!model.supportsCamera)
           Text(l.cameraUnavailable, style: TextStyle(color: p.secondary)),
-        if (model.isBusy)
+        if (model.isBusy || _opening)
           LinearProgressIndicator(semanticsLabel: l.deviceAccessBusy),
-        AttachmentSelectionStatus(model: model),
-        if (UploadContextScope.maybeOf(context) != null)
+        AttachmentSelectionStatus(
+          model: model,
+          showSessionNotice: !hasUploadContext,
+        ),
+        if (hasUploadContext)
           for (final attachment in model.attachments)
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.edit_note),
               title: Text(l.uploadContextResume),
-              subtitle: Text(
-                attachment.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              enabled: !model.isBusy && !_opening,
-              onTap: () => _context(context, attachment),
+              subtitle: Text(switch (_attachmentFailures[attachment]) {
+                null => attachment.name,
+                'unsupported' =>
+                  '${attachment.name}\n${l.originalsUnsupported}',
+                'too_large' => '${attachment.name}\n${l.originalsTooLarge}',
+                'integrity' =>
+                  '${attachment.name}\n${l.originalsIntegrityError}',
+                _ => '${attachment.name}\n${l.uploadContextOpenFailed}',
+              }),
+              enabled:
+                  !model.isBusy &&
+                  !_opening &&
+                  _attachmentFailures[attachment] != 'unsupported',
+              onTap: () => _context(context, [attachment]),
             ),
         option(
           Icons.mail_outline,

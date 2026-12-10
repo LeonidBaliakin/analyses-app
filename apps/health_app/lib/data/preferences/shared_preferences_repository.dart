@@ -61,6 +61,35 @@ final class SharedPreferencesRepository implements PreferencesRepository {
   );
 }
 
+final class PreferencesExampleContactsStore implements ExampleContactsStore {
+  const PreferencesExampleContactsStore(this._preferences);
+
+  static const storageKey = 'analyses.example.contacts.v1';
+  final SharedPreferencesAsync _preferences;
+
+  @override
+  Future<ExampleContacts?> read() async {
+    final value = await _preferences.getString(storageKey);
+    if (value == null) return null;
+    final data = jsonDecode(value) as Map<String, dynamic>;
+    return (
+      name: data['name'] as String,
+      phone: data['phone'] as String,
+      email: data['email'] as String,
+    );
+  }
+
+  @override
+  Future<void> save(ExampleContacts contacts) => _preferences.setString(
+    storageKey,
+    jsonEncode({
+      'name': contacts.name,
+      'phone': contacts.phone,
+      'email': contacts.email,
+    }),
+  );
+}
+
 final class PreferencesSupportDraftStore implements SupportDraftStore {
   const PreferencesSupportDraftStore(this.preferences);
   final SharedPreferencesAsync preferences;

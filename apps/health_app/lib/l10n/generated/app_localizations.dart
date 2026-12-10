@@ -3270,6 +3270,12 @@ abstract class AppLocalizations {
   /// **'Doctor, specialty or clinic'**
   String get directoryDoctorSearch;
 
+  /// No description provided for @demoDoctorSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty or surname'**
+  String get demoDoctorSearch;
+
   /// No description provided for @directoryLabSearch.
   ///
   /// In en, this message translates to:
@@ -6462,6 +6468,54 @@ abstract class AppLocalizations {
   /// **'Other doctors nearby'**
   String get directoryOtherDoctors;
 
+  /// No description provided for @directoryAllDoctorsNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'All doctors nearby'**
+  String get directoryAllDoctorsNearby;
+
+  /// No description provided for @directoryDoctorResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctors nearby: {count}'**
+  String directoryDoctorResults(int count);
+
+  /// No description provided for @directoryExampleDoctorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Example doctors and prices are illustrative. Book on the clinic\'s website.'**
+  String get directoryExampleDoctorNote;
+
+  /// No description provided for @exampleContactsSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to the example. The data is stored on this device.'**
+  String get exampleContactsSignedIn;
+
+  /// No description provided for @exampleContactsSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the example contact details.'**
+  String get exampleContactsSaveError;
+
+  /// No description provided for @exampleNotificationsLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'The example does not send notifications.'**
+  String get exampleNotificationsLocal;
+
+  /// No description provided for @directoryInitialAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'initial consultation'**
+  String get directoryInitialAppointment;
+
+  /// No description provided for @directoryResearchReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Test reference →'**
+  String get directoryResearchReference;
+
   /// No description provided for @directoryBalanced.
   ///
   /// In en, this message translates to:
@@ -6474,6 +6528,126 @@ abstract class AppLocalizations {
   /// **'Lowest price'**
   String get directoryCheapest;
 
+  /// No description provided for @demoLabDefaultAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Saint Petersburg, Marata Street'**
+  String get demoLabDefaultAddress;
+
+  /// No description provided for @demoLabLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are you?'**
+  String get demoLabLocationTitle;
+
+  /// No description provided for @demoLabLocationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is used in the example. Distances and travel times are illustrative.'**
+  String get demoLabLocationNote;
+
+  /// No description provided for @demoLabAddressField.
+  ///
+  /// In en, this message translates to:
+  /// **'City, street'**
+  String get demoLabAddressField;
+
+  /// No description provided for @demoLabSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a test, for example ferritin'**
+  String get demoLabSearch;
+
+  /// No description provided for @demoLabUseSamplePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the demo location'**
+  String get demoLabUseSamplePosition;
+
+  /// No description provided for @demoLabSamplePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Saint Petersburg, demo location'**
+  String get demoLabSamplePosition;
+
+  /// No description provided for @demoLabApplyAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get demoLabApplyAddress;
+
+  /// No description provided for @demoLabAddressSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the example address. Try again.'**
+  String get demoLabAddressSaveFailed;
+
+  /// No description provided for @demoLabAroundClock.
+  ///
+  /// In en, this message translates to:
+  /// **'open 24 hours'**
+  String get demoLabAroundClock;
+
+  /// No description provided for @demoLabSameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'on the day of the test'**
+  String get demoLabSameDay;
+
+  /// No description provided for @demoLabOneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'in 1 day'**
+  String get demoLabOneDay;
+
+  /// No description provided for @demoLabOneToTwoDays.
+  ///
+  /// In en, this message translates to:
+  /// **'in 1–2 days'**
+  String get demoLabOneToTwoDays;
+
+  /// No description provided for @demoLabTwoDays.
+  ///
+  /// In en, this message translates to:
+  /// **'in 2 days'**
+  String get demoLabTwoDays;
+
+  /// No description provided for @demoLabResultTime.
+  ///
+  /// In en, this message translates to:
+  /// **'results {time}'**
+  String demoLabResultTime(String time);
+
+  /// No description provided for @demoLabPriceBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'tests {tests} ₽ + blood draw {draw} ₽'**
+  String demoLabPriceBreakdown(String tests, String draw);
+
+  /// No description provided for @demoLabDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km'**
+  String demoLabDistance(String distance);
+
+  /// No description provided for @demoLabTravelTime.
+  ///
+  /// In en, this message translates to:
+  /// **'~{minutes} min travel time'**
+  String demoLabTravelTime(int minutes);
+
+  /// No description provided for @demoOtherLabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Other labs nearby'**
+  String get demoOtherLabs;
+
+  /// No description provided for @demoLabOffersNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Labs, prices, opening hours and turnaround times are illustrative. Use the live directory to check details or book with the lab.'**
+  String get demoLabOffersNote;
+
   /// No description provided for @directorySoonest.
   ///
   /// In en, this message translates to:
@@ -6483,7 +6657,7 @@ abstract class AppLocalizations {
   /// No description provided for @directoryAppointment.
   ///
   /// In en, this message translates to:
-  /// **'Next appointment · {slot}'**
+  /// **'Next appointment: {slot}'**
   String directoryAppointment(String slot);
 
   /// No description provided for @directoryCheckWebsite.
@@ -6521,6 +6695,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Above reference'**
   String get homeAboveRange;
+
+  /// No description provided for @homeAllWithinReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Within reference limits'**
+  String get homeAllWithinReference;
+
+  /// No description provided for @homeWithinReference.
+  ///
+  /// In en, this message translates to:
+  /// **'within reference'**
+  String get homeWithinReference;
+
+  /// No description provided for @homeOutsideReference.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} outside reference limits'**
+  String homeOutsideReference(int count);
+
+  /// No description provided for @homeReferenceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'no reference'**
+  String get homeReferenceMissing;
+
+  /// No description provided for @homeHasResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results available'**
+  String get homeHasResults;
 
   /// No description provided for @homeBelowRange.
   ///
@@ -6618,6 +6822,30 @@ abstract class AppLocalizations {
   /// **'Close date filters'**
   String get historyFilterClose;
 
+  /// No description provided for @historyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get historyFilters;
+
+  /// No description provided for @historyFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History filters'**
+  String get historyFilterTitle;
+
+  /// No description provided for @historyFilterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get historyFilterApply;
+
+  /// No description provided for @historyBetweenVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Events between visits'**
+  String get historyBetweenVisits;
+
   /// No description provided for @supportMeasurement.
   ///
   /// In en, this message translates to:
@@ -6695,6 +6923,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send link'**
   String get shareSendLink;
+
+  /// No description provided for @shareSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get shareSend;
+
+  /// No description provided for @sharePageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get sharePageTitle;
 
   /// No description provided for @shareOpenExample.
   ///

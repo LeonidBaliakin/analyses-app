@@ -380,8 +380,8 @@ class SummaryHomeState extends State<SummaryHome> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _HomeIcon(Icons.query_stats),
-                        const SizedBox(height: 12),
+                        _HomeIcon(Icons.show_chart),
+                        const SizedBox(height: 8),
                         Text(
                           l.homeFirstAnalysis,
                           style: Theme.of(context).textTheme.headlineSmall
@@ -392,7 +392,7 @@ class SummaryHomeState extends State<SummaryHome> {
                           l.homeFirstAnalysisHint,
                           style: TextStyle(color: p.secondary),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
                         Wrap(
                           spacing: 8,
                           children: [
@@ -438,7 +438,7 @@ class SummaryHomeState extends State<SummaryHome> {
               ),
               (
                 'home-diary',
-                Icons.monitor_heart_outlined,
+                Icons.calendar_month_outlined,
                 l.measurementDiary,
                 l.diaryTileSubtitle,
                 widget.onDiary,
@@ -760,6 +760,15 @@ class SummaryHomeState extends State<SummaryHome> {
         )
         .toList();
     final abnormal = statuses.where((status) => status != 'ok').length;
+    final status = item.fromExample
+        ? abnormal > 0
+              ? l.homeOutsideReference(abnormal)
+              : statuses.length == item.metrics.length
+              ? l.homeAllWithinReference
+              : l.homeHasResults
+        : abnormal == 0
+        ? l.allNormal
+        : l.abnormalCount(abnormal);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -767,9 +776,9 @@ class SummaryHomeState extends State<SummaryHome> {
           [l.resultCount(item.metrics.length), ?item.updatedDate].join(' · '),
           style: TextStyle(color: p.secondary, fontSize: 11),
         ),
-        if (statuses.isNotEmpty)
+        if (item.fromExample || statuses.isNotEmpty)
           Text(
-            abnormal == 0 ? l.allNormal : l.abnormalCount(abnormal),
+            status,
             style: TextStyle(
               color: abnormal == 0 ? p.green : p.red,
               fontSize: 11,
@@ -802,75 +811,84 @@ class SummaryHomeState extends State<SummaryHome> {
       HomeWidgetKind.diary => widget.onDiary,
       _ => () => widget.onOpenWidget(item),
     };
+    final pinnedExample =
+        item.fromExample && item.kind == HomeWidgetKind.metric;
+    final flushHeading = item.fromExample && headerColor != null;
+    final header = Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: flushHeading ? null : BorderRadius.circular(8),
+        child: Ink(
+          key: headerColor == null ? null : ValueKey('home-heading-${item.id}'),
+          decoration: headerColor == null
+              ? null
+              : BoxDecoration(
+                  color: headerColor,
+                  borderRadius: flushHeading ? null : BorderRadius.circular(8),
+                ),
+          padding: EdgeInsets.symmetric(
+            vertical: pinnedExample ? 2 : (headerColor == null ? 5 : 8),
+            horizontal: flushHeading ? 12 : (headerColor == null ? 0 : 8),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: flushHeading ? 42 : 0),
+            child: Row(
+              children: [
+                if (item.iconAsset case final asset?)
+                  SvgPicture.asset(
+                    asset,
+                    width: 30,
+                    height: 30,
+                    colorFilter: ColorFilter.mode(
+                      headerInk ?? p.accent,
+                      BlendMode.srcIn,
+                    ),
+                  )
+                else if (!pinnedExample)
+                  Icon(item.icon, color: headerInk ?? p.accent, size: 19),
+                if (!pinnedExample) const SizedBox(width: 7),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: headerInk,
+                        ),
+                      ),
+                      if (item.kind == HomeWidgetKind.system &&
+                          (!item.fromExample || expanded) &&
+                          item.description.isNotEmpty)
+                        Text(
+                          item.description,
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: headerInk ?? p.secondary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
     return PaperCard(
-      padding: const EdgeInsets.all(10),
+      header: flushHeading ? header : null,
+      padding: flushHeading
+          ? const EdgeInsets.fromLTRB(10, 6, 10, 8)
+          : const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            button: true,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(8),
-              child: Ink(
-                key: headerColor == null
-                    ? null
-                    : ValueKey('home-heading-${item.id}'),
-                decoration: headerColor == null
-                    ? null
-                    : BoxDecoration(
-                        color: headerColor,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                padding: EdgeInsets.symmetric(
-                  vertical: headerColor == null ? 5 : 8,
-                  horizontal: headerColor == null ? 0 : 8,
-                ),
-                child: Row(
-                  children: [
-                    if (item.iconAsset case final asset?)
-                      SvgPicture.asset(
-                        asset,
-                        width: 30,
-                        height: 30,
-                        colorFilter: ColorFilter.mode(
-                          headerInk ?? p.accent,
-                          BlendMode.srcIn,
-                        ),
-                      )
-                    else
-                      Icon(item.icon, color: headerInk ?? p.accent, size: 19),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.title,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: headerInk,
-                            ),
-                          ),
-                          if (item.kind == HomeWidgetKind.system &&
-                              item.description.isNotEmpty)
-                            Text(
-                              item.description,
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: headerInk ?? p.secondary,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          if (!flushHeading) header,
           if (item.kind == HomeWidgetKind.system && highlight != null) ...[
-            if (headerColor != null) const SizedBox(height: 6),
+            if (headerColor != null && !flushHeading) const SizedBox(height: 6),
             HomePreviewView(metric: highlight, format: format),
             if (!expanded)
               Padding(
@@ -923,6 +941,15 @@ class SummaryHomeState extends State<SummaryHome> {
                 IconButton(
                   tooltip: expanded ? l.homeCollapse : l.homeExpand,
                   onPressed: () => _toggleExpanded(item.id),
+                  style: flushHeading
+                      ? IconButton.styleFrom(
+                          minimumSize: const Size.square(38),
+                          side: BorderSide(color: p.line),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                        )
+                      : null,
                   icon: Icon(
                     expanded ? Icons.close_fullscreen : Icons.open_in_full,
                     size: 17,
@@ -943,28 +970,51 @@ class SummaryHomeState extends State<SummaryHome> {
           ] else if (item.kind == HomeWidgetKind.system)
             Text(l.noData)
           else if (item.kind == HomeWidgetKind.metric) ...[
-            if (item.points.lastOrNull case final latest?)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  [
-                    latest.raw,
-                    item.unit,
-                  ].where((part) => part.isNotEmpty).join(' '),
+            if (item.points.lastOrNull case final latest?) ...[
+              if (item.fromExample)
+                Text(
+                  switch (latest.status) {
+                    'ok' => l.homeWithinReference,
+                    'high' => l.homeAboveRange,
+                    'low' => l.homeBelowRange,
+                    _ => l.homeReferenceMissing,
+                  },
                   style: TextStyle(
-                    fontSize: 20,
+                    color: item.pointColor(p, latest.status),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              Padding(
+                padding: EdgeInsets.only(top: item.fromExample ? 1 : 4),
+                child: Text.rich(
+                  TextSpan(
+                    text: item.displayValue(latest, l.localeName),
+                    children: [
+                      if (item.unit.isNotEmpty)
+                        TextSpan(
+                          text: ' ${item.unit}',
+                          style: item.fromExample
+                              ? TextStyle(fontSize: 10, color: p.secondary)
+                              : null,
+                        ),
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: item.fromExample ? 24 : 20,
                     fontWeight: FontWeight.w800,
-                    color: homePointColor(p, latest.status),
+                    color: item.pointColor(p, latest.status),
                   ),
                 ),
               ),
-            if (item.points.lastOrNull case final latest?)
-              Text(switch (latest.status) {
-                'ok' => l.inRange,
-                'high' => l.homeAboveRange,
-                'low' => l.homeBelowRange,
-                _ => item.points.length <= 1 ? latest.date : '',
-              }, style: TextStyle(color: p.secondary, fontSize: 11)),
+              if (!item.fromExample)
+                Text(switch (latest.status) {
+                  'ok' => l.inRange,
+                  'high' => l.homeAboveRange,
+                  'low' => l.homeBelowRange,
+                  _ => item.points.length <= 1 ? latest.date : '',
+                }, style: TextStyle(color: p.secondary, fontSize: 11)),
+            ],
             HomeReferenceComparison(metric: item),
           ] else if (item.kind == HomeWidgetKind.diary) ...[
             if (widget.diarySeries.isEmpty) Text(l.diaryEmpty),

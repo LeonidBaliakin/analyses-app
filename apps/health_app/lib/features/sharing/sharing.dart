@@ -129,15 +129,25 @@ class _SharingPageState extends State<SharingPage> {
                         final text = Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            TextButton(
+                              key: const Key('sharing-open-example'),
+                              onPressed: () => _openExample(context, link),
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                minimumSize: const Size(0, 40),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text(
+                                l.shareOpenExample,
+                                style: const TextStyle(
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
                             Wrap(
                               spacing: 8,
                               runSpacing: 4,
                               children: [
-                                OutlinedButton(
-                                  key: const Key('sharing-open-example'),
-                                  onPressed: () => _openExample(context, link),
-                                  child: Text(l.shareOpenExample),
-                                ),
                                 Builder(
                                   builder: (buttonContext) => FilledButton.icon(
                                     onPressed: () async {
@@ -173,7 +183,10 @@ class _SharingPageState extends State<SharingPage> {
                                       Icons.send_outlined,
                                       size: 16,
                                     ),
-                                    label: Text(l.shareSendLink),
+                                    label: Text(
+                                      l.shareSend,
+                                      semanticsLabel: l.shareSendLink,
+                                    ),
                                   ),
                                 ),
                                 OutlinedButton(

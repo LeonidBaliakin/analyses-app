@@ -1,12 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:provider_directory/provider_directory.dart';
 
+import '../../../platform/device_access.dart';
+import 'demo_appointments.dart';
+
 final class DirectoryViewModel extends ChangeNotifier {
   DirectoryViewModel({
     required this._catalog,
     this._openUrl,
     this.loadCachedCatalog,
     this.refreshCatalog,
+    this._exampleLocationRepository,
+    this._sampleDoctorSpecialties = false,
     Map<String, List<String>> initialSelections = const {},
     this._saveSelection,
   }) {
@@ -16,6 +21,14 @@ final class DirectoryViewModel extends ChangeNotifier {
   ProviderCatalog get catalog => _catalog;
   final Future<bool> Function(Uri)? _openUrl;
   final Future<ProviderCatalog?> Function()? loadCachedCatalog, refreshCatalog;
+  final LocationRepository? _exampleLocationRepository;
+  final bool _sampleDoctorSpecialties;
+  List<DirectoryTestOption> get _specialtyOptions => _sampleDoctorSpecialties
+      ? demoAppointmentSpecialties
+      : catalog.specialtyOptions(city);
+  String? _exampleAddress;
+  bool _savingExampleAddress = false;
+  String? get exampleAddress => _exampleAddress;
   bool isRefreshing = false, refreshFailed = false;
   Future<bool> Function(String key, Iterable<String> ids)? _saveSelection;
   final Map<String, List<String>> _rememberedSelections = {};
@@ -23,6 +36,35 @@ final class DirectoryViewModel extends ChangeNotifier {
   int _selectionGeneration = 0;
   bool selectionSaveFailed = false;
   Future<void> get selectionsSettled => _selectionPending;
+
+  Future<void> restoreExampleAddress() async {
+    try {
+      final location = await _exampleLocationRepository?.read();
+      if (_disposed || _exampleAddress != null || location == null) return;
+      _exampleAddress = location.address;
+      notifyListeners();
+    } on Exception {
+      // The example can still open with its bundled address.
+    }
+  }
+
+  Future<bool> setExampleAddress(String value) async {
+    final address = value.trim();
+    if (_disposed || _savingExampleAddress || address.isEmpty) return false;
+    if (address == _exampleAddress) return true;
+    _savingExampleAddress = true;
+    try {
+      await _exampleLocationRepository?.write(DeviceLocation(address: address));
+    } on Exception {
+      return false;
+    } finally {
+      _savingExampleAddress = false;
+    }
+    if (_disposed) return false;
+    _exampleAddress = address;
+    notifyListeners();
+    return true;
+  }
 
   static String testsSelectionKey(DirectoryCity city) =>
       'directory.tests.${city.name}';
@@ -68,7 +110,7 @@ final class DirectoryViewModel extends ChangeNotifier {
 
   void _validateSelection() {
     final tests = catalog.testOptions(city).map((o) => o.id).toSet();
-    final specialties = catalog.specialtyOptions(city).map((o) => o.id).toSet();
+    final specialties = _specialtyOptions.map((o) => o.id).toSet();
     _testIds.removeWhere((id) => !tests.contains(id));
     _specialtyIds.removeWhere((id) => !specialties.contains(id));
     specialtyId = _specialtyIds.length == 1 ? _specialtyIds.single : null;
@@ -228,13 +270,13 @@ final class DirectoryViewModel extends ChangeNotifier {
   }
 
   List<DirectoryTestOption> availableSpecialties(String language) =>
-      (catalog.specialtyOptions(city).toList()..sort(
+      (_specialtyOptions.toList()..sort(
         (a, b) => a.label
             .inLanguage(language)
             .compareTo(b.label.inLanguage(language)),
       ));
   void selectSpecialty(String? id) {
-    if (id != null && !catalog.specialtyOptions(city).any((o) => o.id == id)) {
+    if (id != null && !_specialtyOptions.any((o) => o.id == id)) {
       return;
     }
     specialtyId = id;
@@ -246,7 +288,7 @@ final class DirectoryViewModel extends ChangeNotifier {
   }
 
   void addRequestedSpecialties(Set<String> ids, String fallbackQuery) {
-    final valid = catalog.specialtyOptions(city).map((s) => s.id).toSet();
+    final valid = _specialtyOptions.map((s) => s.id).toSet();
     final accepted = ids.intersection(valid);
     _specialtyIds.addAll(accepted);
     specialtyId = _specialtyIds.length == 1 ? _specialtyIds.single : null;
@@ -256,7 +298,7 @@ final class DirectoryViewModel extends ChangeNotifier {
   }
 
   void toggleSpecialty(String id) {
-    if (!catalog.specialtyOptions(city).any((o) => o.id == id)) return;
+    if (!_specialtyOptions.any((o) => o.id == id)) return;
     if (!_specialtyIds.remove(id)) _specialtyIds.add(id);
     specialtyId = _specialtyIds.length == 1 ? _specialtyIds.single : null;
     _persistSelection();

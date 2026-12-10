@@ -89,9 +89,9 @@ class AppShell extends StatelessWidget {
       l.homeTitle,
       l.analysisHistory,
       l.labsNav,
-      l.doctorsNav,
+      l.nearbyDoctors,
       l.profile,
-      l.sharingAccess,
+      l.sharePageTitle,
       l.settings,
     ][current];
     return LayoutBuilder(
@@ -206,6 +206,54 @@ class AppShell extends StatelessWidget {
                                   current != 3 &&
                                   current != 5) {
                             return const SizedBox.shrink();
+                          }
+                          if (current == 1 || current == 3) {
+                            return LayoutBuilder(
+                              builder: (context, constraints) => SizedBox(
+                                width: constraints.maxWidth < 1180
+                                    ? constraints.maxWidth
+                                    : 1180,
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: constraints.maxWidth < 760
+                                        ? 12
+                                        : 16,
+                                  ),
+                                  child: Wrap(
+                                    key: const Key('compact-example-notice'),
+                                    spacing: 9,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      Text(
+                                        l.demoTitle,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: p.secondary,
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: onToggleExample,
+                                        style: TextButton.styleFrom(
+                                          minimumSize: const Size(0, 30),
+                                          padding: EdgeInsets.zero,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        child: Text(
+                                          l.homeOwnData,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            decoration:
+                                                TextDecoration.underline,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
                           }
                           return Padding(
                             padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -370,15 +418,13 @@ class AppShell extends StatelessWidget {
                                               const SizedBox(height: 5),
                                               Flexible(
                                                 child: ExcludeSemantics(
-                                                  child: Text(
+                                                  child: _NavigationCaption(
                                                     l.addAnalysis.replaceFirst(
                                                       ' ',
                                                       '\n',
                                                     ),
-                                                    textAlign: TextAlign.center,
                                                     maxLines: 2,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
+                                                    fit: scale > 1.4,
                                                     style: const TextStyle(
                                                       color: Color(0xFFE8590C),
                                                       fontSize: 9.5,
@@ -486,11 +532,10 @@ class _NavButton extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Flexible(
-                        child: Text(
-                          label,
-                          textAlign: TextAlign.center,
-                          maxLines: rail ? 2 : 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: _NavigationCaption(
+                          scale > 1.4 ? label.replaceFirst(' ', '\n') : label,
+                          maxLines: rail || scale > 1.4 ? 2 : 1,
+                          fit: scale > 1.4,
                           style: TextStyle(
                             fontSize: rail ? 10.5 : 10,
                             fontWeight: FontWeight.w800,
@@ -508,5 +553,31 @@ class _NavButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _NavigationCaption extends StatelessWidget {
+  const _NavigationCaption(
+    this.label, {
+    required this.maxLines,
+    required this.fit,
+    required this.style,
+  });
+
+  final String label;
+  final int maxLines;
+  final bool fit;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(
+      label,
+      textAlign: TextAlign.center,
+      maxLines: maxLines,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+    return fit ? FittedBox(fit: BoxFit.scaleDown, child: text) : text;
   }
 }

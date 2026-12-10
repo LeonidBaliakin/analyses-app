@@ -554,7 +554,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get addFilesHint => 'Выберите файл из памяти устройства';
 
   @override
-  String get addGalleryHint => 'Например, скриншот из приложения лаборатории';
+  String get addGalleryHint => 'Фото или скриншот';
 
   @override
   String get addMailTitle => 'Переслать письмо лаборатории';
@@ -697,7 +697,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Что-то не работает или есть идея? Напишите нам, ответим на почту.';
 
   @override
-  String get supportSubject => 'Тема обращения';
+  String get supportSubject => 'Тема';
 
   @override
   String get supportMessage => 'Сообщение';
@@ -1776,6 +1776,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get directoryDoctorSearch => 'Врач, специальность или клиника';
 
   @override
+  String get demoDoctorSearch => 'Специальность или фамилия';
+
+  @override
   String get directoryLabSearch => 'Анализ, учреждение или адрес';
 
   @override
@@ -2030,7 +2033,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get uploadReviewHint =>
-      'Перед сохранением сверьте значения с исходным бланком.';
+      'Перед сохранением можно сверить значения с бланком.';
 
   @override
   String get supportRecognition => 'Не распознался анализ';
@@ -3494,8 +3497,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeEmailImport => 'Отправить по почте';
 
   @override
-  String get homeEmailImportHint =>
-      'Перешлите письмо из лаборатории на демонстрационный адрес';
+  String get homeEmailImportHint => 'Перешлите письмо из лаборатории';
 
   @override
   String get profilePartiallyFilled => 'Частично';
@@ -3548,17 +3550,117 @@ class AppLocalizationsRu extends AppLocalizations {
   String get directoryOtherDoctors => 'Другие специалисты рядом';
 
   @override
+  String get directoryAllDoctorsNearby => 'Все специалисты рядом';
+
+  @override
+  String directoryDoctorResults(int count) {
+    return 'Специалисты рядом: $count';
+  }
+
+  @override
+  String get directoryExampleDoctorNote =>
+      'Демо: специалисты и цены условные. Запись проходит на сайте клиники.';
+
+  @override
+  String get exampleContactsSignedIn =>
+      'Демо-вход выполнен. Данные хранятся на этом устройстве.';
+
+  @override
+  String get exampleContactsSaveError =>
+      'Не удалось сохранить контакты примера.';
+
+  @override
+  String get exampleNotificationsLocal => 'В демо уведомления не отправляются.';
+
+  @override
+  String get directoryInitialAppointment => 'первичный приём';
+
+  @override
+  String get directoryResearchReference => 'Справка об исследованиях →';
+
+  @override
   String get directoryBalanced => 'Оптимально';
 
   @override
   String get directoryCheapest => 'Дешевле всего';
 
   @override
+  String get demoLabDefaultAddress => 'Санкт-Петербург, ул. Марата';
+
+  @override
+  String get demoLabLocationTitle => 'Где вы находитесь?';
+
+  @override
+  String get demoLabLocationNote =>
+      'Этот адрес используется в примере. Расстояния и время в пути условные.';
+
+  @override
+  String get demoLabAddressField => 'Город, улица';
+
+  @override
+  String get demoLabSearch => 'Найти анализ, например ферритин';
+
+  @override
+  String get demoLabUseSamplePosition => 'Использовать демо-геопозицию';
+
+  @override
+  String get demoLabSamplePosition => 'Санкт-Петербург, демо-геопозиция';
+
+  @override
+  String get demoLabApplyAddress => 'Готово';
+
+  @override
+  String get demoLabAddressSaveFailed =>
+      'Не удалось сохранить адрес примера. Повторите попытку.';
+
+  @override
+  String get demoLabAroundClock => 'круглосуточно';
+
+  @override
+  String get demoLabSameDay => 'в день сдачи';
+
+  @override
+  String get demoLabOneDay => '1 день';
+
+  @override
+  String get demoLabOneToTwoDays => '1–2 дня';
+
+  @override
+  String get demoLabTwoDays => '2 дня';
+
+  @override
+  String demoLabResultTime(String time) {
+    return 'результат $time';
+  }
+
+  @override
+  String demoLabPriceBreakdown(String tests, String draw) {
+    return 'анализы $tests ₽ + взятие крови $draw ₽';
+  }
+
+  @override
+  String demoLabDistance(String distance) {
+    return '$distance км';
+  }
+
+  @override
+  String demoLabTravelTime(int minutes) {
+    return '~$minutes мин в пути';
+  }
+
+  @override
+  String get demoOtherLabs => 'Другие лаборатории рядом';
+
+  @override
+  String get demoLabOffersNote =>
+      'В примере лаборатории, цены, часы работы и сроки условные. В рабочем каталоге сведения и запись можно уточнить у лаборатории.';
+
+  @override
   String get directorySoonest => 'Быстрее всего';
 
   @override
   String directoryAppointment(String slot) {
-    return 'Ближайшая запись · $slot';
+    return 'Ближайшая запись: $slot';
   }
 
   @override
@@ -3580,6 +3682,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeAboveRange => 'Выше референса';
+
+  @override
+  String get homeAllWithinReference => 'В пределах референса';
+
+  @override
+  String get homeWithinReference => 'в референсе';
+
+  @override
+  String homeOutsideReference(int count) {
+    return '$count вне референса';
+  }
+
+  @override
+  String get homeReferenceMissing => 'нет референса';
+
+  @override
+  String get homeHasResults => 'Есть результаты';
 
   @override
   String get homeBelowRange => 'Ниже референса';
@@ -3638,6 +3757,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyFilterClose => 'Закрыть фильтры по датам';
 
   @override
+  String get historyFilters => 'Фильтры';
+
+  @override
+  String get historyFilterTitle => 'Фильтры истории';
+
+  @override
+  String get historyFilterApply => 'Применить';
+
+  @override
+  String get historyBetweenVisits => 'События между сдачами';
+
+  @override
   String get supportMeasurement => 'Новый тип измерения';
 
   @override
@@ -3680,6 +3811,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareSendLink => 'Отправить ссылку';
+
+  @override
+  String get shareSend => 'Отправить';
+
+  @override
+  String get sharePageTitle => 'Поделиться';
 
   @override
   String get shareOpenExample => 'Открыть пример отчёта';

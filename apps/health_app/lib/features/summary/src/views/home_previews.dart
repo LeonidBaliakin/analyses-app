@@ -46,7 +46,8 @@ class HomePreviewView extends StatelessWidget {
           Text(
             [
               metric.title,
-              if (chart && metric.unit.isNotEmpty) metric.unit,
+              if ((chart || metric.fromExample) && metric.unit.isNotEmpty)
+                metric.unit,
             ].join(' · '),
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
           ),
@@ -55,14 +56,17 @@ class HomePreviewView extends StatelessWidget {
         else if (chart) ...[
           Semantics(
             label: preview
-                .map((point) => '${point.date}: ${point.raw} ${metric.unit}')
+                .map(
+                  (point) =>
+                      '${point.date}: ${metric.displayValue(point, l.localeName)} ${metric.unit}',
+                )
                 .join('. '),
             child: ExcludeSemantics(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
-                    height: fullTrend ? 106 : 54,
+                    height: fullTrend ? (metric.fromExample ? 99 : 106) : 54,
                     child: CustomPaint(
                       painter: _Sparkline(
                         preview,
@@ -70,6 +74,7 @@ class HomePreviewView extends StatelessWidget {
                         metric.low,
                         metric.high,
                         pointLabels: true,
+                        exampleLocale: metric.fromExample ? l.localeName : null,
                         textDirection: Directionality.of(context),
                       ),
                     ),
@@ -115,6 +120,7 @@ class HomePreviewView extends StatelessWidget {
 
   Widget _reading(BuildContext context, HomePoint point) {
     final p = OrangePalette.of(context);
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: 3,
@@ -123,15 +129,18 @@ class HomePreviewView extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            [point.raw, metric.unit].where((part) => part.isNotEmpty).join(' '),
+            [
+              metric.displayValue(point, l.localeName),
+              if (!metric.fromExample || !showTitle) metric.unit,
+            ].where((part) => part.isNotEmpty).join(' '),
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: homePointColor(p, point.status),
+              color: metric.pointColor(p, point.status),
               fontWeight: FontWeight.w800,
             ),
           ),
           Text(
-            point.date,
+            metric.fromExample ? _shortDate(point.date) : point.date,
             textAlign: TextAlign.center,
             style: TextStyle(color: p.secondary, fontSize: 10),
           ),
@@ -258,16 +267,22 @@ class _Sparkline extends CustomPainter {
     this.high, {
     this.secondary = const [],
     this.pointLabels = false,
+    this.exampleLocale,
     this.textDirection = TextDirection.ltr,
   });
   final List<HomePoint> points, secondary;
   final OrangePalette palette;
   final double? low, high;
   final bool pointLabels;
+  final String? exampleLocale;
   final TextDirection textDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (exampleLocale case final locale?) {
+      _paintExample(canvas, size, locale);
+      return;
+    }
     final limits = [
       low,
       high,
@@ -350,6 +365,140 @@ class _Sparkline extends CustomPainter {
     if (secondary.isNotEmpty) draw(secondary, (_) => palette.blue);
   }
 
+  void _paintExample(Canvas canvas, Size size, String locale) {
+    if (size.width < 60) return;
+    final values = [for (final point in points) point.value!];
+    var lower = values.reduce(math.min);
+    var upper = values.reduce(math.max);
+    final span = math.max(upper - lower, math.max(upper.abs() * .035, .01));
+    final limits = [?low, ?high];
+    for (final limit in limits) {
+      if (limit >= lower - span * .7 && limit <= upper + span * .7) {
+        lower = math.min(lower, limit);
+        upper = math.max(upper, limit);
+      }
+    }
+    lower -= span * .12;
+    upper += span * .12;
+    final left = limits.isEmpty ? 17.0 : 28.0;
+    final right = size.width - 17;
+    final baseline = size.height - 2;
+    double y(double value) =>
+        baseline - 2 - (value - lower) / (upper - lower) * (baseline - 19);
+    String number(String value) =>
+        locale == 'ru' ? value.replaceFirst('.', ',') : value;
+    final positions = [
+      for (final (i, value) in values.indexed)
+        Offset(left + i * (right - left) / (values.length - 1), y(value)),
+    ];
+    final axis = Paint()..color = palette.line;
+    canvas.drawLine(
+      Offset(left - 2, baseline),
+      Offset(right + 2, baseline),
+      axis,
+    );
+    for (final limit in limits.where(
+      (value) => value >= lower && value <= upper,
+    )) {
+      final position = y(limit);
+      final rule = Paint()..color = palette.muted.withValues(alpha: .65);
+      for (double x = left - 2; x < right + 2; x += 6) {
+        canvas.drawLine(
+          Offset(x, position),
+          Offset(math.min(x + 3, right + 2), position),
+          rule,
+        );
+      }
+      final raw = limit.toString().replaceFirst(RegExp(r'\.0$'), '');
+      final label = TextPainter(
+        text: TextSpan(
+          text: number(raw),
+          style: TextStyle(color: palette.secondary, fontSize: 8),
+        ),
+        textDirection: textDirection,
+        maxLines: 1,
+        ellipsis: '…',
+      )..layout(maxWidth: left - 4);
+      label.paint(
+        canvas,
+        Offset(left - 4 - label.width, position - label.height / 2),
+      );
+      label.dispose();
+    }
+    final slopes = [
+      for (var i = 1; i < positions.length; i++)
+        positions[i].dy - positions[i - 1].dy,
+    ];
+    final tangents = [
+      slopes.first,
+      for (var i = 1; i < slopes.length; i++)
+        slopes[i - 1] * slopes[i] > 0
+            ? 2 * slopes[i - 1] * slopes[i] / (slopes[i - 1] + slopes[i])
+            : 0.0,
+      slopes.last,
+    ];
+    for (var i = 1; i < positions.length; i++) {
+      final from = positions[i - 1], to = positions[i];
+      final dx = (to.dx - from.dx) / 3;
+      final fromColor = exampleHomePointColor(palette, points[i - 1].status);
+      final toColor = exampleHomePointColor(palette, points[i].status);
+      final line = Paint()
+        ..color = fromColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.75
+        ..strokeCap = StrokeCap.round;
+      if (fromColor != toColor) {
+        line.shader = LinearGradient(colors: [fromColor, toColor])
+            .createShader(Rect.fromLTRB(from.dx, 0, to.dx, size.height));
+      }
+      canvas.drawPath(
+        Path()
+          ..moveTo(from.dx, from.dy)
+          ..cubicTo(
+            from.dx + dx,
+            from.dy + tangents[i - 1] / 3,
+            to.dx - dx,
+            to.dy - tangents[i] / 3,
+            to.dx,
+            to.dy,
+          ),
+        line,
+      );
+    }
+    for (final (i, point) in positions.indexed) {
+      final color = exampleHomePointColor(palette, points[i].status);
+      canvas.drawCircle(point, 3.35, Paint()..color = color);
+      if (i != positions.length - 1) {
+        canvas.drawCircle(point, 2, Paint()..color = palette.card);
+      }
+      if (positions.length > 5 &&
+          i != 0 &&
+          i != positions.length ~/ 2 &&
+          i != positions.length - 1) {
+        continue;
+      }
+      final label = TextPainter(
+        text: TextSpan(
+          text: number(points[i].raw),
+          style: TextStyle(
+            color: color,
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        textDirection: textDirection,
+        maxLines: 1,
+        ellipsis: '…',
+      )..layout(maxWidth: size.width / math.min(positions.length, 5));
+      final x = (point.dx - label.width / 2).clamp(
+        0.0,
+        size.width - label.width,
+      );
+      label.paint(canvas, Offset(x, math.max(0, point.dy - label.height - 4)));
+      label.dispose();
+    }
+  }
+
   @override
   bool shouldRepaint(_Sparkline old) =>
       old.points != points ||
@@ -358,6 +507,7 @@ class _Sparkline extends CustomPainter {
       old.low != low ||
       old.high != high ||
       old.pointLabels != pointLabels ||
+      old.exampleLocale != exampleLocale ||
       old.textDirection != textDirection;
 }
 
@@ -421,14 +571,23 @@ class HomeReferenceComparison extends StatelessWidget {
     final anchors = [...bounds, ...points.map((point) => point.value!)];
     final min = anchors.reduce(math.min);
     final max = anchors.reduce(math.max);
-    final padding = math.max((max - min) * .16, math.max(max.abs() * .01, .01));
+    final padding = metric.fromExample
+        ? (max == min ? math.max(max.abs() * .1, .1) : max - min) * .16
+        : math.max((max - min) * .16, math.max(max.abs() * .01, .01));
     double position(double value) =>
         (value - min + padding) / (max - min + 2 * padding);
+    String boundLabel(double value) {
+      if (!metric.fromExample) return value.toString();
+      final raw = value.toString().replaceFirst(RegExp(r'\.0$'), '');
+      return l.localeName == 'ru' ? raw.replaceFirst('.', ',') : raw;
+    }
+
+    final reference = bounds.map(boundLabel).join(' – ');
     return Semantics(
       label: [
         for (final point in points)
-          '${point.date}: ${point.raw} ${metric.unit}',
-        if (bounds.isNotEmpty) '${l.labReference}: ${bounds.join(' – ')}',
+          '${point.date}: ${metric.displayValue(point, l.localeName)} ${metric.unit}',
+        if (bounds.isNotEmpty) '${l.labReference}: $reference',
       ].join('. '),
       child: ExcludeSemantics(
         child: Padding(
@@ -436,6 +595,15 @@ class HomeReferenceComparison extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final width = constraints.maxWidth;
+              if (metric.fromExample) {
+                return _exampleScale(
+                  context,
+                  points: points,
+                  bounds: bounds,
+                  position: position,
+                  boundLabel: boundLabel,
+                );
+              }
               return Column(
                 children: [
                   SizedBox(
@@ -481,7 +649,7 @@ class HomeReferenceComparison extends StatelessWidget {
                               Icons.circle,
                               size: 8,
                               color: i == points.length - 1
-                                  ? homePointColor(p, point.status)
+                                  ? metric.pointColor(p, point.status)
                                   : p.accent,
                             ),
                           ),
@@ -491,19 +659,24 @@ class HomeReferenceComparison extends StatelessWidget {
                   if (points.length > 1)
                     Row(
                       children: [
-                        Expanded(child: _value(points.first, p.secondary)),
+                        Expanded(
+                          child: _value(
+                            metric.displayValue(points.first, l.localeName),
+                            p.secondary,
+                          ),
+                        ),
                         Icon(Icons.arrow_forward, size: 10, color: p.muted),
                         Expanded(
                           child: _value(
-                            points.last,
-                            homePointColor(p, latest.status),
+                            metric.displayValue(points.last, l.localeName),
+                            metric.pointColor(p, latest.status),
                           ),
                         ),
                       ],
                     ),
                   if (bounds.isNotEmpty)
                     Text(
-                      bounds.join(' – '),
+                      reference,
                       style: TextStyle(color: p.secondary, fontSize: 10),
                     ),
                 ],
@@ -515,8 +688,130 @@ class HomeReferenceComparison extends StatelessWidget {
     );
   }
 
-  Widget _value(HomePoint point, Color color) => Text(
-    point.raw,
+  Widget _exampleScale(
+    BuildContext context, {
+    required List<HomePoint> points,
+    required List<double> bounds,
+    required double Function(double) position,
+    required String Function(double) boundLabel,
+  }) {
+    final p = OrangePalette.of(context);
+    final locale = AppLocalizations.of(context).localeName;
+    final latest = points.last;
+    final previous = points.length > 1 ? points.first : null;
+    final near =
+        previous != null &&
+        (position(latest.value!) - position(previous.value!)).abs() < .12;
+    final currentColor = metric.pointColor(p, latest.status);
+    final boundStyle = TextStyle(fontSize: 9, color: p.secondary);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final limitLabels = bounds.map(boundLabel).toList();
+
+    Widget at(double value, Widget child, {double y = 0}) =>
+        Align(alignment: Alignment(2 * position(value) - 1, y), child: child);
+
+    Widget reading(HomePoint point, Color color) => Text(
+      metric.displayValue(point, locale),
+      key: ValueKey('home-reference-reading-${point.date}'),
+      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: color),
+    );
+
+    Widget marker(HomePoint point, Color color, {required bool current}) => at(
+      point.value!,
+      Container(
+        key: ValueKey('home-reference-marker-${point.date}'),
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: current ? color : p.card,
+          border: Border.all(color: current ? p.card : color, width: 1.5),
+          boxShadow: [if (current) BoxShadow(color: color, spreadRadius: 1)],
+        ),
+      ),
+      y: near ? (current ? .8 : -.8) : 0,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 7),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final lower = metric.low == null ? 0.0 : position(metric.low!);
+          final upper = metric.high == null ? 1.0 : position(metric.high!);
+          Widget limit(int index) =>
+              at(bounds[index], Text(limitLabels[index], style: boundStyle));
+
+          final separateLimits =
+              bounds.length == 2 &&
+              (upper - lower) * width <
+                  textScaler.scale(9) *
+                      ((limitLabels[0].length + limitLabels[1].length) / 2 + 1);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (previous != null)
+                at(previous.value!, reading(previous, p.accent))
+              else
+                SizedBox(height: textScaler.scale(13)),
+              SizedBox(
+                height: 18,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 5,
+                      height: 8,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Color.lerp(p.line, p.accent, .26),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                    if (bounds.isNotEmpty)
+                      Positioned(
+                        left: width * lower,
+                        right: width * (1 - upper),
+                        top: 5,
+                        height: 8,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Color.lerp(p.greenSoft, p.green, .28)!,
+                                Color.lerp(p.greenSoft, p.green, .66)!,
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                    if (previous != null)
+                      marker(previous, p.accent, current: false),
+                    marker(latest, currentColor, current: true),
+                  ],
+                ),
+              ),
+              at(latest.value!, reading(latest, currentColor)),
+              if (separateLimits)
+                for (final (index, _) in bounds.indexed) limit(index)
+              else if (bounds.isNotEmpty)
+                Stack(
+                  children: [
+                    for (final (index, _) in bounds.indexed) limit(index),
+                  ],
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _value(String value, Color color) => Text(
+    value,
     textAlign: TextAlign.center,
     style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w700),
   );

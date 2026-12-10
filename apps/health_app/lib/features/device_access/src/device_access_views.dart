@@ -164,8 +164,13 @@ class _IssueMessage extends StatelessWidget {
 }
 
 class AttachmentSelectionStatus extends StatelessWidget {
-  const AttachmentSelectionStatus({required this.model, super.key});
+  const AttachmentSelectionStatus({
+    required this.model,
+    this.showSessionNotice = true,
+    super.key,
+  });
   final DeviceAccessViewModel model;
+  final bool showSessionNotice;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -200,10 +205,11 @@ class AttachmentSelectionStatus extends StatelessWidget {
                   icon: const Icon(Icons.close),
                 ),
               ),
-            Text(
-              l.attachmentSessionOnly,
-              style: TextStyle(color: p.secondary, fontSize: 12),
-            ),
+            if (showSessionNotice)
+              Text(
+                l.attachmentSessionOnly,
+                style: TextStyle(color: p.secondary, fontSize: 12),
+              ),
           ],
         ],
       );

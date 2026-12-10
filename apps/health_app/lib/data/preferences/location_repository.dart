@@ -5,13 +5,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../platform/device_access.dart';
 
 final class SharedPreferencesLocationRepository implements LocationRepository {
-  SharedPreferencesLocationRepository(this._preferences);
+  SharedPreferencesLocationRepository(this._preferences) : _key = storageKey;
+  SharedPreferencesLocationRepository.example(this._preferences)
+    : _key = 'analyses.example-location.v1';
   static const storageKey = 'analyses.last-location.v1';
   final SharedPreferencesAsync _preferences;
+  final String _key;
 
   @override
   Future<DeviceLocation?> read() async {
-    final raw = await _preferences.getString(storageKey);
+    final raw = await _preferences.getString(_key);
     if (raw == null) return null;
     final value = jsonDecode(raw);
     if (value is! Map<String, dynamic> ||
@@ -30,7 +33,7 @@ final class SharedPreferencesLocationRepository implements LocationRepository {
 
   @override
   Future<void> write(DeviceLocation location) => _preferences.setString(
-    storageKey,
+    _key,
     jsonEncode({'address': location.address, 'source': location.source.name}),
   );
 }

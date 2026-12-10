@@ -14,10 +14,12 @@ class ReferencePage extends StatelessWidget {
   const ReferencePage({
     required this.children,
     this.showDemoNotice = false,
+    this.topPadding = 14,
     super.key,
   });
   final List<Widget> children;
   final bool showDemoNotice;
+  final double topPadding;
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) => Align(
@@ -28,7 +30,7 @@ class ReferencePage extends StatelessWidget {
           key: PageStorageKey(runtimeType),
           padding: EdgeInsets.fromLTRB(
             c.maxWidth < 760 ? 12 : 16,
-            14,
+            topPadding,
             c.maxWidth < 760 ? 12 : 16,
             110,
           ),

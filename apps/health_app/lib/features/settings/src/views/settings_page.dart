@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../presentation/reference_widgets.dart';
+import '../../../account/account.dart' show DemoPhoneFormatter;
 import '../../../device_access/device_access.dart';
 import '../models/app_preferences.dart';
 import '../view_models/settings_view_model.dart';
@@ -65,14 +66,19 @@ class SettingsPage extends StatelessWidget {
                   initiallyExpanded: true,
                   children: [
                     if (exampleSignedIn case final signedIn?) ...[
-                      Text(
-                        signedIn ? l.demoLoginSignedIn : l.demoLoginExplanation,
-                      ),
+                      _ExampleContactFields(model: model),
+                      if (signedIn)
+                        Text(
+                          l.exampleContactsSignedIn,
+                          style: TextStyle(fontSize: 12, color: p.secondary),
+                        ),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: TextButton(
                           onPressed: onOpenAccount,
-                          child: Text(signedIn ? l.demoLogout : l.demoLogin),
+                          child: Text(
+                            signedIn ? l.demoLogout : l.signInRegister,
+                          ),
                         ),
                       ),
                     ] else if (onOpenAccount != null) ...[
@@ -157,23 +163,41 @@ class SettingsPage extends StatelessWidget {
                 QuietFold(
                   title: Text(l.notificationsAndPermissions),
                   children: [
-                    Text(
-                      l.notifications,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                    if (exampleSignedIn != null) ...[
+                      _ExampleNotificationChannels(model: model),
+                      const SizedBox(height: 6),
+                      Text(
+                        l.exampleNotificationsLocal,
+                        style: TextStyle(fontSize: 12, color: p.secondary),
                       ),
-                    ),
-                    Wrap(
-                      spacing: 7,
-                      children: [
-                        for (final channel in ['Telegram', 'VK', 'Email'])
-                          OutlinedButton(
-                            onPressed: () => showUnavailable(context, channel),
-                            child: Text(channel),
-                          ),
-                      ],
-                    ),
+                      const SizedBox(height: 10),
+                      Text(
+                        l.appPermissions,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ] else ...[
+                      Text(
+                        l.notifications,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Wrap(
+                        spacing: 7,
+                        children: [
+                          for (final channel in ['Telegram', 'VK', 'Email'])
+                            OutlinedButton(
+                              onPressed: () =>
+                                  showUnavailable(context, channel),
+                              child: Text(channel),
+                            ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     const DeviceAccessSettings(),
                   ],
@@ -288,6 +312,125 @@ class SettingsPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ExampleContactFields extends StatelessWidget {
+  const _ExampleContactFields({required this.model});
+
+  final SettingsViewModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final p = OrangePalette.of(context);
+    final contacts = model.exampleContacts;
+    final loadFailed = model.exampleContactsError == SettingsError.load;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (!loadFailed) ...[
+          TextFormField(
+            key: const Key('example-contact-name'),
+            initialValue: contacts.name,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(labelText: l.nameLabel, isDense: true),
+            onChanged: (value) => model.updateExampleContacts(name: value),
+          ),
+          const SizedBox(height: 10),
+          TextFormField(
+            key: const Key('example-contact-phone'),
+            initialValue: contacts.phone,
+            keyboardType: TextInputType.phone,
+            inputFormatters: const [DemoPhoneFormatter()],
+            decoration: InputDecoration(
+              labelText: l.phoneLabel,
+              hintText: '+7 (___) ___-__-__',
+              isDense: true,
+            ),
+            onChanged: (value) =>
+                model.updateExampleContacts(phone: value == '+7' ? '' : value),
+          ),
+          const SizedBox(height: 10),
+          TextFormField(
+            key: const Key('example-contact-email'),
+            initialValue: contacts.email,
+            keyboardType: TextInputType.emailAddress,
+            decoration: InputDecoration(labelText: l.emailLabel, isDense: true),
+            onChanged: (value) => model.updateExampleContacts(email: value),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (model.exampleContactsError != null) ...[
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              loadFailed ? l.preferencesLoadError : l.exampleContactsSaveError,
+              style: TextStyle(color: p.red),
+            ),
+          ),
+          TextButton(
+            onPressed: model.isBusy
+                ? null
+                : loadFailed
+                ? model.loadExampleContacts
+                : model.updateExampleContacts,
+            child: Text(l.retry),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ExampleNotificationChannels extends StatelessWidget {
+  const _ExampleNotificationChannels({required this.model});
+
+  final SettingsViewModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final p = OrangePalette.of(context);
+    const key = SettingsViewModel.exampleChannelSelection;
+    final selected = model.preferences.uiSelections[key] ?? const [];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 7,
+          runSpacing: 4,
+          children: [
+            for (final (id, label) in [
+              ('tg', 'Telegram'),
+              ('vk', 'VK'),
+              ('max', 'MAX'),
+              ('email', l.emailLabel),
+              ('push', 'Push'),
+            ])
+              FilterChip(
+                key: ValueKey('example-notification-$id'),
+                label: Text(label),
+                selected: selected.contains(id),
+                showCheckmark: false,
+                selectedColor: p.accentSoft,
+                side: BorderSide(
+                  color: selected.contains(id) ? p.accent : p.line,
+                ),
+                onSelected: (_) => model.toggleUiSelection(key, id),
+              ),
+          ],
+        ),
+        if (model.error == SettingsError.save)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l.preferencesSaveError,
+              style: TextStyle(color: OrangePalette.of(context).red),
+            ),
+          ),
+      ],
     );
   }
 }

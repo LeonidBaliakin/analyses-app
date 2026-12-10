@@ -178,7 +178,17 @@ class _SupportDraftFormState extends State<_SupportDraftForm> {
                       _status = null;
                     }),
             ),
-          ExcludeSemantics(child: Text(l.supportMessage)),
+          const SizedBox(height: 12),
+          ExcludeSemantics(
+            child: Text(
+              l.supportMessage,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: OrangePalette.of(context).secondary,
+              ),
+            ),
+          ),
           const SizedBox(height: 4),
           Semantics(
             label: l.supportMessage,

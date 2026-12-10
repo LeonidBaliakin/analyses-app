@@ -55,6 +55,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
       listenable: model,
       builder: (context, _) => ReferencePage(
         showDemoNotice: widget.showDemoNotice,
+        topPadding: 4,
         children: [
           VisitHistoryActions(
             onAdd: widget.onAdd,
@@ -104,151 +105,163 @@ class _DocumentsPageState extends State<DocumentsPage> {
                   ),
                 const SizedBox(height: 7),
                 LayoutBuilder(
-                  builder: (context, c) {
-                    final wide = MediaQuery.sizeOf(context).width > 760;
-                    Widget text(String v, {Color? color, bool bold = false}) =>
-                        Text(
-                          v,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: color ?? p.ink,
-                            fontWeight: bold
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
-                        );
-                    Widget pad(Widget child) => Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 3,
-                        vertical: 8,
-                      ),
-                      child: child,
-                    );
-                    return Table(
-                      columnWidths: {
-                        0: const FlexColumnWidth(1.2),
-                        1: const FlexColumnWidth(1.2),
-                        if (wide) 2: const FlexColumnWidth(1.1),
-                        wide ? 3 : 2: const FlexColumnWidth(1.2),
-                        wide ? 4 : 3: const FixedColumnWidth(34),
-                      },
-                      defaultVerticalAlignment:
-                          TableCellVerticalAlignment.middle,
-                      border: TableBorder(
-                        horizontalInside: BorderSide(color: p.line),
-                      ),
-                      children: [
-                        TableRow(
-                          children: [
-                            for (final title in [
-                              l.dateLabel,
-                              l.labShort,
-                              if (wide) l.fileLabel,
-                              l.statusLabel,
-                              '',
-                            ])
-                              pad(text(title, color: p.muted)),
-                          ],
-                        ),
-                        for (final i in model.visible)
-                          TableRow(
-                            children: [
-                              pad(
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    text(
-                                      widget.catalog.uploads[i][0].substring(
-                                        0,
-                                        8,
-                                      ),
-                                      bold: false,
-                                    ),
-                                    InkWell(
-                                      key: Key('visit-reason-$i'),
-                                      onTap: () => _reason(context, i),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 5,
-                                          vertical: 2,
-                                        ),
-                                        margin: const EdgeInsets.only(top: 4),
-                                        decoration: BoxDecoration(
-                                          color: p.orangeSoft,
-                                          borderRadius: BorderRadius.circular(
-                                            5,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          model.reasons[i].isEmpty
-                                              ? l.reasonAdd
-                                              : model.reasons[i] == 'doctor'
-                                              ? l.reasonDoctorShort
-                                              : visitReasonLabel(
-                                                  l,
-                                                  model.reasons[i],
-                                                ),
-                                          style: TextStyle(
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: const Color(0xFFE8590C),
-                                            backgroundColor: p.orangeSoft,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              pad(
-                                Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: StatusPill(
-                                    label: widget.catalog.uploads[i][1],
-                                    color: p.accent,
-                                    background: p.accentSoft,
-                                  ),
-                                ),
-                              ),
-                              if (wide) pad(text(widget.catalog.uploads[i][2])),
-                              pad(
-                                Align(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: StatusPill(
-                                    label: l.verified,
-                                    color: p.green,
-                                    background: p.greenSoft,
-                                  ),
-                                ),
-                              ),
-                              IconButton(
-                                tooltip: l.openReport,
-                                style: IconButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: const Size(28, 40),
-                                ),
-                                icon: Icon(
-                                  Icons.description_outlined,
-                                  size: 17,
-                                  color: p.accent,
-                                ),
-                                onPressed: () => showVisitReport(
-                                  context,
-                                  widget.catalog,
-                                  widget.catalog.dates.length - 1 - i,
-                                ),
-                              ),
-                            ],
-                          ),
-                      ],
-                    );
-                  },
+                  builder: (context, constraints) =>
+                      _visits(context, constraints.maxWidth),
                 ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _visits(BuildContext context, double width) {
+    final l = AppLocalizations.of(context), p = OrangePalette.of(context);
+    final wide = MediaQuery.sizeOf(context).width > 760;
+    final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
+    final stacked = width < 300 * scale;
+    final narrowTable = !wide && scale <= 14 / 12;
+
+    Widget text(String value, {Color? color}) => Text(
+      value,
+      style: TextStyle(
+        fontSize: 11.5,
+        color: color ?? p.ink,
+        fontWeight: FontWeight.w500,
+      ),
+    );
+
+    Widget date(int i) => text(widget.catalog.uploads[i][0].substring(0, 8));
+
+    Widget reason(int i) {
+      final value = model.reasons[i];
+      return InkWell(
+        key: Key('visit-reason-$i'),
+        onTap: () => _reason(context, i),
+        borderRadius: BorderRadius.circular(7),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: value.isEmpty
+              ? Text(
+                  l.reasonAdd,
+                  style: TextStyle(
+                    color: p.secondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                )
+              : StatusPill(
+                  label: value == 'doctor'
+                      ? l.reasonDoctorShort
+                      : visitReasonLabel(l, value),
+                  color: Color.lerp(OrangePalette.orange, p.ink, .4)!,
+                  background: p.orangeSoft,
+                ),
+        ),
+      );
+    }
+
+    Widget laboratory(int i) => TextButton(
+      key: ValueKey('example-lab-visit-$i'),
+      onPressed: () => showVisitReport(
+        context,
+        widget.catalog,
+        widget.catalog.dates.length - 1 - i,
+      ),
+      style: TextButton.styleFrom(
+        alignment: AlignmentDirectional.centerStart,
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 40),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Ink(
+        decoration: BoxDecoration(
+          color: p.accentSoft,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+        child: Text(
+          widget.catalog.uploads[i][1],
+          style: TextStyle(
+            color: Color.lerp(p.accent, p.ink, .30),
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+      ),
+    );
+
+    Widget verified() =>
+        StatusPill(label: l.verified, color: p.green, background: p.greenSoft);
+
+    if (stacked) {
+      // Keep the lab, reason and status legible when a table column would
+      // split individual words at large text sizes.
+      return Column(
+        key: const Key('demo-visits-stacked'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final i in model.visible) ...[
+            Divider(height: 14, color: p.line),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [date(i), verified()],
+            ),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [laboratory(i), reason(i)],
+            ),
+          ],
+        ],
+      );
+    }
+
+    Widget cell(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+      child: Align(alignment: AlignmentDirectional.centerStart, child: child),
+    );
+
+    return Table(
+      columnWidths: {
+        0: FlexColumnWidth(narrowTable ? 2.05 : 1.2),
+        1: FlexColumnWidth(narrowTable ? 1.2 : 1.5),
+        if (wide) 2: const FlexColumnWidth(1.1),
+        wide ? 3 : 2: FlexColumnWidth(narrowTable ? .85 : 1.2),
+      },
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      border: TableBorder(horizontalInside: BorderSide(color: p.line)),
+      children: [
+        TableRow(
+          children: [
+            for (final title in [
+              l.dateLabel,
+              l.labShort,
+              if (wide) l.fileLabel,
+              l.statusLabel,
+            ])
+              cell(text(title, color: p.muted)),
+          ],
+        ),
+        for (final i in model.visible)
+          TableRow(
+            children: [
+              cell(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [date(i), reason(i)],
+                ),
+              ),
+              cell(laboratory(i)),
+              if (wide) cell(text(widget.catalog.uploads[i][2])),
+              cell(verified()),
+            ],
+          ),
+      ],
     );
   }
 

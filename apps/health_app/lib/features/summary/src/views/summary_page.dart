@@ -1255,8 +1255,12 @@ class _SystemTile extends StatelessWidget {
             label: empty
                 ? l.noData
                 : abnormal > 0
-                ? l.abnormalCount(abnormal)
-                : l.allNormal,
+                ? l.homeOutsideReference(abnormal)
+                : system.results.any(
+                    (r) => r.current != null && r.low == null && r.high == null,
+                  )
+                ? l.homeHasResults
+                : l.homeAllWithinReference,
             color: empty
                 ? p.muted
                 : abnormal > 0
@@ -1270,7 +1274,7 @@ class _SystemTile extends StatelessWidget {
           ),
           if (previewFormat case final format?)
             if (highlight != null && matches.isEmpty) ...[
-              const SizedBox(height: 7),
+              const SizedBox(height: 4),
               HomePreviewView(
                 metric: demoHomeMetric(highlight),
                 format: format,

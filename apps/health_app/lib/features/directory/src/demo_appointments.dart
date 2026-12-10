@@ -1,4 +1,28 @@
-enum DemoAppointmentMark { balanced, cheapest, soonest }
+import 'package:medical_terminology/medical_terminology.dart';
+import 'package:provider_directory/provider_directory.dart';
+
+enum DemoAppointmentMark { balanced, cheapest, nearest, soonest }
+
+final demoAppointmentSpecialties = List<DirectoryTestOption>.unmodifiable([
+  for (final entry in const {
+    'терапевт': 'General practitioner',
+    'эндокринолог': 'Endocrinologist',
+    'кардиолог': 'Cardiologist',
+    'гематолог': 'Hematologist',
+    'гастроэнтеролог': 'Gastroenterologist',
+    'нефролог': 'Nephrologist',
+    'аллерголог-иммунолог': 'Allergist-immunologist',
+    'уролог': 'Urologist',
+    'гинеколог': 'Gynecologist',
+    'ревматолог': 'Rheumatologist',
+    'онколог': 'Oncologist',
+    'инфекционист': 'Infectious disease specialist',
+  }.entries)
+    DirectoryTestOption(
+      'prototype.${entry.key}',
+      TerminologyLabel(ru: entry.key, en: entry.value),
+    ),
+]);
 
 final class DemoAppointment {
   const DemoAppointment(
@@ -15,14 +39,23 @@ final class DemoAppointment {
   final double distance;
   final int price;
 
+  static const _weekdays = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+  static final _slotPattern = RegExp(
+    r'^(сегодня|завтра|пн|вт|ср|чт|пт|сб|вс),\s*(\d{1,2}):(\d{2})$',
+  );
+
   int? minutesUntil(DateTime moscow) {
-    final parts = slot.split(RegExp(r'[, :]+'));
-    final at = int.parse(parts[1]) * 60 + int.parse(parts[2]);
+    final match = _slotPattern.firstMatch(slot);
+    if (match == null) return null;
+    final hour = int.parse(match[2]!);
+    final minute = int.parse(match[3]!);
+    if (hour > 23 || minute > 59) return null;
+    final at = hour * 60 + minute;
     final elapsed = moscow.hour * 60 + moscow.minute;
-    if (parts[0] == 'сегодня') return at >= elapsed ? at - elapsed : null;
-    if (parts[0] == 'завтра') return 1440 + at - elapsed;
-    const weekdays = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
-    final weekday = weekdays.indexOf(parts[0]) + 1;
+    final day = match[1]!;
+    if (day == 'сегодня') return at >= elapsed ? at - elapsed : null;
+    if (day == 'завтра') return 1440 + at - elapsed;
+    final weekday = _weekdays.indexOf(day) + 1;
     final days = (weekday - moscow.weekday) % 7;
     return (days == 0 && at < elapsed ? 7 : days) * 1440 + at - elapsed;
   }
@@ -36,10 +69,20 @@ typedef DemoAppointmentRow = ({
 
 List<DemoAppointmentRow> demoAppointmentOrder(
   Iterable<DemoAppointment> appointments,
-  DateTime moscow,
-) {
+  DateTime moscow, {
+  List<String> specialties = const [],
+}) {
+  final ordered = appointments.indexed.toList()
+    ..sort((a, b) {
+      final specialty = specialties
+          .indexOf(a.$2.specialty)
+          .compareTo(specialties.indexOf(b.$2.specialty));
+      if (specialty != 0) return specialty;
+      final distance = a.$2.distance.compareTo(b.$2.distance);
+      return distance != 0 ? distance : a.$1.compareTo(b.$1);
+    });
   final rows = [
-    for (final appointment in appointments)
+    for (final (_, appointment) in ordered)
       (
         appointment: appointment,
         waiting: appointment.minutesUntil(moscow),
@@ -62,23 +105,28 @@ List<DemoAppointmentRow> demoAppointmentOrder(
   }
 
   final cheap = minimum(rows, (row) => row.appointment.price);
+  final near = minimum(rows, (row) => row.appointment.distance);
   cheap.marks.add(DemoAppointmentMark.cheapest);
+  near.marks.add(DemoAppointmentMark.nearest);
   DemoAppointmentRow? balanced, soonest;
   if (available.isNotEmpty) {
     final price = normalize(rows, (row) => row.appointment.price);
     final distance = normalize(rows, (row) => row.appointment.distance);
     final wait = normalize(available, (row) => row.waiting!);
-    soonest = minimum(available, (row) => row.waiting!)
-      ..marks.add(DemoAppointmentMark.soonest);
+    soonest = minimum(available, (row) => row.waiting!);
+    if (soonest != cheap || soonest != near) {
+      soonest.marks.add(DemoAppointmentMark.soonest);
+    }
     balanced = minimum(
       available,
       (row) => .4 * price(row) + .3 * distance(row) + .3 * wait(row),
-    )..marks.add(DemoAppointmentMark.balanced);
+    );
+    if (balanced != cheap && balanced != near && balanced != soonest) {
+      balanced.marks.add(DemoAppointmentMark.balanced);
+    }
   }
-  return [
-    ...{?balanced, cheap, ?soonest},
-    ...rows.where((row) => row.marks.isEmpty),
-  ];
+  final promoted = {?balanced, cheap, near, ?soonest};
+  return [...promoted, ...rows.where((row) => !promoted.contains(row))];
 }
 
 // Synthetic clinicians, prices and recurring slot examples from index.html.

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:design_system/design_system.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_app/app/health_app.dart';
 import 'package:health_app/features/settings/settings.dart';
@@ -465,6 +466,22 @@ void main() {
             );
             await launch(tester, language: language, themeMode: mode);
             expect(tester.takeException(), isNull);
+            if (size.width == 320) {
+              final captions = find.descendant(
+                of: find.byKey(const Key('bottom-navigation')),
+                matching: find.byType(Text),
+              );
+              expect(captions, findsNWidgets(5));
+              for (final caption in tester.renderObjectList<RenderParagraph>(
+                captions,
+              )) {
+                expect(
+                  caption.didExceedMaxLines,
+                  isFalse,
+                  reason: '${caption.text}',
+                );
+              }
+            }
             final more = find.byKey(const Key('nav-4'));
             await tester.ensureVisible(more);
             await tester.tap(more);

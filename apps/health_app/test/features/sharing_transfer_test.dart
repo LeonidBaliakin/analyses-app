@@ -90,6 +90,53 @@ Widget harness(
   home: Scaffold(body: child),
 );
 void main() {
+  testWidgets(
+    'local preview exports the selected snapshot without changing the example link',
+    (tester) async {
+      tester.view.physicalSize = const Size(480, 960);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final catalog = await tester.runAsync(DemoCatalog.load);
+      final model = SharingViewModel(today: today)..selectScope(1);
+      addTearDown(model.dispose);
+      HistoryPrintSnapshot? exported;
+      await tester.pumpWidget(
+        harness(
+          SharingPage(
+            catalog: catalog!,
+            model: model,
+            history: (_) => source(),
+            exportPdf: (snapshot, _, _) async {
+              exported = snapshot;
+              return true;
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final link = find.byKey(const Key('sharing-open-example'));
+      expect(tester.widget(link), isA<TextButton>());
+      expect(find.text('Отправить'), findsOneWidget);
+      final preview = find.byKey(const Key('sharing-preview'));
+      await tester.ensureVisible(preview);
+      await tester.tap(preview);
+      await tester.pumpAndSettle();
+      expect(find.text('Allowed synthetic sample'), findsOneWidget);
+      expect(find.text('Excluded synthetic sample'), findsNothing);
+      await tester.tap(find.text('Анализы'));
+      await tester.pumpAndSettle();
+      final pdf = find.byKey(const Key('history-export'));
+      await tester.ensureVisible(pdf);
+      await tester.tap(pdf);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(PopupMenuItem<int>, 'Сохранить PDF'),
+      );
+      await tester.pumpAndSettle();
+      expect(exported?.rows.map((row) => row.id), ['0-0']);
+    },
+  );
+
   test('preview freezes exact rows, dates, events and reset bounds', () {
     final vm = SharingViewModel(today: today);
     addTearDown(vm.dispose);

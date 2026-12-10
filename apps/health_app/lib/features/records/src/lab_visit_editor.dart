@@ -563,6 +563,7 @@ class _LabVisitEditorState extends State<_LabVisitEditor> {
             ),
             AppSelect<_ReferenceType>(
               label: l.labVisitReferenceType,
+              inlineLabel: true,
               value: row.referenceType,
               options: [
                 AppSelectOption(

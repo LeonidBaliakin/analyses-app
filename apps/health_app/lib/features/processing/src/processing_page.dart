@@ -58,6 +58,7 @@ class _ProcessingPageState extends State<ProcessingPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), m = widget.model;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -76,7 +77,7 @@ class _ProcessingPageState extends State<ProcessingPage> {
           child: ListenableBuilder(
             listenable: m,
             builder: (context, _) => SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 900),

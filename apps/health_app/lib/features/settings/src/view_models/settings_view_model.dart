@@ -3,14 +3,25 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../models/app_preferences.dart';
+import '../models/example_contacts.dart';
 import '../models/preferences_repository.dart';
 
 enum SettingsError { load, save }
 
 final class SettingsViewModel extends ChangeNotifier {
-  SettingsViewModel({required this._repository});
+  SettingsViewModel({required this._repository, this._exampleContactsStore});
 
   final PreferencesRepository _repository;
+  final ExampleContactsStore? _exampleContactsStore;
+  static const exampleChannelSelection = 'example.notificationChannels';
+  ExampleContacts _exampleContacts = (
+    name: 'Алексей',
+    phone: '+7 (921) 000-00-00',
+    email: '',
+  );
+  ExampleContacts get exampleContacts => _exampleContacts;
+  SettingsError? _exampleContactsError;
+  SettingsError? get exampleContactsError => _exampleContactsError;
   AppPreferences _preferences = const AppPreferences();
   AppPreferences get preferences => _preferences;
   int _pendingCount = 0;
@@ -53,6 +64,44 @@ final class SettingsViewModel extends ChangeNotifier {
         return true;
       } catch (_) {
         _error = SettingsError.load;
+        return false;
+      }
+    });
+    if (_exampleContactsStore != null) await loadExampleContacts();
+  }
+
+  Future<bool> loadExampleContacts() => _queue(() async {
+    try {
+      _exampleContacts =
+          await _exampleContactsStore?.read() ?? _exampleContacts;
+      _exampleContactsError = null;
+      return true;
+    } catch (_) {
+      _exampleContactsError = SettingsError.load;
+      return false;
+    }
+  });
+
+  Future<bool> updateExampleContacts({
+    String? name,
+    String? phone,
+    String? email,
+  }) {
+    if (_disposed || _exampleContactsError == SettingsError.load) {
+      return Future.value(false);
+    }
+    final contacts = _exampleContacts = (
+      name: name ?? _exampleContacts.name,
+      phone: phone ?? _exampleContacts.phone,
+      email: email ?? _exampleContacts.email,
+    );
+    return _queue(() async {
+      try {
+        await _exampleContactsStore?.save(contacts);
+        _exampleContactsError = null;
+        return true;
+      } catch (_) {
+        _exampleContactsError = SettingsError.save;
         return false;
       }
     });

@@ -170,7 +170,8 @@ final class OriginalsViewModel extends ChangeNotifier {
     _retrySelection = selected;
     _retrySource = source;
     _retryOwnerName = defaultOwnerName;
-    if (selected.size < 1 || selected.size > maxOriginalBytes) {
+    final size = await selected.length();
+    if (size < 1 || size > maxOriginalBytes) {
       throw const OriginalFailure('too_large');
     }
     final Uint8List bytes;
@@ -186,7 +187,7 @@ final class OriginalsViewModel extends ChangeNotifier {
     } else {
       bytes = await selected.readBytes();
     }
-    if (bytes.length != selected.size || bytes.length > maxOriginalBytes) {
+    if (bytes.length != size || bytes.length > maxOriginalBytes) {
       throw const OriginalFailure('integrity');
     }
     final original = _pendingImports.putIfAbsent(

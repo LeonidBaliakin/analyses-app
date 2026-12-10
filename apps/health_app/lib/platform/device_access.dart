@@ -22,14 +22,25 @@ final class DeviceAccessException implements Exception {
 final class SelectedAttachment {
   const SelectedAttachment({
     required this.name,
-    required this.size,
+    required int this._size,
     required this.readBytes,
     this.openRead,
-  });
+  }) : _readSize = null;
+
+  const SelectedAttachment.withDeferredSize({
+    required this.name,
+    required Future<int> Function() this._readSize,
+    required this.readBytes,
+    this.openRead,
+  }) : _size = null;
+
   final String name;
-  final int size;
+  final int? _size;
+  final Future<int> Function()? _readSize;
   final Future<Uint8List> Function() readBytes;
   final Stream<Uint8List> Function()? openRead;
+
+  Future<int> length() async => _size ?? await _readSize!();
 }
 
 final class DeviceCoordinates {
@@ -96,6 +107,7 @@ abstract interface class DeviceAccessGateway {
   bool get supportsCamera;
   bool get supportsSettings;
   Future<SelectedAttachment?> pick(AttachmentSource source);
+  Future<List<SelectedAttachment>> pickFiles();
   Future<List<SelectedAttachment>> recoverAttachments();
   Future<DeviceCoordinates> locate({bool requestPermission = true});
   Future<bool> openSettings({bool locationServices = false});
@@ -110,6 +122,9 @@ final class UnavailableDeviceAccess implements DeviceAccessGateway {
   bool get supportsSettings => false;
   @override
   Future<SelectedAttachment?> pick(AttachmentSource source) async =>
+      throw const DeviceAccessException(AccessIssue.unsupported);
+  @override
+  Future<List<SelectedAttachment>> pickFiles() async =>
       throw const DeviceAccessException(AccessIssue.unsupported);
   @override
   Future<List<SelectedAttachment>> recoverAttachments() async => [];

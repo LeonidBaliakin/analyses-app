@@ -58,18 +58,25 @@ final class DeviceAccessViewModel extends ChangeNotifier {
     }, (issue) => attachmentIssue = issue);
   }
 
-  Future<void> pick(AttachmentSource source) async {
-    if (isBusy || _disposed) return;
+  Future<List<SelectedAttachment>> pick(AttachmentSource source) async {
+    if (isBusy || _disposed) return [];
     attachmentIssue = null;
+    var selected = <SelectedAttachment>[];
     await _run(() async {
-      final selected = await _gateway.pick(source);
-      if (selected == null) {
+      selected = source == AttachmentSource.files
+          ? await _gateway.pickFiles()
+          : [?await _gateway.pick(source)];
+      if (_disposed) return;
+      if (selected.isEmpty) {
         attachmentIssue = AccessIssue.cancelled;
       } else {
-        _attachments.add(selected);
-        _attachmentSources[selected] = source;
+        _attachments.addAll(selected);
+        for (final attachment in selected) {
+          _attachmentSources[attachment] = source;
+        }
       }
     }, (issue) => attachmentIssue = issue);
+    return _disposed ? [] : selected;
   }
 
   void removeAttachment(SelectedAttachment attachment) {

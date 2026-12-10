@@ -9,6 +9,7 @@ import '../../presentation/planned_results.dart';
 import '../device_access/device_access.dart';
 import 'src/directory_view_model.dart';
 import 'src/demo_appointment_view.dart';
+import 'src/demo_directory_location.dart';
 import 'src/demo_lab_offers.dart';
 
 export 'src/directory_view_model.dart';
@@ -47,13 +48,20 @@ class DirectoryPage extends StatefulWidget {
 
 class _DirectoryPageState extends State<DirectoryPage> {
   late final model =
-      widget.model ?? DirectoryViewModel(catalog: bundledDirectory());
+      widget.model ??
+      DirectoryViewModel(
+        catalog: bundledDirectory(),
+        sampleDoctorSpecialties: widget.demoAppointments,
+      );
   late final searchController = TextEditingController(
     text: widget.doctors ? model.doctorQuery : model.labQuery,
   );
   DeviceAccessViewModel? _device;
   bool get _usingSample => widget.demoAppointments || widget.demoLabs;
+  bool get _sampleLabs => widget.demoLabs && !widget.doctors;
+  bool get _sampleDoctors => widget.demoAppointments && widget.doctors;
   bool _locationScheduled = false;
+  bool _sampleLabSelectionOpen = false;
 
   @override
   void didChangeDependencies() {
@@ -108,6 +116,50 @@ class _DirectoryPageState extends State<DirectoryPage> {
     model.setOrigin(location?.address, point);
   }
 
+  Widget _basicTestsButton(BuildContext context) {
+    final l = AppLocalizations.of(context), p = OrangePalette.of(context);
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        backgroundColor: p.orangeSoft,
+        foregroundColor:
+            _sampleLabs && Theme.of(context).brightness == Brightness.dark
+            ? p.ink
+            : const Color(0xFF893900),
+        side: _sampleLabs
+            ? BorderSide(color: OrangePalette.orange.withValues(alpha: .6))
+            : null,
+        padding: _sampleLabs ? const EdgeInsets.symmetric(horizontal: 8) : null,
+      ),
+      onPressed: model.selectBasicTests,
+      child: Text(l.basicTestSet, textAlign: TextAlign.center),
+    );
+  }
+
+  Widget _layoutSelection(BuildContext context, Widget selection) {
+    if (!_sampleLabs) return selection;
+    final action = _basicTestsButton(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
+        final inline =
+            !_sampleLabSelectionOpen && constraints.maxWidth >= 340 * scale;
+        final actionWidth = 126 * scale;
+        return Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SizedBox(
+              width: constraints.maxWidth - (inline ? actionWidth + 12 : 0),
+              child: selection,
+            ),
+            SizedBox(width: inline ? actionWidth : null, child: action),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   void dispose() {
     _device?.removeListener(_syncLocation);
@@ -129,11 +181,18 @@ class _DirectoryPageState extends State<DirectoryPage> {
         );
       }
       final hits = model.hits(doctors: widget.doctors);
+      final demoSpecialties = widget.doctors && widget.demoAppointments
+          ? {
+              for (final option in model.availableSpecialties('ru'))
+                option.id: option.label.ru.toLowerCase(),
+            }
+          : const <String, String>{};
       final planned =
           PlannedResultsScope.maybeOf(context)
               ?.items(context, widget.doctors) ??
           const <PlannedResult>[];
       return ReferencePage(
+        topPadding: _sampleDoctors ? 4 : 14,
         children: [
           PaperCard(
             padding: const EdgeInsets.all(14),
@@ -141,7 +200,12 @@ class _DirectoryPageState extends State<DirectoryPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SectionHeading(widget.doctors ? l.nearbyDoctors : l.labsTitle),
-                if (!_usingSample)
+                if (_usingSample)
+                  DemoDirectoryLocation(
+                    address: model.exampleAddress ?? l.demoLabDefaultAddress,
+                    onSave: model.setExampleAddress,
+                  )
+                else
                   ListenableBuilder(
                     listenable: _device!,
                     builder: (context, _) => Wrap(
@@ -176,6 +240,7 @@ class _DirectoryPageState extends State<DirectoryPage> {
                     l.directoryNeedPoint,
                     style: TextStyle(fontSize: 11, color: p.secondary),
                   ),
+                if (_sampleDoctors) const SizedBox(height: 6),
                 SpotlightAnchor(
                   id: widget.doctors ? 'doctor-search' : 'lab-search',
                   child: TextField(
@@ -188,10 +253,25 @@ class _DirectoryPageState extends State<DirectoryPage> {
                     onChanged: (v) =>
                         model.setQuery(v, doctors: widget.doctors),
                     decoration: InputDecoration(
-                      hintText: widget.doctors
+                      hintText: _sampleDoctors
+                          ? l.demoDoctorSearch
+                          : widget.doctors
                           ? l.directoryDoctorSearch
+                          : _sampleLabs
+                          ? l.demoLabSearch
                           : l.directoryLabSearch,
-                      prefixIcon: const Icon(Icons.search, size: 18),
+                      hintMaxLines: _sampleDoctors ? 2 : null,
+                      isDense: _usingSample,
+                      fillColor: _sampleDoctors ? p.paper : null,
+                      contentPadding: _usingSample
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            )
+                          : null,
+                      prefixIcon: _usingSample
+                          ? null
+                          : const Icon(Icons.search, size: 18),
                       suffixIcon: searchController.text.isEmpty
                           ? null
                           : IconButton(
@@ -221,83 +301,95 @@ class _DirectoryPageState extends State<DirectoryPage> {
                     ),
                 ],
                 const SizedBox(height: 12),
-                QuietFold(
-                  key: PageStorageKey(
-                    widget.doctors
-                        ? 'directory-specialty-selection'
-                        : 'directory-test-selection',
-                  ),
-                  title: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          widget.doctors
-                              ? l.selectedSpecialties
-                              : l.testsToTake,
-                        ),
-                      ),
-                      StatusPill(
-                        label:
-                            '${(widget.doctors ? model.specialtyIds.length : model.testIds.length) + planned.length}',
-                        color: p.accent,
-                        background: p.accentSoft,
-                      ),
-                    ],
-                  ),
-                  children: [
-                    if (planned.isNotEmpty) ...[
-                      Text(
-                        l.plannedResultsTitle,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: p.muted,
-                        ),
-                      ),
-                      for (final item in planned)
-                        _PlannedResultRow(
-                          item: item,
-                          onFind:
-                              item.onFind ??
-                              (widget.doctors
-                                  ? null
-                                  : () => model.setQuery(
-                                      item.label,
-                                      doctors: false,
-                                    )),
-                        ),
-                      const Divider(),
-                    ],
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                _layoutSelection(
+                  context,
+                  QuietFold(
+                    key: PageStorageKey(
+                      widget.doctors
+                          ? 'directory-specialty-selection'
+                          : 'directory-test-selection',
+                    ),
+                    filledHeader: _sampleDoctors,
+                    onExpansionChanged: _sampleLabs
+                        ? (open) =>
+                              setState(() => _sampleLabSelectionOpen = open)
+                        : null,
+                    title: Row(
                       children: [
-                        if (widget.doctors)
-                          for (final option in model.availableSpecialties(
-                            l.localeName,
-                          ))
-                            OptionChip(
-                              label: Text(
-                                option.label.inLanguage(l.localeName),
-                              ),
-                              selected: model.specialtyIds.contains(option.id),
-                              onSelected: (_) =>
-                                  model.toggleSpecialty(option.id),
-                            )
-                        else
-                          for (final option in model.availableTests(
-                            l.localeName,
-                          ))
-                            OptionChip(
-                              label: Text(
-                                option.label.inLanguage(l.localeName),
-                              ),
-                              selected: model.testIds.contains(option.id),
-                              onSelected: (_) => model.toggleTest(option.id),
-                            ),
+                        Flexible(
+                          fit: _usingSample ? FlexFit.loose : FlexFit.tight,
+                          child: Text(
+                            widget.doctors
+                                ? l.selectedSpecialties
+                                : l.testsToTake,
+                          ),
+                        ),
+                        if (_usingSample) const SizedBox(width: 6),
+                        StatusPill(
+                          label:
+                              '${(widget.doctors ? model.specialtyIds.length : model.testIds.length) + planned.length}',
+                          color: p.accent,
+                          background: p.accentSoft,
+                        ),
                       ],
                     ),
-                  ],
+                    children: [
+                      if (planned.isNotEmpty) ...[
+                        Text(
+                          l.plannedResultsTitle,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: p.muted,
+                          ),
+                        ),
+                        for (final item in planned)
+                          _PlannedResultRow(
+                            item: item,
+                            onFind:
+                                item.onFind ??
+                                (widget.doctors
+                                    ? null
+                                    : () => model.setQuery(
+                                        item.label,
+                                        doctors: false,
+                                      )),
+                          ),
+                        const Divider(),
+                      ],
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          if (widget.doctors)
+                            for (final option in model.availableSpecialties(
+                              l.localeName,
+                            ))
+                              OptionChip(
+                                label: Text(
+                                  option.label.inLanguage(l.localeName),
+                                ),
+                                selected: model.specialtyIds.contains(
+                                  option.id,
+                                ),
+                                onSelected: (_) =>
+                                    model.toggleSpecialty(option.id),
+                              )
+                          else
+                            for (final option in model.availableTests(
+                              l.localeName,
+                            ))
+                              OptionChip(
+                                label: Text(
+                                  option.label.inLanguage(l.localeName),
+                                ),
+                                selected: model.testIds.contains(option.id),
+                                onSelected: (_) => model.toggleTest(option.id),
+                              ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
                 if (model.selectionSaveFailed)
                   Padding(
@@ -322,7 +414,9 @@ class _DirectoryPageState extends State<DirectoryPage> {
                       ),
                     ),
                   ),
-                if (widget.doctors && widget.loadChecklists != null)
+                if (widget.doctors &&
+                    !_usingSample &&
+                    widget.loadChecklists != null)
                   for (final option
                       in model
                           .availableSpecialties(l.localeName)
@@ -337,17 +431,10 @@ class _DirectoryPageState extends State<DirectoryPage> {
                         ),
                       ),
                     ),
-                if (!widget.doctors)
+                if (!widget.doctors && !_sampleLabs)
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: p.orangeSoft,
-                        foregroundColor: const Color(0xFF893900),
-                      ),
-                      onPressed: model.selectBasicTests,
-                      child: Text(l.basicTestSet),
-                    ),
+                    child: _basicTestsButton(context),
                   ),
                 if (!_usingSample)
                   QuietFold(
@@ -442,33 +529,24 @@ class _DirectoryPageState extends State<DirectoryPage> {
             ),
           if (widget.doctors && widget.demoAppointments)
             DemoAppointmentView(
-              specialties: {
-                for (final option in model.availableSpecialties('ru'))
-                  if (model.specialtyIds.contains(option.id) ||
-                      model.specialtyId == option.id)
-                    option.label.ru.toLowerCase(),
-              },
+              specialties: [
+                for (final id in {...model.specialtyIds, ?model.specialtyId})
+                  ?demoSpecialties[id],
+              ],
               query: model.doctorQuery,
               today: DateTime.now(),
               onReference: widget.loadChecklists == null
                   ? null
                   : (name) {
-                      final option = model
-                          .availableSpecialties('ru')
-                          .where(
-                            (option) => option.label.ru.toLowerCase() == name,
-                          )
-                          .firstOrNull;
-                      _showChecklist(option?.id ?? '', name);
+                      final id = demoSpecialties.entries
+                          .where((entry) => entry.value == name)
+                          .firstOrNull
+                          ?.key;
+                      _showChecklist(id ?? '', name);
                     },
             )
           else if (widget.demoLabs)
-            DemoLabOffers(
-              tests: [
-                for (final option in model.availableTests('ru'))
-                  if (model.testIds.contains(option.id)) option.label.ru,
-              ],
-            )
+            DemoLabOffers(testIds: model.testIds)
           else
             PaperCard(
               padding: const EdgeInsets.all(14),

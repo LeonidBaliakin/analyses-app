@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:health_app/data/preferences/location_repository.dart';
 import 'package:health_app/data/preferences/shared_preferences_repository.dart';
 import 'package:health_app/features/settings/settings.dart';
+import 'package:health_app/platform/device_access.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FakePreferences implements SharedPreferencesAsync {
@@ -19,6 +21,64 @@ class FakePreferences implements SharedPreferencesAsync {
 }
 
 void main() {
+  test('example account writes compose and reopen without copying contacts to preferences', () async {
+    final storage = FakePreferences();
+    SettingsViewModel open() => SettingsViewModel(
+      repository: SharedPreferencesRepository(storage),
+      exampleContactsStore: PreferencesExampleContactsStore(storage),
+    );
+    final settings = open();
+    addTearDown(settings.dispose);
+    await settings.load();
+    expect(settings.exampleContacts.name, 'Алексей');
+    await Future.wait([
+      settings.updateExampleContacts(name: 'Тестовый контакт'),
+      settings.updateExampleContacts(email: 'demo@example.test'),
+      settings.updateExampleContacts(phone: ''),
+      settings.toggleUiSelection(
+        SettingsViewModel.exampleChannelSelection,
+        'max',
+      ),
+      settings.toggleUiSelection(
+        SettingsViewModel.exampleChannelSelection,
+        'push',
+      ),
+    ]);
+    final reopened = open();
+    addTearDown(reopened.dispose);
+    await reopened.load();
+    expect(reopened.exampleContacts, (
+      name: 'Тестовый контакт',
+      phone: '',
+      email: 'demo@example.test',
+    ));
+    expect(reopened.preferences.uiSelections, {
+      SettingsViewModel.exampleChannelSelection: ['max', 'push'],
+    });
+    expect(
+      storage.values[SharedPreferencesRepository.storageKey],
+      isNot(contains('demo@example.test')),
+    );
+  });
+
+  test(
+    'the example address persists separately from the live address',
+    () async {
+      final storage = FakePreferences();
+      final live = SharedPreferencesLocationRepository(storage);
+      final example = SharedPreferencesLocationRepository.example(storage);
+      await live.write(const DeviceLocation(address: 'Synthetic live address'));
+      expect(await example.read(), isNull);
+      await example.write(
+        const DeviceLocation(address: 'Synthetic demo address'),
+      );
+
+      expect((await live.read())?.address, 'Synthetic live address');
+      final reopened = SharedPreferencesLocationRepository.example(storage);
+      expect((await reopened.read())?.address, 'Synthetic demo address');
+    },
+  );
+
   test('round trips both choices through one persistent value', () async {
     final storage = FakePreferences();
     await SharedPreferencesRepository(storage).write(

@@ -42,9 +42,12 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
   bool _positioned = false;
   Orientation? _physicalOrientation;
   bool _searchOpen = false,
+      _filtersOpen = false,
+      _legendOpen = false,
       _rotated = false,
       _syncing = false,
       _datesOpen = false;
+  final _filterRegion = Object();
   @override
   void initState() {
     super.initState();
@@ -65,17 +68,42 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
       widget.model.setManualRotation('auto');
     }
     _physicalOrientation = orientation;
-    _positionWhenReady();
   }
 
-  void _positionWhenReady() {
-    if (_positioned) return;
+  void _positionWhenReady(_HistoryColumnsClipper columns) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_horizontal.hasClients || _positioned) return;
-      _horizontal.jumpTo(_horizontal.position.maxScrollExtent);
-      _positioned = true;
+      if (!mounted || !_horizontal.hasClients) return;
+      if (_positioned) {
+        columns.keepColumnVisible();
+      } else {
+        _horizontal.jumpTo(_horizontal.position.maxScrollExtent);
+        _positioned = true;
+      }
     });
   }
+
+  Widget _scrollableVisitColumns(
+    _HistoryColumnsClipper columns,
+    Widget child,
+  ) => NotificationListener<ScrollEndNotification>(
+    onNotification: (notification) {
+      if (notification.depth == 0 &&
+          notification.metrics.axis == Axis.horizontal) {
+        _positionWhenReady(columns);
+      }
+      return false;
+    },
+    child: SingleChildScrollView(
+      key: const Key('history-horizontal'),
+      controller: _horizontal,
+      scrollDirection: Axis.horizontal,
+      child: ClipRect(
+        key: const Key('history-visit-columns'),
+        clipper: columns,
+        child: child,
+      ),
+    ),
+  );
 
   void _syncDates() {
     _start.text = widget.model.period.start.toString();
@@ -115,66 +143,157 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
     ),
   );
 
-  Widget _period(BuildContext context, bool compact, {bool tight = false}) {
+  void _closeFilters() {
+    if (!_filtersOpen) return;
+    setState(() {
+      _filtersOpen = false;
+      _datesOpen = false;
+    });
+    final model = widget.model;
+    if (model.invalidPeriod) model.dismissPeriodError();
+  }
+
+  void _revealLatestVisits() {
+    _positioned = false;
+    if (_names.hasClients) _names.jumpTo(0);
+  }
+
+  List<String> _periodLabels(AppLocalizations l) => [
+    l.latestVisit,
+    l.historyRecent,
+    l.historyAll,
+    l.historyCustom,
+  ];
+
+  String _activePeriodLabel(AppLocalizations l, List<String> labels) {
+    final m = widget.model;
+    if (m.periodKind != HistoryPeriod.custom) return labels[m.periodKind.index];
+    final format = DateFormat.yMd(l.localeName);
+    return '${format.format(historyDate(m.period.start))} – '
+        '${format.format(historyDate(m.period.end))}';
+  }
+
+  Widget _filterPanel(BuildContext context) {
     final m = widget.model,
         l = AppLocalizations.of(context),
         p = OrangePalette.of(context);
-    final labels = [
-      l.latestVisit,
-      l.historyRecent,
-      l.historyAll,
-      l.historyCustom,
-    ];
-    return PopupMenuButton<HistoryPeriod>(
-      key: const Key('history-period'),
-      tooltip: '${l.historyPeriod}: ${labels[m.periodKind.index]}',
-      initialValue: m.periodKind,
-      onSelected: (value) {
-        if (value == HistoryPeriod.custom) {
-          setState(() => _datesOpen = true);
-        } else {
-          m.selectPeriod(value);
-          _syncDates();
-          setState(() => _datesOpen = false);
-        }
-      },
-      itemBuilder: (_) => [
-        for (final value in HistoryPeriod.values)
-          PopupMenuItem(value: value, child: Text(labels[value.index])),
-      ],
-      child: tight
-          ? Padding(
-              padding: const EdgeInsets.all(10),
-              child: Icon(Icons.filter_alt_outlined, size: 17, color: p.accent),
-            )
-          : Container(
-              constraints: BoxConstraints(maxWidth: compact ? 150 : 200),
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-              decoration: BoxDecoration(
-                color: p.card,
-                border: Border.all(color: p.line),
-                borderRadius: BorderRadius.circular(7),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+    final labels = _periodLabels(l);
+    final label = _activePeriodLabel(l, labels);
+    Widget option(HistoryPeriod period) {
+      final selected = m.periodKind == period;
+      return Semantics(
+        selected: selected,
+        child: TextButton(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(0, 38),
+            alignment: AlignmentDirectional.centerStart,
+            backgroundColor: selected ? p.accentSoft : null,
+          ),
+          onPressed: () {
+            if (period == HistoryPeriod.custom) {
+              if (!_datesOpen) _syncDates();
+              if (m.invalidPeriod) m.dismissPeriodError();
+              setState(() => _datesOpen = !_datesOpen);
+            } else {
+              _revealLatestVisits();
+              m.selectPeriod(period);
+              _closeFilters();
+            }
+          },
+          child: Text(labels[period.index]),
+        ),
+      );
+    }
+
+    return TapRegion(
+      groupId: _filterRegion,
+      onTapOutside: (_) => _closeFilters(),
+      child: Material(
+        key: const Key('history-filter-panel'),
+        color: p.card,
+        elevation: 5,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: p.line),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
                 children: [
-                  Flexible(
+                  Expanded(
                     child: Text(
-                      labels[m.periodKind.index],
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.25,
-                        fontWeight: FontWeight.w700,
-                        color: p.accent,
-                      ),
+                      l.historyFilterTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ),
-                  const Icon(Icons.expand_more, size: 13),
+                  IconButton(
+                    tooltip: l.historyFilterClose,
+                    onPressed: _closeFilters,
+                    icon: const Icon(Icons.close, size: 18),
+                  ),
                 ],
               ),
-            ),
+              Text('${l.historyPeriod}: $label'),
+              const SizedBox(height: 6),
+              for (final period in HistoryPeriod.values) option(period),
+              if (_datesOpen) ...[
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _filterDate(_start, l.reportFrom, 'report-from'),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(child: _filterDate(_end, l.reportTo, 'report-to')),
+                  ],
+                ),
+                if (m.invalidPeriod)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      l.reportInvalid,
+                      style: TextStyle(color: p.red),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                FilledButton(
+                  key: const Key('history-apply-period'),
+                  onPressed: () {
+                    m.setPeriod(_start.text, _end.text);
+                    if (m.invalidPeriod) return;
+                    _revealLatestVisits();
+                    _closeFilters();
+                  },
+                  child: Text(l.historyFilterApply),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
+
+  Widget _filterDate(
+    TextEditingController controller,
+    String label,
+    String key,
+  ) => TextField(
+    key: Key(key),
+    controller: controller,
+    onChanged: (_) {
+      if (widget.model.invalidPeriod) widget.model.dismissPeriodError();
+    },
+    decoration: InputDecoration(
+      labelText: label,
+      hintText: 'YYYY-MM-DD',
+      isDense: true,
+    ),
+  );
 
   Widget _content(BuildContext context) {
     final m = widget.model,
@@ -184,40 +303,75 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
       color: p.card,
       child: LayoutBuilder(
         builder: (context, c) {
-          final compact = c.maxWidth <= 590 || (_rotated && c.maxHeight < 590);
           final tight =
               c.maxWidth < 390 ||
               MediaQuery.textScalerOf(context).scale(12) > 16;
+          final controlSize = tight ? 36.0 : 40.0;
+          final periodLabel = _activePeriodLabel(l, _periodLabels(l));
+          final filterHint =
+              '${l.historyFilters}. ${l.historyPeriod}: $periodLabel';
+          void toggleFilters() {
+            if (_filtersOpen) {
+              _closeFilters();
+            } else {
+              setState(() {
+                _searchOpen = false;
+                _filtersOpen = true;
+              });
+            }
+          }
+
           Widget action(
             IconData icon,
             String tooltip,
             VoidCallback? onTap, {
             Key? key,
             bool active = false,
+            bool outlined = true,
           }) => IconButton(
             key: key,
             tooltip: tooltip,
             onPressed: onTap,
             style: IconButton.styleFrom(
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              minimumSize: const Size(32, 32),
+              fixedSize: Size.square(controlSize),
               padding: const EdgeInsets.all(7),
               foregroundColor: active ? Colors.white : p.accent,
-              backgroundColor: active ? p.accent : null,
+              backgroundColor: active ? p.accent : (outlined ? p.card : null),
+              side: outlined && !active ? BorderSide(color: p.line) : null,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(9),
               ),
             ),
             icon: Icon(icon, size: 18),
           );
+
+          Widget control(Widget child, {bool outlined = true}) => Container(
+            width: controlSize,
+            height: controlSize,
+            alignment: Alignment.center,
+            decoration: outlined
+                ? BoxDecoration(
+                    border: Border.all(color: p.line),
+                    borderRadius: BorderRadius.circular(9),
+                  )
+                : null,
+            child: child,
+          );
+
           final content = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                color: p.accentSoft,
+                decoration: BoxDecoration(
+                  color: p.accentSoft,
+                  border: Border(bottom: BorderSide(color: p.line)),
+                ),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
                 child: Row(
                   children: [
+                    const OrangeLogo(size: 26),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         l.historyDynamics,
@@ -229,110 +383,15 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                         ),
                       ),
                     ),
-                    if (!compact)
-                      Text(
-                        '${m.rows.length} / ${m.data.rows.length} · ${m.dates.length}',
-                        style: TextStyle(fontSize: 12, color: p.secondary),
-                      ),
-                    if (m.selected.isNotEmpty)
-                      action(Icons.restart_alt, l.historyReset, () {
-                        m.reset();
-                        _query.clear();
-                        _syncDates();
-                      }),
-                    if (!compact) _period(context, false),
-                    action(Icons.screen_rotation_outlined, l.historyRotate, () {
-                      setState(() => _rotated = !_rotated);
-                      m.setManualRotation(
-                        _rotated ? _physicalOrientation!.name : 'auto',
-                      );
-                    }, key: const Key('history-rotate')),
-                    action(Icons.close, l.close, widget.onClose),
+                    action(
+                      Icons.close,
+                      l.close,
+                      widget.onClose,
+                      outlined: false,
+                    ),
                   ],
                 ),
               ),
-              if (_datesOpen)
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Row(
-                    children: [
-                      for (final pair in [
-                        (_start, l.reportFrom, 'report-from'),
-                        (_end, l.reportTo, 'report-to'),
-                      ]) ...[
-                        Expanded(
-                          child: TextField(
-                            key: Key(pair.$3),
-                            controller: pair.$1,
-                            onChanged: (_) =>
-                                m.setPeriod(_start.text, _end.text),
-                            decoration: InputDecoration(
-                              labelText: pair.$2,
-                              hintText: 'YYYY-MM-DD',
-                              errorText: m.invalidPeriod
-                                  ? l.reportInvalid
-                                  : null,
-                            ),
-                          ),
-                        ),
-                        if (pair.$3 == 'report-from') const SizedBox(width: 8),
-                      ],
-                    ],
-                  ),
-                ),
-              if (_datesOpen)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    onPressed: () {
-                      if (m.invalidPeriod) {
-                        _syncDates();
-                        m.dismissPeriodError();
-                      }
-                      setState(() => _datesOpen = false);
-                    },
-                    child: Text(l.historyFilterClose),
-                  ),
-                ),
-              if (m.dates.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 4, 8, 4),
-                  child: InkWell(
-                    onTap: m.toggleEvents,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: p.accentSoft.withValues(alpha: .5),
-                        border: Border.all(color: p.line),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            m.showEvents
-                                ? Icons.arrow_drop_down
-                                : Icons.arrow_right,
-                            size: 15,
-                            color: p.accent,
-                          ),
-                          Expanded(
-                            child: Text(
-                              '${l.historyPeriodEvents} · ${m.events.length}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                height: 1.25,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
               Expanded(
                 child: Stack(
                   children: [
@@ -341,13 +400,39 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                         builder: (context, body) => Column(
                           children: [
                             Offstage(
-                              offstage: !m.showEvents || body.maxHeight < 180,
-                              child: SizedBox(
-                                height: math.min(
-                                  220,
-                                  math.max(48, body.maxHeight * .30),
+                              offstage:
+                                  !m.showEvents ||
+                                  m.dates.isEmpty ||
+                                  body.maxHeight < 180,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 8,
                                 ),
-                                child: _EventTimeline(model: m),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      m.periodKind == HistoryPeriod.recent &&
+                                              m.visits.length > 1
+                                          ? l.historyBetweenVisits
+                                          : l.historyPeriodEvents,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    SizedBox(
+                                      height: math.min(
+                                        220,
+                                        body.maxHeight * .30,
+                                      ),
+                                      child: _EventTimeline(model: m),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                             Expanded(
@@ -385,6 +470,41 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                         ),
                       ),
                     ),
+                    if (!_filtersOpen && !_searchOpen && !_legendOpen)
+                      PositionedDirectional(
+                        end: 8,
+                        bottom: 10,
+                        child: action(
+                          Icons.screen_rotation_outlined,
+                          l.historyRotate,
+                          () {
+                            setState(() => _rotated = !_rotated);
+                            m.setManualRotation(
+                              _rotated ? _physicalOrientation!.name : 'auto',
+                            );
+                          },
+                          key: const Key('history-rotate'),
+                        ),
+                      ),
+                    if (_filtersOpen)
+                      Positioned.fill(
+                        child: Align(
+                          alignment: AlignmentDirectional.bottomEnd,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: 420,
+                                maxHeight: 345,
+                              ),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: _filterPanel(context),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     if (_searchOpen)
                       Positioned(
                         right: 8,
@@ -401,26 +521,32 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                 ),
               ),
               Container(
+                key: const Key('history-action-bar'),
                 decoration: BoxDecoration(
                   color: p.card,
                   border: Border(top: BorderSide(color: p.line)),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 child: Row(
+                  spacing: 4,
                   children: [
                     action(
                       Icons.show_chart,
                       l.historyEvents,
-                      () {
-                        setState(() => _searchOpen = false);
-                        m.toggleEvents();
-                      },
+                      m.dates.isEmpty
+                          ? null
+                          : () {
+                              setState(() => _searchOpen = false);
+                              m.toggleEvents();
+                            },
                       key: const Key('history-events-toggle'),
                       active: m.showEvents,
                     ),
                     PopupMenuButton<int>(
                       tooltip: l.historyLegend,
                       position: PopupMenuPosition.over,
+                      onOpened: () => setState(() => _legendOpen = true),
+                      onCanceled: () => setState(() => _legendOpen = false),
                       itemBuilder: (_) => [
                         PopupMenuItem(
                           enabled: false,
@@ -441,17 +567,46 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                           child: Text('— ${l.noData}'),
                         ),
                       ],
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Icon(
-                          Icons.info_outline,
-                          size: 17,
-                          color: p.accent,
-                        ),
+                      child: control(
+                        Icon(Icons.info_outline, size: 17, color: p.accent),
                       ),
                     ),
-                    if (compact) _period(context, true, tight: tight),
-                    const Spacer(),
+                    TapRegion(
+                      groupId: _filterRegion,
+                      child: tight
+                          ? action(
+                              Icons.filter_list,
+                              filterHint,
+                              toggleFilters,
+                              key: const Key('history-period'),
+                              active: _filtersOpen,
+                            )
+                          : Tooltip(
+                              message: filterHint,
+                              child: OutlinedButton.icon(
+                                key: const Key('history-period'),
+                                onPressed: toggleFilters,
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: Size(0, controlSize),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                  ),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  side: BorderSide(color: p.line),
+                                  foregroundColor: p.accent,
+                                ),
+                                icon: const Icon(Icons.filter_list, size: 17),
+                                label: Text(
+                                  l.historyFilters,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ),
                     if (widget.onShareReport != null)
                       action(
                         Icons.qr_code_2,
@@ -459,6 +614,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                         () =>
                             widget.onShareReport!(widget.model.printSnapshot()),
                       ),
+                    const Spacer(),
                     if (widget.onExport != null || widget.onShare != null)
                       PopupMenuButton<int>(
                         key: const Key('history-export'),
@@ -483,26 +639,35 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                               child: Text(l.historySharePdf),
                             ),
                         ],
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 10,
-                          ),
-                          child: Row(
-                            children: [
-                              Text(
-                                'PDF',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  height: 1.25,
+                        child: tight
+                            ? control(
+                                Icon(
+                                  Icons.picture_as_pdf_outlined,
+                                  size: 18,
                                   color: p.accent,
-                                  fontWeight: FontWeight.w700,
+                                ),
+                                outlined: false,
+                              )
+                            : Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 10,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      'PDF',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        height: 1.25,
+                                        color: p.accent,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const Icon(Icons.expand_more, size: 12),
+                                  ],
                                 ),
                               ),
-                              const Icon(Icons.expand_more, size: 12),
-                            ],
-                          ),
-                        ),
                       ),
                     if (widget.onExport == null &&
                         widget.onShare == null &&
@@ -513,6 +678,12 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                         widget.onCopy,
                         key: const Key('copy-local-report'),
                       ),
+                    if (m.selected.isNotEmpty)
+                      action(Icons.restart_alt, l.historyReset, () {
+                        m.reset();
+                        _query.clear();
+                        _syncDates();
+                      }),
                     action(
                       Icons.search,
                       _searchOpen ? l.close : l.historySearch,
@@ -643,10 +814,10 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
         l = AppLocalizations.of(context),
         p = OrangePalette.of(context);
     final scale = MediaQuery.textScalerOf(context);
-    final nameWidth = viewport.width <= 760
+    final preferredNameWidth = viewport.width <= 760
         ? (viewport.width < 360 ? 150.0 : 166.0)
         : 230.0;
-    _positionWhenReady();
+    final nameWidth = math.min(preferredNameWidth, viewport.width * .5);
     final visits = m.visits, rows = m.rows;
     final lines = <(String, HistoryRow?)>[
       for (final group in m.groups)
@@ -655,36 +826,47 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
           for (final row in rows.where((r) => r.group == group)) ('', row),
         ],
     ];
-    String unit(HistoryRow row) {
+    String sharedUnit(HistoryRow row) {
       final units = row.points.map((p) => p.unit).toSet();
       return units.length == 1 && units.single != '—' ? units.single : '';
     }
 
-    TextSpan name(HistoryRow row) => TextSpan(
-      children: [
-        TextSpan(
-          text: row.name,
-          style: const TextStyle(
-            fontSize: 12.5,
-            height: 1.35,
-            letterSpacing: -.25,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        if (unit(row).isNotEmpty)
+    final units = {for (final row in rows) row: sharedUnit(row)};
+    TextSpan name(HistoryRow row) {
+      final unit = units[row]!;
+      final suffix = unit.trim() == '%'
+          ? RegExp(r'%\s*\)?\s*$')
+          : RegExp(
+              '(?:^|[\\s,;:(])${RegExp.escape(unit.trim())}\\s*\\)?\\s*\$',
+            );
+      return TextSpan(
+        children: [
           TextSpan(
-            text: '${row.name.length > 22 ? "\n" : " "}${unit(row)}',
-            style: TextStyle(fontSize: 11, color: p.secondary),
+            text: row.name,
+            style: const TextStyle(
+              fontSize: 12.5,
+              height: 1.35,
+              letterSpacing: -.25,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-      ],
-    );
+          if (unit.trim().isNotEmpty && !suffix.hasMatch(row.name))
+            TextSpan(
+              text: ', $unit',
+              style: TextStyle(fontSize: 11, height: 1.35, color: p.secondary),
+            ),
+        ],
+      );
+    }
+
+    final labels = {for (final row in rows) row: name(row)};
     final heights = [
       for (final line in lines)
         line.$2 == null
-            ? math.max(26.0, scale.scale(11) * 1.5 + 8)
+            ? math.max(25.0, scale.scale(11) * 1.5 + 8)
             : math.max(
                 math.max(
-                  28.0,
+                  27.0,
                   scale.scale(12.5) *
                           1.5 *
                           line.$2!.points.fold<int>(
@@ -700,38 +882,47 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                   final painter = TextPainter(
                     text: TextSpan(
                       style: DefaultTextStyle.of(context).style,
-                      children: [name(line.$2!)],
+                      children: [labels[line.$2]!],
                     ),
                     textDirection: Directionality.of(context),
                     textScaler: scale,
                   )..layout(maxWidth: nameWidth - 8);
-                  return painter.height + 8;
+                  final height = painter.height;
+                  painter.dispose();
+                  return height + 8;
                 })(),
               ),
     ];
     final widths = [
       for (final visit in visits)
-        rows
-                .expand((r) => m.visitPoints(r, visit))
-                .any((v) => v.source.toLowerCase().contains('см-клиника'))
-            ? 85.0 * (scale.scale(12) / 12)
-            : (viewport.width < 410 ? 66.0 : 68.0) * (scale.scale(12) / 12),
+        math.min(
+          viewport.width - nameWidth,
+          (rows
+                      .expand((r) => m.visitPoints(r, visit))
+                      .any((v) => v.source.toLowerCase().contains('см-клиника'))
+                  ? 85.0
+                  : (viewport.width < 410 ? 66.0 : 68.0)) *
+              (scale.scale(12) / 12),
+        ),
     ];
-    final headerHeight = math.max(
-      38.0,
-      scale.scale(12) * 1.25 + scale.scale(10.5) * 1.25 + 11,
-    );
+    final columns = _HistoryColumnsClipper(_horizontal, widths);
+    _positionWhenReady(columns);
+    final headerHeight =
+        (scale.scale(12) * 1.25).ceilToDouble() +
+        (scale.scale(10.5) * 1.25).ceilToDouble() +
+        9;
     Widget cell(
       Widget child, {
       required double height,
       double? width,
       Color? color,
-      bool center = false,
+      Alignment alignment = Alignment.centerLeft,
+      EdgeInsets padding = const EdgeInsets.all(4),
     }) => Container(
       width: width,
       height: height,
-      alignment: center ? Alignment.center : Alignment.centerLeft,
-      padding: const EdgeInsets.all(4),
+      alignment: alignment,
+      padding: padding,
       decoration: BoxDecoration(
         color: color,
         border: Border(
@@ -764,7 +955,11 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
         child: InkWell(
           key: ValueKey('history-row-${row.id}'),
           onTap: () => widget.onOpenRow?.call(row),
-          child: cell(Text.rich(name(row)), height: heights[i], color: p.card),
+          child: cell(
+            Text.rich(labels[row]!),
+            height: heights[i],
+            color: p.card,
+          ),
         ),
       );
     }
@@ -789,7 +984,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                     ? ' ↑'
                     : v.status == 'low'
                     ? ' ↓'
-                    : ''}${unit(row).isEmpty && v.unit.isNotEmpty ? ' ${v.unit}' : ''}',
+                    : ''}${units[row]!.isEmpty && v.unit.isNotEmpty ? ' ${v.unit}' : ''}',
           )
           .join('\n');
       return cell(
@@ -801,9 +996,11 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                 .join('\n'),
             child: Text(
               content.isEmpty ? '—' : content,
-              textAlign: TextAlign.center,
+              textAlign: TextAlign.right,
               style: TextStyle(
                 fontSize: 12.5,
+                height: 1.5,
+                fontFeatures: const [FontFeature.tabularFigures()],
                 color: high
                     ? p.red
                     : low
@@ -820,7 +1017,8 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
         ),
         height: heights[i],
         width: widths[j],
-        center: true,
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
         color: high
             ? p.redSoft.withValues(alpha: .55)
             : low
@@ -849,6 +1047,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                 ),
                 height: headerHeight,
                 color: p.accentSoft,
+                alignment: Alignment.bottomLeft,
               ),
               Expanded(
                 child: ListView.builder(
@@ -863,12 +1062,10 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
           ),
         ),
         Expanded(
-          child: SingleChildScrollView(
-            key: const Key('history-horizontal'),
-            controller: _horizontal,
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: math.max(68, widths.fold<double>(0, (a, b) => a + b)),
+          child: _scrollableVisitColumns(
+            columns,
+            SizedBox(
+              width: columns.width,
               child: Column(
                 children: [
                   Row(
@@ -877,6 +1074,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                         cell(
                           Column(
                             mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
                                 DateFormat('dd.MM.yy')
@@ -912,8 +1110,13 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                           ),
                           height: headerHeight,
                           width: widths[j],
-                          center: true,
-                          color: p.accentSoft,
+                          alignment: Alignment.centerRight,
+                          color: j == visits.length - 1
+                              ? Color.alphaBlend(
+                                  p.accent.withValues(alpha: .05),
+                                  p.accentSoft,
+                                )
+                              : p.accentSoft,
                         ),
                     ],
                   ),
@@ -988,6 +1191,55 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
       ],
     );
   }
+}
+
+/// A fragment of a value can read as a different number. Clip between visits
+/// so headers and values always enter and leave the viewport together.
+class _HistoryColumnsClipper extends CustomClipper<Rect> {
+  _HistoryColumnsClipper(this.controller, List<double> widths)
+    : super(reclip: controller) {
+    for (final width in widths) {
+      _edges.add(_edges.last + width);
+    }
+  }
+
+  final ScrollController controller;
+  final _edges = [0.0];
+  double get width => _edges.last;
+
+  (double, double) _visible() {
+    final position = controller.position;
+    final left = position.pixels.clamp(0.0, position.maxScrollExtent);
+    final right = left + position.viewportDimension;
+    final first = _edges.firstWhere((edge) => edge >= left - 1e-6);
+    final last = _edges.lastWhere((edge) => edge <= right + 1e-6);
+    return (first, math.max(first, last));
+  }
+
+  @override
+  Rect getClip(Size size) {
+    if (!controller.hasClients) return Offset.zero & size;
+    final (left, right) = _visible();
+    return Rect.fromLTRB(left, 0, right, size.height);
+  }
+
+  void keepColumnVisible() {
+    final (left, right) = _visible();
+    if (left < right) return;
+    final position = controller.position;
+    final previous = _edges.lastWhere(
+      (edge) => edge <= position.pixels,
+      orElse: () => 0,
+    );
+    final next = math.min(left, position.maxScrollExtent);
+    final target = position.pixels - previous <= next - position.pixels
+        ? previous
+        : next;
+    if (target != position.pixels) controller.jumpTo(target);
+  }
+
+  @override
+  bool shouldReclip(_HistoryColumnsClipper oldClipper) => true;
 }
 
 class _EventTimeline extends StatefulWidget {

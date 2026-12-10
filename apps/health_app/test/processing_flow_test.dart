@@ -362,7 +362,14 @@ void main() {
           ),
           child: child!,
         ),
-        home: ProcessingPage(model: vm),
+        home: Scaffold(
+          extendBody: true,
+          bottomNavigationBar: const SizedBox(
+            key: Key('processing-host-navigation'),
+            height: 86,
+          ),
+          body: ProcessingPage(model: vm),
+        ),
       );
       await tester.pumpWidget(app(const Locale('ru')));
       await tester.pumpAndSettle();
@@ -387,6 +394,15 @@ void main() {
       await tester.pumpAndSettle();
       final confirm = find.byKey(const Key('draft-confirm'));
       await tester.ensureVisible(confirm);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(confirm).dy,
+        lessThanOrEqualTo(
+          tester
+              .getTopLeft(find.byKey(const Key('processing-host-navigation')))
+              .dy,
+        ),
+      );
       await tester.tap(confirm);
       await tester.pumpAndSettle();
       expect(

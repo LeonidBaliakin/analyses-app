@@ -31,6 +31,7 @@ final class HomeWidgetData {
     this.low,
     this.high,
     this.aliases = const [],
+    this.fromExample = false,
   });
 
   final String id, title, description, unit;
@@ -45,6 +46,16 @@ final class HomeWidgetData {
   final List<HomePoint> points;
   final double? low, high;
   final List<String> aliases;
+  final bool fromExample;
+
+  String displayValue(HomePoint point, String locale) =>
+      fromExample && locale == 'ru' && point.value != null
+      ? point.raw.replaceFirst('.', ',')
+      : point.raw;
+
+  Color pointColor(OrangePalette palette, String status) => fromExample
+      ? exampleHomePointColor(palette, status)
+      : homePointColor(palette, status);
 
   HomeWidgetData? get highlight =>
       metrics
@@ -92,12 +103,13 @@ HomeWidgetData demoHomeMetric(DemoResult r, {String description = ''}) =>
     HomeWidgetData(
       id: 'metric:${r.id}',
       kind: HomeWidgetKind.metric,
-      title: r.name,
+      title: r.id == '0-0' ? 'HbA1c' : r.name,
       icon: Icons.show_chart,
       description: description,
       unit: r.unit,
       low: r.low,
       high: r.high,
+      fromExample: true,
       points: [
         for (final p in r.points)
           (
@@ -136,6 +148,7 @@ HomeWidgetData _demoSystemData(
   return HomeWidgetData(
     id: 'system:${system.id}',
     kind: HomeWidgetKind.system,
+    fromExample: true,
     title: title,
     description: systemSubtitle(context, system.id),
     icon: Icons.dashboard_outlined,
@@ -347,3 +360,13 @@ Color homePointColor(OrangePalette p, String status) => switch (status) {
   'high' => p.red,
   _ => p.accent,
 };
+
+Color exampleHomePointColor(OrangePalette palette, String status) {
+  final dark = palette.card.computeLuminance() < .18;
+  return switch (status) {
+    'ok' => dark ? palette.green : const Color(0xFF11804E),
+    'high' => dark ? const Color(0xFFFFBB78) : const Color(0xFFAB5300),
+    'low' => dark ? palette.blue : const Color(0xFF275D9B),
+    _ => palette.muted,
+  };
+}

@@ -40,23 +40,29 @@ final class PluginDeviceAccess implements DeviceAccessGateway {
           // No storage or manage-all-files permission is needed.
           AttachmentSource.files => await files.openFile(),
         };
-        return file == null ? null : await _selection(file);
+        return file == null ? null : _selection(file);
       });
+
+  @override
+  Future<List<SelectedAttachment>> pickFiles() => _translate(
+    () async => (await files.openFiles()).map(_selection).toList(),
+  );
 
   @override
   Future<List<SelectedAttachment>> recoverAttachments() => _translate(() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return [];
     final response = await _picker.retrieveLostData();
     if (response.exception != null) throw response.exception!;
-    return Future.wait((response.files ?? <XFile>[]).map(_selection));
+    return (response.files ?? <XFile>[]).map(_selection).toList();
   });
 
-  Future<SelectedAttachment> _selection(XFile file) async => SelectedAttachment(
-    name: file.name,
-    size: await file.length(),
-    readBytes: file.readAsBytes,
-    openRead: () => file.openRead(),
-  );
+  SelectedAttachment _selection(XFile file) =>
+      SelectedAttachment.withDeferredSize(
+        name: file.name,
+        readSize: file.length,
+        readBytes: file.readAsBytes,
+        openRead: () => file.openRead(),
+      );
 
   @override
   Future<DeviceCoordinates> locate({bool requestPermission = true}) =>

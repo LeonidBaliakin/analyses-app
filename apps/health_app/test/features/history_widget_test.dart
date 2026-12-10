@@ -121,6 +121,93 @@ void main() {
     expect(find.byKey(const Key('system-search')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('history appends a shared unit only when the name lacks it', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(480, 884);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final day = CalendarDate(2026, 12, 2);
+    final rows = [
+      for (final (name, unit) in [
+        ('Нейтрофилы, %', '%'),
+        ('Эозинофилы (%)', '%'),
+        ('Ферритин (нг/мл)', 'нг/мл'),
+        ('Лейкоциты', 'тыс/мкл'),
+        ('Hb, %', '%'),
+      ])
+        HistoryRow(
+          id: name,
+          name: name,
+          group: 'Кровь',
+          points: [HistoryPoint(date: day, value: '5.30', unit: unit)],
+        ),
+    ];
+    final model = HistoryViewModel(HistoryData(rows: rows), today: day);
+    addTearDown(model.dispose);
+    await tester.pumpWidget(app(model, 'ru'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Нейтрофилы, %', findRichText: true), findsOneWidget);
+    expect(find.text('Эозинофилы (%)', findRichText: true), findsOneWidget);
+    expect(find.text('Ферритин (нг/мл)', findRichText: true), findsOneWidget);
+    expect(find.text('Лейкоциты, тыс/мкл', findRichText: true), findsOneWidget);
+    expect(find.text('5.30'), findsNWidgets(5));
+    expect(model.printSnapshot().rows.first.points.single.unit, '%');
+    final compactRow = find.byKey(const ValueKey('history-row-Hb, %'));
+    expect(tester.getSize(compactRow).height, lessThan(30));
+  });
+
+  testWidgets('history shows only complete visit columns at viewport edges', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(480, 884);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final model = HistoryViewModel(data(), today: CalendarDate(2026, 11, 27));
+    addTearDown(model.dispose);
+    await tester.pumpWidget(app(model, 'ru'));
+    await tester.pumpAndSettle();
+
+    final scroll = find.byKey(const Key('history-horizontal'));
+    final controller = tester.widget<SingleChildScrollView>(scroll).controller!;
+    Rect displayedColumns() {
+      final columns = find.byKey(const Key('history-visit-columns'));
+      return tester
+          .widget<ClipRect>(columns)
+          .clipper!
+          .getClip(tester.getSize(columns));
+    }
+
+    // At 480 dp the latest four 68 dp columns fit completely. The previous
+    // column was partially painted at the left edge of the viewport.
+    expect(controller.offset, controller.position.maxScrollExtent);
+    expect(displayedColumns().left, 7 * 68);
+    expect(displayedColumns().right, 11 * 68);
+
+    await tester.drag(scroll, const Offset(100, 0));
+    await tester.pumpAndSettle();
+    expect(displayedColumns().left, lessThan(7 * 68));
+    expect(displayedColumns().left % 68, 0);
+    expect(displayedColumns().right % 68, 0);
+
+    tester.view.physicalSize = const Size(320, 884);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await tester.pumpAndSettle();
+    await tester.drag(scroll, const Offset(45, 0));
+    await tester.pumpAndSettle();
+    expect(displayedColumns().width, greaterThan(0));
+    expect(displayedColumns().left, greaterThanOrEqualTo(controller.offset));
+    expect(
+      displayedColumns().right,
+      lessThanOrEqualTo(
+        controller.offset + controller.position.viewportDimension,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
   for (final language in ['ru', 'en']) {
     testWidgets(
       'selection survives collapsed search, rotation, keyboard and resize $language',
@@ -204,11 +291,11 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('history-period')));
         await tester.pumpAndSettle();
-        await tester.tap(
-          find
-              .text(language == 'ru' ? 'Две последние' : 'Latest two visits')
-              .last,
+        final recent = find.text(
+          language == 'ru' ? 'Две последние' : 'Latest two visits',
         );
+        await tester.ensureVisible(recent);
+        await tester.tap(recent);
         await tester.pumpAndSettle();
         expect(m.dates, hasLength(2));
         expect(tester.takeException(), isNull);

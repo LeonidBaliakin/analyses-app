@@ -133,7 +133,18 @@ void main() {
           '2026-11-20',
         );
         await tester.pumpAndSettle();
+        expect(find.textContaining('Synthetic marker'), findsOneWidget);
+        final apply = find.byKey(const Key('history-apply-period'));
+        await tester.ensureVisible(apply);
+        await tester.tap(apply);
+        await tester.pumpAndSettle();
         expect(find.textContaining('Synthetic marker'), findsNothing);
+        await tester.tap(find.byKey(const Key('history-period')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.text(language == 'ru' ? 'Выбрать даты' : 'Choose dates').last,
+        );
+        await tester.pumpAndSettle();
         tester.view.physicalSize = const Size(700, 1000);
         await tester.pumpWidget(app(Scaffold(body: home()), language, dark));
         await tester.pumpAndSettle();
@@ -149,6 +160,9 @@ void main() {
           '2026-11-01',
         );
         await tester.pumpAndSettle();
+        await tester.ensureVisible(apply);
+        await tester.tap(apply);
+        await tester.pumpAndSettle();
         final button = find.byKey(const Key('history-export'));
         await tester.ensureVisible(button);
         await tester.tap(button);
@@ -161,18 +175,32 @@ void main() {
         expect(exported, contains('unknown'));
         expect(exported, contains('&lt;script&gt;'));
         expect(exported, isNot(contains('<script>')));
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('history-period')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.text(language == 'ru' ? 'Выбрать даты' : 'Choose dates').last,
+        );
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('report-to')),
           '2026-10-01',
         );
         await tester.pumpAndSettle();
+        await tester.ensureVisible(apply);
+        await tester.tap(apply);
+        await tester.pumpAndSettle();
         expect(tester.widget<PopupMenuButton<int>>(button).enabled, isFalse);
+        expect(find.byKey(const Key('history-filter-panel')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('history-period')));
+        await tester.pumpAndSettle();
+        expect(tester.widget<PopupMenuButton<int>>(button).enabled, isTrue);
+        expect(find.textContaining('Synthetic marker'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
-    testWidgets('period placement follows compact layout $language', (
-      tester,
-    ) async {
+    testWidgets('compact history layout $language', (tester) async {
       final repo = MemoryRecordsRepository();
       repo.entries['local-profile'] = const RecordEntry(
         MedicalProfile(id: 'local-profile', name: 'SYNTHETIC'),
@@ -220,21 +248,44 @@ void main() {
       final period = find.byKey(const Key('history-period'));
       final events = find.byKey(const Key('history-events-toggle'));
       final export = find.byKey(const Key('history-export'));
+      final toolbar = find.byKey(const Key('history-action-bar'));
+      final rotate = find.byKey(const Key('history-rotate'));
+      final legend = find.byTooltip(
+        language == 'ru' ? 'Обозначения в таблице' : 'Table legend',
+      );
       expect(period, findsOneWidget);
       expect(events, findsOneWidget);
       expect(export, findsOneWidget);
       final periodCenter = tester.getCenter(period).dx;
       final eventsCenter = tester.getCenter(events).dx;
+      final legendCenter = tester.getCenter(legend).dx;
       final exportCenter = tester.getCenter(export).dx;
+      expect(eventsCenter, lessThan(legendCenter));
+      expect(periodCenter, greaterThan(legendCenter));
+      expect(periodCenter, lessThan(exportCenter));
       expect(
-        periodCenter > eventsCenter && periodCenter < exportCenter,
-        isTrue,
-        reason:
-            'compact period sits between legend and export '
-            '(period=$periodCenter events=$eventsCenter export=$exportCenter)',
+        tester.getBottomRight(rotate).dy,
+        closeTo(tester.getTopRight(toolbar).dy - 10, 1),
       );
+      expect(tester.getTopRight(rotate).dx, closeTo(480 - 8, 1));
+      final table = find.byKey(const Key('history-horizontal'));
+      final tableTop = tester.getTopLeft(table).dy;
+      expect(tableTop, lessThan(45));
+      await tester.tap(events);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(table).dy, greaterThan(tableTop));
+      await tester.tap(events);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(table).dy, tableTop);
       await tester.tap(period);
       await tester.pumpAndSettle();
+      final panel = find.byKey(const Key('history-filter-panel'));
+      expect(panel, findsOneWidget);
+      expect(rotate, findsNothing);
+      expect(
+        tester.getBottomRight(panel).dy,
+        lessThan(tester.getTopRight(toolbar).dy),
+      );
       await tester.tap(
         find.text(language == 'ru' ? 'Выбрать даты' : 'Choose dates').last,
       );

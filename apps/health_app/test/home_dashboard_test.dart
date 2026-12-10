@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:design_system/design_system.dart';
 import 'package:health_app/features/summary/src/views/home_grid.dart';
 import 'package:health_app/app/health_app.dart';
 import 'package:health_app/features/records/records.dart';
 import 'package:health_app/features/results/results.dart';
 import 'package:health_app/features/settings/settings.dart';
 import 'package:health_app/presentation/demo_catalog.dart';
+import 'package:health_app/presentation/reference_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/memory_preferences_repository.dart';
@@ -111,12 +113,58 @@ void main() {
     for (final key in ['nav-1', 'nav-3']) {
       await press(tester, find.byKey(Key(key)));
       expect(backToOwn, findsOneWidget, reason: key);
+      if (key == 'nav-1') {
+        final toolbar = find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('Nearby doctors'),
+        );
+        expect(toolbar, findsOneWidget);
+      }
     }
     for (final key in ['more-results', 'more-sharing']) {
       await press(tester, find.byKey(const Key('nav-4')));
       await press(tester, find.byKey(Key(key)));
       expect(backToOwn, findsOneWidget, reason: key);
       expect(find.text('Sign in'), findsNothing);
+      if (key == 'more-results') {
+        final notice = find.byKey(const Key('compact-example-notice'));
+        final actions = find.byType(VisitHistoryActions);
+        expect(tester.getTopLeft(notice).dx, closeTo(12, 1));
+        expect(
+          tester.getTopLeft(actions).dy - tester.getBottomLeft(notice).dy,
+          inInclusiveRange(0, 15),
+        );
+        final reason = find.text('+ reason').first;
+        final target = find
+            .ancestor(of: reason, matching: find.byType(InkWell))
+            .first;
+        final reasonRow = find.byKey(tester.widget<InkWell>(target).key!);
+        await press(tester, reason);
+        await press(tester, find.text('Checkup').last);
+        await press(
+          tester,
+          find.widgetWithText(FilledButton, 'Save on device'),
+        );
+        expect(
+          find.descendant(of: reasonRow, matching: find.text('Checkup')),
+          findsOneWidget,
+        );
+        expect(find.text('Checkup 2'), findsOneWidget);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        tester.view.physicalSize = const Size(320, 844);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('demo-visits-stacked')), findsOneWidget);
+        expect(find.byKey(const Key('example-lab-visit-0')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        tester.view.physicalSize = const Size(390, 844);
+        tester.platformDispatcher.textScaleFactorTestValue = 1;
+        await tester.pumpAndSettle();
+        await press(tester, find.byKey(const Key('example-lab-visit-0')));
+        expect(find.text('06.10.26 · ИНВИТРО'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
     }
     await press(tester, backToOwn);
     expect(find.text('Add your first test'), findsOneWidget);
@@ -151,7 +199,11 @@ void main() {
     await press(tester, find.widgetWithText(FilledButton, 'Done'));
     expect(store.value.uiSelections['home.example.formats'], ['system:0']);
     final systemCard = find.byKey(const Key('home-widget-system:0'));
-    for (final latest in ['6.7 %', '5.8 %']) {
+    expect(
+      find.descendant(of: systemCard, matching: find.text('HbA1c · %')),
+      findsOneWidget,
+    );
+    for (final latest in ['6.7', '5.8']) {
       expect(
         find.descendant(of: systemCard, matching: find.text(latest)),
         findsOneWidget,
@@ -392,12 +444,35 @@ void main() {
     expect(background(first), isNotNull);
     expect(background(second), isNotNull);
     expect(background(first), isNot(background(second)));
+    final firstCard = find.byKey(const Key('home-widget-system:0'));
+    final card = find.descendant(
+      of: firstCard,
+      matching: find.byType(PaperCard),
+    );
+    final cardBounds = tester.getRect(card);
+    expect(tester.getTopLeft(first).dx, closeTo(cardBounds.left, 1));
+    expect(tester.getTopRight(first).dx, closeTo(cardBounds.right, 1));
+    final glucoseCard = find.byKey(const Key('home-widget-metric:0-1'));
+    Finder glucoseChild(String key) =>
+        find.descendant(of: glucoseCard, matching: find.byKey(Key(key)));
+    for (final date in ['06.09.26', '06.10.26']) {
+      final reading = tester.getCenter(
+        glucoseChild('home-reference-reading-$date'),
+      );
+      final marker = tester.getCenter(
+        glucoseChild('home-reference-marker-$date'),
+      );
+      expect(reading.dx, closeTo(marker.dx, 10));
+      expect(
+        date == '06.09.26' ? reading.dy < marker.dy : reading.dy > marker.dy,
+        isTrue,
+      );
+    }
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     tester.view.physicalSize = const Size(320, 884);
     await tester.pumpAndSettle();
     expect(first, findsOneWidget);
     expect(second, findsOneWidget);
-    final firstCard = find.byKey(const Key('home-widget-system:0'));
     final expand = find.descendant(
       of: firstCard,
       matching: find.byTooltip('Expand card'),

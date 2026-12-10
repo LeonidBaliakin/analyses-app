@@ -9,27 +9,28 @@ import '../../../platform/device_access.dart';
 import 'upload_context_view_model.dart';
 import 'visit_reason_picker.dart';
 
+typedef PrepareUploadContext = Future<UploadContextViewModel?> Function(
+  SelectedAttachment,
+  AttachmentSource,
+);
+
 /// The composition root supplies persistence and medical confirmation commands.
 class UploadContextScope extends InheritedWidget {
   const UploadContextScope({
-    required this.create,
+    required this.beginSelection,
     this.openOriginal,
     this.reviewOriginal,
     required super.child,
     super.key,
   });
-  final Future<UploadContextViewModel?> Function(
-    SelectedAttachment,
-    AttachmentSource,
-  )
-  create;
+  final PrepareUploadContext Function() beginSelection;
   final Future<void> Function(BuildContext, String)? openOriginal;
   final Future<void> Function(BuildContext, String)? reviewOriginal;
   static UploadContextScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<UploadContextScope>();
   @override
   bool updateShouldNotify(UploadContextScope old) =>
-      create != old.create ||
+      beginSelection != old.beginSelection ||
       openOriginal != old.openOriginal ||
       reviewOriginal != old.reviewOriginal;
 }

@@ -2,6 +2,8 @@ import 'package:health_app/features/capture/src/event_capture_view.dart';
 
 import 'dart:ui' show DisplayFeature, DisplayFeatureType, DisplayFeatureState;
 import 'dart:io';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:local_store/local_store.dart';
@@ -9,6 +11,10 @@ import 'package:local_store/local_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:health_app/app/health_app.dart';
+import 'package:health_app/features/capture/capture.dart'
+    show UploadContextForm;
+import 'package:health_app/features/device_access/device_access.dart';
+import 'package:health_app/features/documents/documents.dart';
 import 'package:health_app/features/records/records.dart';
 import 'package:health_app/features/settings/settings.dart';
 import 'package:health_app/presentation/demo_catalog.dart';
@@ -17,6 +23,7 @@ import 'package:medical_terminology/medical_terminology.dart';
 
 import 'support/memory_preferences_repository.dart';
 import 'support/memory_records_repository.dart';
+import 'support/fake_device_access.dart';
 
 Future<RecordsViewModel> launch(
   WidgetTester tester,
@@ -26,6 +33,8 @@ Future<RecordsViewModel> launch(
   AppThemeMode theme = AppThemeMode.light,
   GlobalKey? captureKey,
   TerminologyCatalog? terminology,
+  DeviceAccessViewModel? deviceAccess,
+  OriginalsViewModel? originals,
 }) async {
   var sequence = 0;
   final model = RecordsViewModel(
@@ -49,6 +58,8 @@ Future<RecordsViewModel> launch(
     catalog: catalog!,
     records: model,
     initialLocation: route,
+    deviceAccess: deviceAccess,
+    originals: originals,
   );
   await tester.pumpWidget(
     captureKey == null ? app : RepaintBoundary(key: captureKey, child: app),
@@ -95,6 +106,120 @@ MemoryRecordsRepository withProfile() => MemoryRecordsRepository()
   );
 
 void main() {
+  testWidgets(
+    'one file selection imports valid reports despite a failed file',
+    (tester) async {
+      final directory = Directory.systemTemp.createTempSync('analyses-batch-');
+      final file = File('${directory.path}/records.sqlite');
+      var db = RecordsDatabase(NativeDatabase(file));
+      addTearDown(() async {
+        await db.close();
+        directory.deleteSync(recursive: true);
+      });
+
+      final fixtures = {
+        for (final name in ['first.pdf', 'unreadable.pdf', 'last.pdf'])
+          name: Uint8List.fromList(utf8.encode('%PDF-1.7\n$name\n%%EOF')),
+        'unsupported.txt': Uint8List.fromList(utf8.encode('Synthetic text')),
+      };
+      var readable = false;
+      final attachments = [
+        for (final entry in fixtures.entries)
+          SelectedAttachment.withDeferredSize(
+            name: entry.key,
+            readSize: () async {
+              if (entry.key == 'unreadable.pdf' && !readable) {
+                throw const FileSystemException('Synthetic read failure');
+              }
+              return entry.value.length;
+            },
+            readBytes: () async => entry.value,
+          ),
+      ];
+      final gateway = FakeDeviceAccess()..fileSelections = attachments;
+      var sequence = 0;
+      final originals = OriginalsViewModel(
+        repository: db,
+        profileId: RecordsViewModel.profileId,
+        newId: () => 'original-${sequence++}',
+        clock: () => DateTime.utc(2026, 12, 9),
+        device: gateway,
+        saveCopy: (_, _) async {},
+        gatewayFactory: (_, _) =>
+            throw UnsupportedError('No network in fixture'),
+        acceptLocalAnalysis: (original, bytes, name) async {
+          await db.importAnalysisOriginal(
+            original,
+            bytes,
+            MedicalProfile(id: original.profileId, name: name),
+          );
+        },
+      );
+      final records = await launch(
+        tester,
+        db,
+        deviceAccess: DeviceAccessViewModel(gateway: gateway),
+        originals: originals,
+      );
+      await tap(tester, find.byKey(const Key('history-add-analysis')));
+      final choose = find.text('File or PDF');
+      await tap(tester, choose);
+      expect(gateway.pickCalls, 1);
+      expect(find.byType(UploadContextForm), findsOneWidget);
+      expect(
+        originals.originals.map((o) => o.fileName),
+        unorderedEquals(['first.pdf', 'last.pdf']),
+      );
+
+      await tap(tester, find.byTooltip('Close').hitTestable().last);
+      final failure = find.textContaining('unreadable.pdf\nCould not open');
+      expect(failure, findsOneWidget);
+      expect(
+        find.textContaining('unsupported.txt\nSupported originals: PDF'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Saving to medical history'), findsNothing);
+      readable = true;
+      await tap(tester, failure);
+      await tap(tester, find.byTooltip('Close').hitTestable().last);
+      expect(originals.originals, hasLength(3));
+      expect(failure, findsNothing);
+
+      gateway.fileSelections = [];
+      await tap(tester, choose);
+      expect(
+        find.text('Selection cancelled. No file was added.'),
+        findsOneWidget,
+      );
+      expect(originals.originals, hasLength(3));
+
+      gateway.fileSelections = [attachments.first, attachments[2]];
+      await tap(tester, choose);
+      expect(originals.originals, hasLength(3));
+      expect(
+        records.entries.where((entry) => entry.record is LabResult),
+        isEmpty,
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      await tester.runAsync(db.close);
+      db = RecordsDatabase(NativeDatabase(file));
+      final persisted = (await tester.runAsync(
+        () => db.listOriginals(RecordsViewModel.profileId),
+      ))!;
+      expect(
+        persisted.map((o) => o.fileName),
+        unorderedEquals(['first.pdf', 'unreadable.pdf', 'last.pdf']),
+      );
+      for (final original in persisted) {
+        final restored = await tester.runAsync(
+          () => db.readOriginal(original.profileId, original.originalId),
+        );
+        expect(restored, fixtures[original.fileName]);
+      }
+    },
+  );
+
   testWidgets(
     'manual visit shows the local date without changing its stored value',
     (tester) async {

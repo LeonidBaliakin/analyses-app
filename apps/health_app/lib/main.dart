@@ -47,6 +47,7 @@ Future<void> main() async {
   final preferences = SharedPreferencesAsync();
   final settings = SettingsViewModel(
     repository: SharedPreferencesRepository(preferences),
+    exampleContactsStore: PreferencesExampleContactsStore(preferences),
   );
   await settings.load();
   final catalog = await DemoCatalog.load();
@@ -192,6 +193,9 @@ Future<void> main() async {
   runApp(
     HealthApp(
       supportDraftStore: PreferencesSupportDraftStore(preferences),
+      exampleLocationRepository: SharedPreferencesLocationRepository.example(
+        preferences,
+      ),
       settings: settings,
       catalog: catalog,
       deviceAccess: deviceAccess,

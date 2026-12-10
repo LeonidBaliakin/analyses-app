@@ -11,6 +11,7 @@ final class FakeDeviceAccess implements DeviceAccessGateway {
   bool locationSettings = false;
   AttachmentSource? lastSource;
   SelectedAttachment? selection;
+  List<SelectedAttachment>? fileSelections;
   List<SelectedAttachment> recovered = [];
   AccessIssue? pickIssue;
   AccessIssue? locationIssue;
@@ -27,6 +28,17 @@ final class FakeDeviceAccess implements DeviceAccessGateway {
     lastSource = source;
     if (pickIssue case final issue?) throw DeviceAccessException(issue);
     return pendingPick == null ? selection : await pendingPick;
+  }
+
+  @override
+  Future<List<SelectedAttachment>> pickFiles() async {
+    if (fileSelections case final files?) {
+      pickCalls++;
+      lastSource = AttachmentSource.files;
+      if (pickIssue case final issue?) throw DeviceAccessException(issue);
+      return files;
+    }
+    return [?await pick(AttachmentSource.files)];
   }
 
   @override
