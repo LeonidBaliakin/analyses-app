@@ -120,14 +120,9 @@ class _DirectoryPageState extends State<DirectoryPage> {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
-        backgroundColor: p.orangeSoft,
-        foregroundColor:
-            _sampleLabs && Theme.of(context).brightness == Brightness.dark
-            ? p.ink
-            : const Color(0xFF893900),
-        side: _sampleLabs
-            ? BorderSide(color: OrangePalette.orange.withValues(alpha: .6))
-            : null,
+        backgroundColor: p.captureSurface,
+        foregroundColor: p.captureInk,
+        side: BorderSide(color: p.captureBorder),
         padding: _sampleLabs ? const EdgeInsets.symmetric(horizontal: 8) : null,
       ),
       onPressed: model.selectBasicTests,

@@ -169,12 +169,13 @@ Future<void> showShellMore(
                             key: ValueKey('more-$id'),
                             onPressed: () => select(action),
                             style: OutlinedButton.styleFrom(
+                              foregroundColor: id == 'example'
+                                  ? p.accent
+                                  : null,
                               backgroundColor: id == 'example'
                                   ? p.accentSoft
                                   : null,
-                              side: BorderSide(
-                                color: id == 'example' ? p.accent : p.line,
-                              ),
+                              side: BorderSide(color: p.line),
                               minimumSize: const Size(0, 60),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -190,16 +191,16 @@ Future<void> showShellMore(
                                   width: compact ? 29 : 34,
                                   height: compact ? 29 : 34,
                                   decoration: BoxDecoration(
-                                    color: p.orangeSoft,
+                                    color: id == 'example'
+                                        ? p.card
+                                        : p.launchSurface,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Icon(
                                     icon,
-                                    color:
-                                        Theme.of(context).brightness ==
-                                            Brightness.dark
-                                        ? Colors.white
-                                        : const Color(0xFFA9400B),
+                                    color: id == 'example'
+                                        ? p.accent
+                                        : p.launchInk,
                                     size: compact ? 18 : 21,
                                   ),
                                 ),

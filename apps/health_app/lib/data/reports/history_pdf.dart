@@ -1,5 +1,6 @@
 import 'dart:ui' show Locale;
 
+import 'package:design_system/design_system.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -103,8 +104,10 @@ Future<Uint8List> buildHistoryPdf(
             ),
             cellStyle: const pw.TextStyle(fontSize: 8),
             cellPadding: const pw.EdgeInsets.all(4),
-            headerDecoration: const pw.BoxDecoration(
-              color: PdfColor.fromInt(0xfff0edfb),
+            headerDecoration: pw.BoxDecoration(
+              color: PdfColor.fromInt(
+                OrangePalette.light.historyHeader.toARGB32(),
+              ),
             ),
             columnWidths: {
               0: const pw.FlexColumnWidth(2.6),

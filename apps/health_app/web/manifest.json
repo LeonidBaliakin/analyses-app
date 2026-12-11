@@ -3,7 +3,7 @@
   "short_name": "Orange Health",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#FAF7FC",
+  "background_color": "#F4F2F9",
   "theme_color": "#F97316",
   "description": "Personal health records and medical history.",
   "prefer_related_applications": false,

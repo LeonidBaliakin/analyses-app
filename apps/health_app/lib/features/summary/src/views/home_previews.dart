@@ -617,7 +617,7 @@ class HomeReferenceComparison extends StatelessWidget {
                           height: 7,
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: p.line,
+                              gradient: p.rangeTrack,
                               borderRadius: BorderRadius.circular(5),
                             ),
                           ),
@@ -636,7 +636,12 @@ class HomeReferenceComparison extends StatelessWidget {
                                     : 1 - position(metric.high!)),
                             top: 5,
                             height: 7,
-                            child: ColoredBox(color: p.greenSoft),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: p.comparisonReference,
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                            ),
                           ),
                         for (final (i, point) in points.indexed)
                           Positioned(
@@ -765,7 +770,7 @@ class HomeReferenceComparison extends StatelessWidget {
                       height: 8,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Color.lerp(p.line, p.accent, .26),
+                          color: p.comparisonTrack,
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
@@ -778,12 +783,7 @@ class HomeReferenceComparison extends StatelessWidget {
                         height: 8,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Color.lerp(p.greenSoft, p.green, .28)!,
-                                Color.lerp(p.greenSoft, p.green, .66)!,
-                              ],
-                            ),
+                            gradient: p.comparisonReference,
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),

@@ -394,9 +394,9 @@ class _ContextChartState extends State<ContextChart> {
   ) {
     final p = OrangePalette.of(context), l = AppLocalizations.of(context);
     final color = switch (event.kind) {
-      ContextKind.medication => p.accent,
+      ContextKind.medication => p.medication,
       ContextKind.hospitalization => p.blue,
-      ContextKind.illness => OrangePalette.orange,
+      ContextKind.illness => OrangePalette.previous,
       _ => p.muted,
     };
     final a = _x(event.start, start, end, width),
@@ -603,7 +603,7 @@ class _TrendPainter extends CustomPainter {
           b = high == null ? 24.0 : y(high!);
       canvas.drawRect(
         Rect.fromLTRB(42, math.min(a, b), size.width - 16, math.max(a, b)),
-        Paint()..color = p.greenSoft.withValues(alpha: .5),
+        Paint()..color = p.referenceBand,
       );
       for (final v in [low, high].whereType<double>()) {
         canvas.drawLine(

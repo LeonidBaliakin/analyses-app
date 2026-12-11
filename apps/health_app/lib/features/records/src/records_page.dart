@@ -415,7 +415,7 @@ class _RecordsPageState extends State<RecordsPage> with WidgetsBindingObserver {
     return ColorTile(
       title: style.title,
       subtitle: l.resultCount(count),
-      icon: Icon(style.icon, color: Colors.white),
+      icon: Icon(style.icon, color: OrangePalette.onBrand),
       color: style.color,
       empty: count == 0,
       footer: Text(l.localManual),

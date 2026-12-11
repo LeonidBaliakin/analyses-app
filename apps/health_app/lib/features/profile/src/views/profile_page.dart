@@ -76,6 +76,66 @@ class ProfilePage extends StatelessWidget {
                 9 *
                 100)
             .round();
+    Widget profileTile(int i) {
+      final status = completion(i);
+      final (
+        surface,
+        border,
+        stripe,
+        iconSurface,
+        iconColor,
+      ) = switch (status) {
+        ProfileCompletion.filled => (
+          p.profileFilledSurface,
+          p.profileFilledBorder,
+          p.profileFilledStripe,
+          p.profileFilledIconSurface,
+          p.profileFilledIcon,
+        ),
+        ProfileCompletion.partial => (
+          p.profilePartialSurface,
+          p.profilePartialBorder,
+          p.profilePartialStripe,
+          p.profilePartialIconSurface,
+          p.profilePartialIcon,
+        ),
+        ProfileCompletion.empty => (
+          p.card,
+          p.line,
+          null,
+          p.accentSoft,
+          p.accentInk,
+        ),
+      };
+      return SpotlightAnchor(
+        id: 'profile-$i',
+        child: ColorTile(
+          quiet: true,
+          title: profileTitle(context, i),
+          subtitle: profileSubtitle(context, i),
+          icon: SvgPicture.asset(
+            'assets/icons/profile_${['cmp', 'base', 'med', 'weight', 'ill', 'hosp', 'all', 'health', 'life', 'docs'][i]}.svg',
+            colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+          ),
+          color: iconColor,
+          surface: surface,
+          borderColor: border,
+          leadingStripe: stripe,
+          iconSurface: iconSurface,
+          footer: _ProfileFooter(
+            summary: localProfile == null
+                ? catalog.profileCards[i].split('\n').skip(2).firstOrNull ?? ''
+                : i == 9
+                ? ''
+                : l.profileEntries(state.count(i)),
+            completion: status,
+            documents: i == 9 && onDocuments == null,
+          ),
+          onTap: () => _open(context, i),
+        ),
+      );
+    }
+
     return ReferencePage(
       showDemoNotice: localProfile == null,
       children: [
@@ -159,41 +219,7 @@ class ProfilePage extends StatelessWidget {
         const SizedBox(height: 12),
         AdaptiveTiles(
           children: [
-            for (final i in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
-              SpotlightAnchor(
-                id: 'profile-$i',
-                child: ColorTile(
-                  quiet: true,
-                  title: profileTitle(context, i),
-                  subtitle: profileSubtitle(context, i),
-                  icon: SvgPicture.asset(
-                    'assets/icons/profile_${['cmp', 'base', 'med', 'weight', 'ill', 'hosp', 'all', 'health', 'life', 'docs'][i]}.svg',
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFF56359C),
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                  color: switch (completion(i)) {
-                    ProfileCompletion.filled => p.green,
-                    ProfileCompletion.partial => p.accent,
-                    ProfileCompletion.empty => p.muted,
-                  },
-                  footer: _ProfileFooter(
-                    summary: localProfile == null
-                        ? catalog.profileCards[i]
-                                  .split('\n')
-                                  .skip(2)
-                                  .firstOrNull ??
-                              ''
-                        : i == 9
-                        ? ''
-                        : l.profileEntries(state.count(i)),
-                    completion: completion(i),
-                    documents: i == 9 && onDocuments == null,
-                  ),
-                  onTap: () => _open(context, i),
-                ),
-              ),
+            for (final i in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) profileTile(i),
           ],
         ),
         ...extraChildren,
@@ -266,13 +292,13 @@ class _ProfileFooter extends StatelessWidget {
       ProfileCompletion.filled => (l.filled, p.green, p.greenSoft),
       ProfileCompletion.partial => (
         l.profilePartiallyFilled,
-        p.accent,
-        p.accentSoft,
+        p.profilePartialPillInk,
+        p.profilePartialPill,
       ),
       ProfileCompletion.empty => (
         documents ? l.comingSoon : l.profileNotFilled,
-        p.secondary,
-        p.paper,
+        p.muted,
+        p.mutedSurface,
       ),
     };
     return Column(

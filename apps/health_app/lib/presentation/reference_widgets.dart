@@ -119,6 +119,7 @@ Future<void> showReferenceSheet(
   bool orange = false,
   bool fullscreen = false,
   bool plainHeader = false,
+  bool uploadHeader = false,
   Widget? titleWidget,
   Widget? footer,
   Future<bool> Function()? beforeClose,
@@ -130,6 +131,7 @@ Future<void> showReferenceSheet(
     context: context,
     barrierDismissible: beforeClose == null,
     builder: (context) {
+      final p = OrangePalette.of(context);
       Future<void> close() async {
         if (closing) return;
         closing = true;
@@ -171,14 +173,12 @@ Future<void> showReferenceSheet(
                     decoration: BoxDecoration(
                       gradient: orange
                           ? OrangePalette.orangeGradient
+                          : uploadHeader
+                          ? OrangePalette.uploadGradient
                           : plainHeader
                           ? null
-                          : OrangePalette.violetGradient,
-                      color: orange
-                          ? null
-                          : plainHeader
-                          ? OrangePalette.of(context).card
-                          : OrangePalette.of(context).accentSoft,
+                          : p.headerGradient(),
+                      color: plainHeader ? p.card : null,
                     ),
                     padding: EdgeInsets.fromLTRB(
                       16,
@@ -196,7 +196,9 @@ Future<void> showReferenceSheet(
                                 style: TextStyle(
                                   fontSize: plainHeader ? 18 : 16,
                                   fontWeight: FontWeight.w800,
-                                  color: plainHeader ? null : Colors.white,
+                                  color: plainHeader
+                                      ? null
+                                      : OrangePalette.onBrand,
                                 ),
                               ),
                         ),
@@ -204,15 +206,17 @@ Future<void> showReferenceSheet(
                           tooltip: AppLocalizations.of(context).close,
                           style: IconButton.styleFrom(
                             backgroundColor: plainHeader
-                                ? OrangePalette.of(context).accentSoft
-                                : Colors.white.withValues(alpha: .18),
+                                ? p.accentSoft
+                                : uploadHeader
+                                ? p.uploadCloseSurface
+                                : p.dialogCloseSurface,
                             minimumSize: const Size(44, 44),
                             maximumSize: const Size(44, 44),
                           ),
                           icon: const Icon(Icons.close, size: 18),
                           color: plainHeader
-                              ? OrangePalette.of(context).accent
-                              : Colors.white,
+                              ? p.accentInk
+                              : OrangePalette.onBrand,
                           onPressed: close,
                         ),
                       ],
@@ -295,9 +299,7 @@ class RecordActions extends StatelessWidget {
                               ? Icons.event_note_outlined
                               : Icons.menu_book_outlined,
                           size: 16,
-                          color: index == 0
-                              ? const Color(0xFF893900)
-                              : p.accent,
+                          color: index == 0 ? p.captureInk : p.accent,
                         ),
                       ),
                       const SizedBox(width: 8),

@@ -361,12 +361,9 @@ Color homePointColor(OrangePalette p, String status) => switch (status) {
   _ => p.accent,
 };
 
-Color exampleHomePointColor(OrangePalette palette, String status) {
-  final dark = palette.card.computeLuminance() < .18;
-  return switch (status) {
-    'ok' => dark ? palette.green : const Color(0xFF11804E),
-    'high' => dark ? const Color(0xFFFFBB78) : const Color(0xFFAB5300),
-    'low' => dark ? palette.blue : const Color(0xFF275D9B),
-    _ => palette.muted,
-  };
-}
+Color exampleHomePointColor(OrangePalette p, String status) => switch (status) {
+  'ok' => p.trendOk,
+  'high' => p.trendHigh,
+  'low' => p.trendLow,
+  _ => p.muted,
+};

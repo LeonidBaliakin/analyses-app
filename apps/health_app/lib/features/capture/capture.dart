@@ -43,6 +43,7 @@ Future<void> showAddAnalysis(
       onAddEvent: onAddEvent,
       onDiary: onDiary,
     ),
+    uploadHeader: true,
     maxWidth: 480,
   );
 }
@@ -121,9 +122,7 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
   Widget _buildOptions(BuildContext context) {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
     final hasUploadContext = UploadContextScope.maybeOf(context) != null;
-    final iconColor = Theme.of(context).brightness == Brightness.dark
-        ? Colors.white
-        : const Color(0xFFA9400B);
+    final iconColor = p.launchInk;
     Widget option(
       IconData icon,
       String title,
@@ -147,7 +146,7 @@ class _CaptureOptionsState extends State<_CaptureOptions> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: p.orangeSoft,
+                color: p.launchSurface,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(icon, color: iconColor, size: 22),

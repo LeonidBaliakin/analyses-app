@@ -20,7 +20,7 @@ Future<void> showAppIntroduction(
     final closed = showGeneralDialog<void>(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.transparent,
+      barrierColor: OrangePalette.transparent,
       transitionDuration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 180),
@@ -166,10 +166,11 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                 : target.top > c.maxHeight * .5
                 ? math.max(8, target.top - 290)
                 : math.min(target.bottom + 12, math.max(8, c.maxHeight - 290));
+            final p = OrangePalette.of(context);
             final buttonStyle = OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: const Color(0xFF392E4C),
-              side: const BorderSide(color: Color(0xFF7E6992)),
+              foregroundColor: p.tourButtonInk,
+              backgroundColor: p.tourButton,
+              side: BorderSide(color: p.tourButtonBorder),
               minimumSize: const Size(0, 40),
             );
             return Material(
@@ -181,8 +182,8 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                     child: ClipPath(
                       clipper: _SpotlightClipper(target?.inflate(5)),
                       child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-                        child: const ColoredBox(color: Color(0xB3100D1D)),
+                        filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+                        child: ColoredBox(color: p.tourScrim),
                       ),
                     ),
                   ),
@@ -194,7 +195,7 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: const Color(0xFFFFA45E),
+                              color: OrangePalette.tourHighlight,
                               width: 2,
                             ),
                           ),
@@ -214,15 +215,15 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                       ),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF252034),
-                          border: Border.all(color: const Color(0xFF625669)),
+                          color: p.tourSurface,
+                          border: Border.all(color: p.tourBorder),
                           borderRadius: BorderRadius.circular(15),
                         ),
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.all(16),
                           child: DefaultTextStyle(
                             style: Theme.of(context).textTheme.bodyMedium!
-                                .copyWith(color: Colors.white, fontSize: 14),
+                                .copyWith(color: p.tourInk, fontSize: 14),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               mainAxisSize: MainAxisSize.min,
@@ -234,9 +235,9 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                                       m.index + 1,
                                       IntroductionStep.values.length,
                                     ),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
-                                      color: Color(0xFFCEC4DA),
+                                      color: p.tourSecondary,
                                     ),
                                   ),
                                 ),
@@ -257,8 +258,8 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                                           ),
                                           decoration: BoxDecoration(
                                             color: i == m.index
-                                                ? const Color(0xFFFFAC65)
-                                                : const Color(0xFF766D81),
+                                                ? p.tourStep
+                                                : p.tourPendingStep,
                                             borderRadius: BorderRadius.circular(
                                               3,
                                             ),
@@ -324,9 +325,7 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                                       liveRegion: true,
                                       child: Text(
                                         l.introductionSaveError,
-                                        style: const TextStyle(
-                                          color: Color(0xFFFFAAA9),
-                                        ),
+                                        style: TextStyle(color: p.red),
                                       ),
                                     ),
                                   ),
@@ -364,12 +363,10 @@ class _IntroductionDialogState extends State<_IntroductionDialog> {
                                       child: FilledButton(
                                         key: const Key('introduction-next'),
                                         style: FilledButton.styleFrom(
-                                          backgroundColor: const Color(
-                                            0xFFFFAC65,
-                                          ),
-                                          foregroundColor: const Color(
-                                            0xFF321900,
-                                          ),
+                                          backgroundColor:
+                                              OrangePalette.tourNext,
+                                          foregroundColor:
+                                              OrangePalette.tourNextInk,
                                           minimumSize: const Size(0, 40),
                                         ),
                                         onPressed: m.isSaving

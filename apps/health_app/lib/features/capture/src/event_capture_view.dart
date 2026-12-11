@@ -41,7 +41,7 @@ Future<void> showEventCapture(
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w800,
-            color: Colors.white,
+            color: OrangePalette.onBrand,
           ),
         ),
       ),

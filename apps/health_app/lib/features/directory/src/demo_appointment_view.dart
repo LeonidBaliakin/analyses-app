@@ -93,13 +93,23 @@ class _AppointmentCard extends StatelessWidget {
         switch (mark) {
           DemoAppointmentMark.balanced => (
             l.directoryBalanced,
-            const Color(0xFFC2410C),
+            OrangePalette.orange,
+            OrangePalette.orangeGradient,
           ),
-          DemoAppointmentMark.cheapest => (l.directoryCheapest, p.green),
-          DemoAppointmentMark.nearest => (l.nearest, p.blue),
+          DemoAppointmentMark.cheapest => (
+            l.directoryCheapest,
+            p.green,
+            OrangePalette.labCheapGradient,
+          ),
+          DemoAppointmentMark.nearest => (
+            l.nearest,
+            p.blue,
+            OrangePalette.labNearGradient,
+          ),
           DemoAppointmentMark.soonest => (
             l.directorySoonest,
-            const Color(0xFF6747B4),
+            OrangePalette.appointmentFastBorder,
+            null,
           ),
         },
     ];
@@ -185,13 +195,14 @@ class _AppointmentCard extends StatelessWidget {
                         spacing: 6,
                         runSpacing: 4,
                         children: [
-                          for (final (label, background) in labels)
+                          for (final (label, background, gradient) in labels)
                             StatusPill(
                               label: label,
-                              color: background.computeLuminance() > .179
-                                  ? Colors.black
-                                  : Colors.white,
-                              background: background,
+                              color: OrangePalette.onBrand,
+                              gradient: gradient,
+                              background: gradient == null
+                                  ? OrangePalette.appointmentFast
+                                  : background,
                             ),
                         ],
                       ),
@@ -267,7 +278,7 @@ class _SpecialtyIcon extends StatelessWidget {
       height: 34,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        gradient: OrangePalette.violetGradient,
+        gradient: OrangePalette.specialtyGradient,
       ),
       alignment: Alignment.center,
       child: SvgPicture.asset('assets/icons/$asset.svg', width: 27, height: 27),

@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr/qr.dart';
 
@@ -37,10 +38,10 @@ class _QrPainter extends CustomPainter {
   final QrImage qr;
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
+    canvas.drawRect(Offset.zero & size, Paint()..color = OrangePalette.onBrand);
     final scale = size.width / (qr.moduleCount + 8),
         paint = Paint()
-          ..color = const Color(0xFF14202A)
+          ..color = OrangePalette.qrInk
           ..isAntiAlias = false;
     for (var r = 0; r < qr.moduleCount; r++) {
       for (var c = 0; c < qr.moduleCount; c++) {

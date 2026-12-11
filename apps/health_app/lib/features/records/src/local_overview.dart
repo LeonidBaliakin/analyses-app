@@ -87,11 +87,7 @@ class LocalOverview extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.event_note_outlined,
-                  color: const Color(0xFF893900),
-                  size: 20,
-                ),
+                Icon(Icons.event_note_outlined, color: p.captureInk, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

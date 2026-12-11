@@ -102,82 +102,67 @@ class AppShell extends StatelessWidget {
           onPopInvokedWithResult: (didPop, result) {
             if (!didPop) navigationShell.goBranch(0);
           },
-          child: Scaffold(
-            extendBody: !wide,
-            appBar: AppBar(
-              toolbarHeight: scale > 1.4
-                  ? 68
-                  : wide
-                  ? 61
-                  : 53,
-              automaticallyImplyLeading: false,
-              titleSpacing: 12,
-              title: Row(
-                children: [
-                  const OrangeLogo(),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -.3,
+          child: OrangePageBackground(
+            child: Scaffold(
+              backgroundColor: OrangePalette.transparent,
+              extendBody: !wide,
+              appBar: AppBar(
+                toolbarHeight: scale > 1.4
+                    ? 68
+                    : wide
+                    ? 61
+                    : 53,
+                automaticallyImplyLeading: false,
+                titleSpacing: 12,
+                title: Row(
+                  children: [
+                    const OrangeLogo(),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -.3,
+                            ),
                           ),
-                        ),
-                        if (wide)
-                          accountCaption ??
-                              Text(
-                                l.guestCaption,
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  color: p.muted,
+                          if (wide)
+                            accountCaption ??
+                                Text(
+                                  l.guestCaption,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    color: p.muted,
+                                  ),
                                 ),
-                              ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              actions: [
-                const ShellNotificationsMenu(),
-                accountActions ??
-                    ShellProfileMenu(
-                      onProfile: () => navigationShell.goBranch(4),
-                    ),
-                const SizedBox(width: 5),
-              ],
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(1),
-                child: ColoredBox(
-                  color: p.line,
-                  child: const SizedBox(height: 1),
-                ),
-              ),
-            ),
-            body: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(1, -1),
-                  radius: 1.4,
-                  colors: [
-                    Color.lerp(
-                      p.paper,
-                      p.accent,
-                      Theme.of(context).brightness == Brightness.light
-                          ? 0.035
-                          : 0.06,
-                    )!,
-                    p.paper,
                   ],
                 ),
+                actions: [
+                  const ShellNotificationsMenu(),
+                  accountActions ??
+                      ShellProfileMenu(
+                        onProfile: () => navigationShell.goBranch(4),
+                      ),
+                  const SizedBox(width: 5),
+                ],
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(1),
+                  child: ColoredBox(
+                    color: p.line,
+                    child: const SizedBox(height: 1),
+                  ),
+                ),
               ),
-              child: SafeArea(
+              body: SafeArea(
                 bottom: wide,
                 child: Column(
                   children: [
@@ -296,9 +281,11 @@ class AppShell extends StatelessWidget {
                                   key: const Key('desktop-navigation'),
                                   width: 92,
                                   decoration: BoxDecoration(
-                                    color: p.card,
+                                    color: p.navigationSurface,
                                     borderRadius: BorderRadius.circular(24),
-                                    border: Border.all(color: p.line),
+                                    border: Border.all(
+                                      color: p.navigationBorder,
+                                    ),
                                   ),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 6,
@@ -330,127 +317,127 @@ class AppShell extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
-            bottomNavigationBar: wide
-                ? null
-                : SafeArea(
-                    top: false,
-                    minimum: const EdgeInsets.fromLTRB(10, 0, 10, 8),
-                    child: SizedBox(
-                      key: const Key('bottom-navigation'),
-                      height: scale > 1.4 ? 104 : 86,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        alignment: Alignment.bottomCenter,
-                        children: [
-                          Container(
-                            height: scale > 1.4 ? 88 : 70,
-                            decoration: BoxDecoration(
-                              color: p.paper,
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(color: p.card),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF3C2878)
-                                      .withValues(alpha: .12),
-                                  blurRadius: 20,
-                                  offset: const Offset(0, 5),
-                                ),
+              bottomNavigationBar: wide
+                  ? null
+                  : SafeArea(
+                      top: false,
+                      minimum: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+                      child: SizedBox(
+                        key: const Key('bottom-navigation'),
+                        height: scale > 1.4 ? 104 : 86,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.bottomCenter,
+                          children: [
+                            Container(
+                              height: scale > 1.4 ? 88 : 70,
+                              decoration: BoxDecoration(
+                                color: p.navigationSurface,
+                                borderRadius: BorderRadius.circular(22),
+                                border: Border.all(color: p.navigationBorder),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: p.navigationShadow,
+                                    blurRadius: 20,
+                                    offset: const Offset(0, 5),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                for (var i = 0; i < labels.length; i++)
+                                  Expanded(
+                                    child: i == 2
+                                        ? SizedBox(
+                                            height: scale > 1.4 ? 104 : 86,
+                                            child: Column(
+                                              children: [
+                                                Semantics(
+                                                  button: true,
+                                                  excludeSemantics: true,
+                                                  label: l.addAnalysis,
+                                                  onTap: () => select(2),
+                                                  child: InkWell(
+                                                    key: const Key(
+                                                      'add-analysis',
+                                                    ),
+                                                    onTap: () => select(2),
+                                                    customBorder:
+                                                        const CircleBorder(),
+                                                    child: Container(
+                                                      width: 48,
+                                                      height: 48,
+                                                      decoration: BoxDecoration(
+                                                        gradient: OrangePalette
+                                                            .orangeGradient,
+                                                        shape: BoxShape.circle,
+                                                        border: Border.all(
+                                                          color: p.card,
+                                                          width: 4,
+                                                        ),
+                                                        boxShadow: [
+                                                          BoxShadow(
+                                                            color: p
+                                                                .navigationAccentShadow,
+                                                            blurRadius: 15,
+                                                            offset:
+                                                                const Offset(
+                                                                  0,
+                                                                  5,
+                                                                ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      child: const Icon(
+                                                        Icons.add,
+                                                        color: OrangePalette
+                                                            .onBrand,
+                                                        size: 25,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 5),
+                                                Flexible(
+                                                  child: ExcludeSemantics(
+                                                    child: _NavigationCaption(
+                                                      l.addAnalysis
+                                                          .replaceFirst(
+                                                            ' ',
+                                                            '\n',
+                                                          ),
+                                                      maxLines: 2,
+                                                      fit: scale > 1.4,
+                                                      style: const TextStyle(
+                                                        color: OrangePalette
+                                                            .orange,
+                                                        fontSize: 9.5,
+                                                        height: 1.15,
+                                                        fontWeight:
+                                                            FontWeight.w800,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          )
+                                        : _NavButton(
+                                            label: labels[i],
+                                            index: i,
+                                            selected: i == active,
+                                            onTap: () => select(i),
+                                          ),
+                                  ),
                               ],
                             ),
-                          ),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              for (var i = 0; i < labels.length; i++)
-                                Expanded(
-                                  child: i == 2
-                                      ? SizedBox(
-                                          height: scale > 1.4 ? 104 : 86,
-                                          child: Column(
-                                            children: [
-                                              Semantics(
-                                                button: true,
-                                                excludeSemantics: true,
-                                                label: l.addAnalysis,
-                                                onTap: () => select(2),
-                                                child: InkWell(
-                                                  key: const Key(
-                                                    'add-analysis',
-                                                  ),
-                                                  onTap: () => select(2),
-                                                  customBorder:
-                                                      const CircleBorder(),
-                                                  child: Container(
-                                                    width: 48,
-                                                    height: 48,
-                                                    decoration: BoxDecoration(
-                                                      gradient: OrangePalette
-                                                          .orangeGradient,
-                                                      shape: BoxShape.circle,
-                                                      border: Border.all(
-                                                        color: Colors.white,
-                                                        width: 4,
-                                                      ),
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                          color: OrangePalette
-                                                              .orange
-                                                              .withValues(
-                                                                alpha: .3,
-                                                              ),
-                                                          blurRadius: 15,
-                                                          offset: const Offset(
-                                                            0,
-                                                            5,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    child: const Icon(
-                                                      Icons.add,
-                                                      color: Colors.white,
-                                                      size: 25,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(height: 5),
-                                              Flexible(
-                                                child: ExcludeSemantics(
-                                                  child: _NavigationCaption(
-                                                    l.addAnalysis.replaceFirst(
-                                                      ' ',
-                                                      '\n',
-                                                    ),
-                                                    maxLines: 2,
-                                                    fit: scale > 1.4,
-                                                    style: const TextStyle(
-                                                      color: Color(0xFFE8590C),
-                                                      fontSize: 9.5,
-                                                      height: 1.15,
-                                                      fontWeight:
-                                                          FontWeight.w800,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      : _NavButton(
-                                          label: labels[i],
-                                          index: i,
-                                          selected: i == active,
-                                          onTap: () => select(i),
-                                        ),
-                                ),
-                            ],
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
+            ),
           ),
         );
       },
@@ -485,7 +472,7 @@ class _NavButton extends StatelessWidget {
         child: Tooltip(
           message: label,
           child: Material(
-            color: Colors.transparent,
+            color: OrangePalette.transparent,
             child: InkWell(
               key: Key('nav-$index'),
               onTap: onTap,
@@ -504,7 +491,7 @@ class _NavButton extends StatelessWidget {
                   boxShadow: selected
                       ? [
                           BoxShadow(
-                            color: OrangePalette.orange.withValues(alpha: .27),
+                            color: p.navigationAccentShadow,
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -523,11 +510,15 @@ class _NavButton extends StatelessWidget {
                         child: index == 4
                             ? Icon(
                                 Icons.more_horiz,
-                                color: selected ? Colors.white : p.secondary,
+                                color: selected
+                                    ? OrangePalette.onBrand
+                                    : p.secondary,
                               )
                             : OriginalIcon(
                                 ['summary', 'docs', 'add', 'book'][index],
-                                color: selected ? Colors.white : p.secondary,
+                                color: selected
+                                    ? OrangePalette.onBrand
+                                    : p.secondary,
                               ),
                       ),
                       const SizedBox(height: 4),
@@ -540,7 +531,9 @@ class _NavButton extends StatelessWidget {
                             fontSize: rail ? 10.5 : 10,
                             fontWeight: FontWeight.w800,
                             height: 1.2,
-                            color: selected ? Colors.white : p.secondary,
+                            color: selected
+                                ? OrangePalette.onBrand
+                                : p.secondary,
                           ),
                         ),
                       ),

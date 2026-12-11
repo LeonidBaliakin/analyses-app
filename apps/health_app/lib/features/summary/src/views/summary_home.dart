@@ -296,7 +296,7 @@ class SummaryHomeState extends State<SummaryHome> {
           onPressed: action,
           style: TextButton.styleFrom(
             foregroundColor: selected ? p.ink : p.secondary,
-            backgroundColor: selected ? p.card : Colors.transparent,
+            backgroundColor: selected ? p.card : OrangePalette.transparent,
             minimumSize: const Size(0, 42),
             padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 5),
             shape: RoundedRectangleBorder(
@@ -377,6 +377,7 @@ class SummaryHomeState extends State<SummaryHome> {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 3),
                   child: PaperCard(
+                    translucent: true,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -461,15 +462,15 @@ class SummaryHomeState extends State<SummaryHome> {
                     leading: _HomeIcon(
                       icon,
                       color: key == 'home-diary'
-                          ? p.green
+                          ? p.diaryShortcutInk
                           : key == 'home-event'
-                          ? OrangePalette.orange
-                          : p.accent,
+                          ? p.launchInk
+                          : p.homeIconInk,
                       surface: key == 'home-diary'
-                          ? p.greenSoft
+                          ? p.diaryShortcutSurface
                           : key == 'home-event'
-                          ? p.orangeSoft
-                          : p.accentSoft,
+                          ? p.eventShortcutSurface
+                          : p.homeIconSurface,
                     ),
                     minTileHeight: 62,
                     minVerticalPadding: 6,
@@ -799,9 +800,9 @@ class SummaryHomeState extends State<SummaryHome> {
     final headerColor = item.headerColor;
     final headerInk = headerColor == null
         ? null
-        : headerColor.computeLuminance() > 0.179
-        ? Colors.black
-        : Colors.white;
+        : headerColor == OrangePalette.metabolismGroup
+        ? OrangePalette.warmGroupInk
+        : OrangePalette.onBrand;
     final format = _comparisons.contains(item.id)
         ? HomePreview.comparison
         : HomePreview.chart;
@@ -1041,10 +1042,10 @@ class _HomeIcon extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: surface ?? p.accentSoft,
+        color: surface ?? p.homeIconSurface,
         borderRadius: BorderRadius.circular(11),
       ),
-      child: Icon(icon, size: 22, color: color ?? p.accent),
+      child: Icon(icon, size: 22, color: color ?? p.homeIconInk),
     );
   }
 }

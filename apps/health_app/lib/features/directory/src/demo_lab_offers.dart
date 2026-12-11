@@ -211,9 +211,19 @@ class _DemoLabOfferCard extends StatelessWidget {
     };
     final marks = [
       if (balanced)
-        (l.directoryBalanced, OrangePalette.orange, const Color(0xFFC2410C)),
-      if (cheapest) (l.directoryCheapest, p.green, p.green),
-      if (closest) (l.nearest, p.blue, p.blue),
+        (
+          l.directoryBalanced,
+          OrangePalette.orange,
+          OrangePalette.orangeGradient,
+        ),
+      if (cheapest)
+        (
+          l.directoryCheapest,
+          OrangePalette.labCheapBorder,
+          OrangePalette.labCheapGradient,
+        ),
+      if (closest)
+        (l.nearest, OrangePalette.labNearBorder, OrangePalette.labNearGradient),
     ];
     final detail = TextStyle(color: p.secondary, fontSize: 12);
     final priceDetails = Column(
@@ -264,13 +274,12 @@ class _DemoLabOfferCard extends StatelessWidget {
               spacing: 6,
               runSpacing: 4,
               children: [
-                for (final (label, _, background) in marks)
+                for (final (label, border, gradient) in marks)
                   StatusPill(
                     label: label,
-                    color: background.computeLuminance() > .179
-                        ? Colors.black
-                        : Colors.white,
-                    background: background,
+                    color: OrangePalette.onBrand,
+                    background: border,
+                    gradient: gradient,
                   ),
               ],
             ),

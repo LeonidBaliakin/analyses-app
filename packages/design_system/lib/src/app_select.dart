@@ -88,7 +88,9 @@ class _AppSelectState<T> extends State<AppSelect<T>> {
             ),
           ),
           backgroundColor: WidgetStatePropertyAll(p.card),
-          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          surfaceTintColor: const WidgetStatePropertyAll(
+            OrangePalette.transparent,
+          ),
           shadowColor: WidgetStatePropertyAll(p.ink.withValues(alpha: .16)),
           elevation: const WidgetStatePropertyAll(8),
           side: WidgetStatePropertyAll(BorderSide(color: p.line)),
@@ -128,7 +130,7 @@ class _AppSelectState<T> extends State<AppSelect<T>> {
                         option.value == widget.value) {
                       return p.accentSoft;
                     }
-                    return Colors.transparent;
+                    return OrangePalette.transparent;
                   }),
                   shape: WidgetStatePropertyAll(
                     RoundedRectangleBorder(

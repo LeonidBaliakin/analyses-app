@@ -563,15 +563,14 @@ void main() {
     );
     await tester.tap(selection);
     await tester.pumpAndSettle();
-    final palette = OrangePalette.light;
     Finder markedCard(Color color) => find.byWidgetPredicate(
       (widget) => widget is PaperCard && widget.borderColor == color,
     );
     Finder details(Finder card, String text) =>
         find.descendant(of: card, matching: find.text(text));
     final card = markedCard(OrangePalette.orange);
-    final cheapest = markedCard(palette.green);
-    final closest = markedCard(palette.blue);
+    final cheapest = markedCard(OrangePalette.labCheapBorder);
+    final closest = markedCard(OrangePalette.labNearBorder);
     for (final text in [
       'МедЛаб Центр',
       'Лиговский пр., 45 · 7:00–19:00 · результат 1–2 дня',

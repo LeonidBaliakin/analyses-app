@@ -155,8 +155,8 @@ class _DocumentsPageState extends State<DocumentsPage> {
                   label: value == 'doctor'
                       ? l.reasonDoctorShort
                       : visitReasonLabel(l, value),
-                  color: Color.lerp(OrangePalette.orange, p.ink, .4)!,
-                  background: p.orangeSoft,
+                  color: OrangePalette.previous,
+                  background: p.captureSurface,
                 ),
         ),
       );
@@ -184,7 +184,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
         child: Text(
           widget.catalog.uploads[i][1],
           style: TextStyle(
-            color: Color.lerp(p.accent, p.ink, .30),
+            color: p.labNameInk,
             fontSize: 11,
             fontWeight: FontWeight.w700,
             decoration: TextDecoration.underline,

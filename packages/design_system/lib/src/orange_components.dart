@@ -1,8 +1,81 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
 import 'orange_palette.dart';
+
+/// The two fixed elliptical gradients on the prototype's page background.
+class OrangePageBackground extends StatelessWidget {
+  const OrangePageBackground({required this.child, super.key});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _PageBackgroundPainter(OrangePalette.of(context)),
+    child: child,
+  );
+}
+
+class _PageBackgroundPainter extends CustomPainter {
+  const _PageBackgroundPainter(this.palette);
+  final OrangePalette palette;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    canvas.drawRect(bounds, Paint()..color = palette.paper);
+    if (palette.brightness == Brightness.dark) {
+      final gradient = RadialGradient(
+        center: const Alignment(1, -1),
+        radius: 1.4,
+        colors: [
+          Color.lerp(palette.paper, palette.accent, .06)!,
+          palette.paper,
+        ],
+      );
+      canvas.drawRect(bounds, Paint()..shader = gradient.createShader(bounds));
+      return;
+    }
+
+    void glow(Color color, Offset center, double rx, double ry) {
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.scale(rx, ry);
+      canvas.drawRect(
+        Rect.fromLTWH(
+          -center.dx / rx,
+          -center.dy / ry,
+          size.width / rx,
+          size.height / ry,
+        ),
+        Paint()
+          ..shader = ui.Gradient.radial(Offset.zero, 1, [
+            color,
+            color.withValues(alpha: 0),
+          ]),
+      );
+      canvas.restore();
+    }
+
+    glow(
+      OrangePalette.pageOrangeGlow,
+      Offset(-.10 * size.width, .30 * size.height),
+      700 * .67,
+      560 * .67,
+    );
+    glow(
+      OrangePalette.pageVioletGlow,
+      Offset(.85 * size.width, -.12 * size.height),
+      900 * .70,
+      540 * .70,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PageBackgroundPainter oldDelegate) =>
+      palette != oldDelegate.palette;
+}
 
 class OrangeLogo extends StatelessWidget {
   const OrangeLogo({this.size = 36, super.key});
@@ -13,7 +86,7 @@ class OrangeLogo extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        gradient: OrangePalette.orangeGradient,
+        gradient: OrangePalette.logoGradient,
         borderRadius: BorderRadius.circular(11),
       ),
       padding: EdgeInsets.all(size * .30),
@@ -27,7 +100,7 @@ class _OrangePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero), radius = size.shortestSide / 2;
     final paint = Paint()
-      ..color = Colors.white
+      ..color = OrangePalette.onBrand
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round;
@@ -50,6 +123,7 @@ class PaperCard extends StatelessWidget {
     this.header,
     this.stripe,
     this.borderColor,
+    this.translucent = false,
     super.key,
   });
   final Widget child;
@@ -57,29 +131,24 @@ class PaperCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Color? stripe;
   final Color? borderColor;
+  final bool translucent;
   @override
   Widget build(BuildContext context) {
     final p = OrangePalette.of(context);
     final borderWidth = borderColor == null ? 1.0 : 2.0;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: p.card,
+        color: translucent ? p.cardSurface : p.card,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderColor ?? p.line, width: borderWidth),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .035),
-            blurRadius: 5,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: p.cardShadows,
       ),
       child: Padding(
         padding: EdgeInsets.all(borderWidth),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Material(
-            color: p.card,
+            type: MaterialType.transparency,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -101,15 +170,18 @@ class StatusPill extends StatelessWidget {
     required this.label,
     required this.color,
     required this.background,
+    this.gradient,
     super.key,
   });
   final String label;
   final Color color, background;
+  final Gradient? gradient;
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
     decoration: BoxDecoration(
-      color: background,
+      color: gradient == null ? background : null,
+      gradient: gradient,
       borderRadius: BorderRadius.circular(20),
     ),
     child: Text(
@@ -135,6 +207,10 @@ class ColorTile extends StatelessWidget {
     this.empty = false,
     this.quiet = false,
     this.badge,
+    this.surface,
+    this.borderColor,
+    this.leadingStripe,
+    this.iconSurface,
     super.key,
   });
   final String title, subtitle;
@@ -143,117 +219,113 @@ class ColorTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool empty, quiet;
   final Widget? badge;
+  final Color? surface, borderColor, leadingStripe, iconSurface;
   @override
   Widget build(BuildContext context) {
     final p = OrangePalette.of(context);
     return Semantics(
       button: true,
       child: Material(
-        color: p.card,
+        color: surface ?? p.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: p.line),
+          side: BorderSide(color: borderColor ?? p.line),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                padding: EdgeInsets.fromLTRB(
-                  quiet ? 10 : 12,
-                  quiet ? 10 : 12,
-                  quiet ? 10 : 12,
-                  quiet ? 4 : 12,
-                ),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      quiet
-                          ? p.card
-                          : empty
-                          ? Color.lerp(color, p.card, .62)!
-                          : Color.lerp(color, Colors.white, .07)!,
-                      quiet
-                          ? p.card
-                          : empty
-                          ? Color.lerp(color, p.card, .62)!
-                          : Color.lerp(color, Colors.black, .13)!,
+          child: Ink(
+            decoration: leadingStripe == null
+                ? null
+                : BoxDecoration(
+                    border: Border(
+                      left: BorderSide(color: leadingStripe!, width: 3),
+                    ),
+                  ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: EdgeInsets.fromLTRB(
+                    quiet ? 10 : 12,
+                    quiet ? 10 : 12,
+                    quiet ? 10 : 12,
+                    quiet ? 4 : 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: empty && !quiet ? p.emptyHeader(color) : null,
+                    gradient: quiet || empty ? null : p.headerGradient(color),
+                  ),
+                  child: Row(
+                    children: [
+                      ExcludeSemantics(
+                        child: Container(
+                          width: quiet ? 30 : 25,
+                          height: quiet ? 30 : 25,
+                          padding: quiet
+                              ? const EdgeInsets.all(6)
+                              : EdgeInsets.zero,
+                          decoration: quiet
+                              ? BoxDecoration(
+                                  color: iconSurface ?? p.accentSoft,
+                                  borderRadius: BorderRadius.circular(8),
+                                )
+                              : null,
+                          child: icon,
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            color: quiet ? p.ink : OrangePalette.onBrand,
+                            fontWeight: FontWeight.w800,
+                            fontSize: quiet
+                                ? 12
+                                : MediaQuery.sizeOf(context).width <= 760
+                                ? 13.5
+                                : 15,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                child: Row(
-                  children: [
-                    ExcludeSemantics(
-                      child: Container(
-                        width: quiet ? 30 : 25,
-                        height: quiet ? 30 : 25,
-                        padding: quiet
-                            ? const EdgeInsets.all(6)
-                            : EdgeInsets.zero,
-                        decoration: quiet
-                            ? BoxDecoration(
-                                color: p.accentSoft,
-                                borderRadius: BorderRadius.circular(8),
-                              )
-                            : null,
-                        child: icon,
+                if (quiet || MediaQuery.sizeOf(context).width > 760)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      quiet ? 10 : 14,
+                      quiet ? 5 : 8,
+                      quiet ? 10 : 14,
+                      0,
+                    ),
+                    child: Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.5,
+                        color: p.secondary,
                       ),
                     ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          color: quiet ? p.ink : Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: quiet
-                              ? 12
-                              : MediaQuery.sizeOf(context).width <= 760
-                              ? 13.5
-                              : 15,
-                          height: 1.25,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (quiet || MediaQuery.sizeOf(context).width > 760)
+                  ),
+                if (badge != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+                    child: badge!,
+                  ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(
-                    quiet ? 10 : 14,
+                    10,
                     quiet ? 5 : 8,
+                    10,
                     quiet ? 10 : 14,
-                    0,
                   ),
-                  child: Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      height: 1.5,
-                      color: p.secondary,
-                    ),
-                  ),
+                  child: footer,
                 ),
-              if (badge != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
-                  child: badge!,
-                ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  10,
-                  quiet ? 5 : 8,
-                  10,
-                  quiet ? 10 : 14,
-                ),
-                child: footer,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -446,7 +518,7 @@ class OptionChip extends StatelessWidget {
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: selected
-                    ? (softSelection ? p.accent : Colors.white)
+                    ? (softSelection ? p.accent : p.onAccent)
                     : p.secondary,
               ),
               child: label,

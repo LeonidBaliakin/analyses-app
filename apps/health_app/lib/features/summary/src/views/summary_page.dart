@@ -455,7 +455,7 @@ class _SummaryPageState extends State<SummaryPage> {
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w800,
-          color: Colors.white,
+          color: OrangePalette.onBrand,
         ),
       ),
       footer: ListenableBuilder(
@@ -790,7 +790,11 @@ class _SystemPickerCard extends StatelessWidget {
                       ),
                     ),
                     child: selected
-                        ? const Icon(Icons.check, size: 13, color: Colors.white)
+                        ? const Icon(
+                            Icons.check,
+                            size: 13,
+                            color: OrangePalette.onBrand,
+                          )
                         : null,
                   ),
                 ],
@@ -913,7 +917,7 @@ class _LatestVisit extends StatelessWidget {
     final labels = [l.inRange, l.outOfRange, l.notRecently, l.allResults];
     return PaperCard(
       padding: const EdgeInsets.all(10),
-
+      translucent: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -921,7 +925,8 @@ class _LatestVisit extends StatelessWidget {
             title: l.latestVisit,
             subtitle: '${catalog.dates.last} · ${catalog.labs.last}',
             icon: Icons.schedule,
-            color: p.accent,
+            color: p.visitAccent,
+            tint: p.visitTint,
           ),
           const SizedBox(height: 10),
           const Divider(),
@@ -1016,10 +1021,11 @@ class _VisitHeader extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.color,
+    required this.tint,
   });
   final String title, subtitle;
   final IconData icon;
-  final Color color;
+  final Color color, tint;
   @override
   Widget build(BuildContext context) => Row(
     children: [
@@ -1027,7 +1033,7 @@ class _VisitHeader extends StatelessWidget {
         width: MediaQuery.sizeOf(context).width <= 480 ? 25 : 38,
         height: MediaQuery.sizeOf(context).width <= 480 ? 25 : 38,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: .1),
+          color: tint,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(icon, color: color, size: 15),
@@ -1074,7 +1080,7 @@ class _VisitEvents extends StatelessWidget {
     final l = AppLocalizations.of(context), p = OrangePalette.of(context);
     return PaperCard(
       padding: const EdgeInsets.all(10),
-
+      translucent: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1082,7 +1088,8 @@ class _VisitEvents extends StatelessWidget {
             title: l.visitEvents,
             subtitle: l.eventCount(catalog.eventLabels.length),
             icon: Icons.calendar_month_outlined,
-            color: const Color(0xFFC65B17),
+            color: p.visitEventAccent,
+            tint: p.visitEventTint,
           ),
           const SizedBox(height: 10),
           for (
@@ -1104,7 +1111,7 @@ class _VisitEvents extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: i == 0 ? p.orangeSoft : p.accentSoft,
+                    color: i == 0 ? p.visitCompareTint : p.paper,
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: Row(
@@ -1118,7 +1125,7 @@ class _VisitEvents extends StatelessWidget {
                             ? Icons.chat_bubble_outline
                             : Icons.medication_outlined,
                         size: 12,
-                        color: i == 0 ? const Color(0xFFE8590C) : p.accent,
+                        color: i == 0 ? p.accent : p.medication,
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -1165,7 +1172,7 @@ class _VisitEvents extends StatelessWidget {
                 TextButton(
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
-                    foregroundColor: const Color(0xFF913B0C),
+                    foregroundColor: p.visitEventAction,
                     minimumSize: const Size(0, 36),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -1226,7 +1233,7 @@ class _SystemTile extends StatelessWidget {
               label: empty
                   ? (system.id == 14 ? l.validityMonth : l.validityFortnight)
                   : l.verifyHospitalValidity,
-              color: empty ? p.secondary : const Color(0xFF963B0C),
+              color: empty ? p.secondary : p.warningInk,
               background: empty ? p.paper : p.orangeSoft,
             )
           : null,

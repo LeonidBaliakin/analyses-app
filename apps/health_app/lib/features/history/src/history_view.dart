@@ -20,6 +20,7 @@ class AnalysisHistoryView extends StatefulWidget {
     this.onShareReport,
     this.onAddAnalysis,
     this.exporting = false,
+    this.received = false,
     super.key,
   });
   final HistoryViewModel model;
@@ -27,7 +28,7 @@ class AnalysisHistoryView extends StatefulWidget {
   final ValueChanged<HistoryRow>? onOpenRow;
   final VoidCallback? onAddAnalysis;
   final ValueChanged<HistoryPrintSnapshot>? onShareReport;
-  final bool exporting;
+  final bool exporting, received;
   @override
   State<AnalysisHistoryView> createState() => _AnalysisHistoryViewState();
 }
@@ -188,6 +189,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
             minimumSize: const Size(0, 38),
             alignment: AlignmentDirectional.centerStart,
             backgroundColor: selected ? p.accentSoft : null,
+            foregroundColor: p.accentInk,
           ),
           onPressed: () {
             if (period == HistoryPeriod.custom) {
@@ -336,7 +338,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               fixedSize: Size.square(controlSize),
               padding: const EdgeInsets.all(7),
-              foregroundColor: active ? Colors.white : p.accent,
+              foregroundColor: active ? p.onAccent : p.accentInk,
               backgroundColor: active ? p.accent : (outlined ? p.card : null),
               side: outlined && !active ? BorderSide(color: p.line) : null,
               shape: RoundedRectangleBorder(
@@ -926,8 +928,8 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
       decoration: BoxDecoration(
         color: color,
         border: Border(
-          bottom: BorderSide(color: p.line.withValues(alpha: .8)),
-          right: BorderSide(color: p.line.withValues(alpha: .45)),
+          bottom: BorderSide(color: p.line),
+          right: BorderSide(color: p.line),
         ),
       ),
       child: child,
@@ -943,7 +945,7 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
-              color: p.accent,
+              color: p.accentInk,
             ),
           ),
           height: heights[i],
@@ -1002,9 +1004,9 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                 height: 1.5,
                 fontFeatures: const [FontFeature.tabularFigures()],
                 color: high
-                    ? p.red
+                    ? p.historyHigh
                     : low
-                    ? p.blue
+                    ? p.historyLow
                     : content.isEmpty
                     ? p.muted
                     : p.ink,
@@ -1020,11 +1022,11 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
         color: high
-            ? p.redSoft.withValues(alpha: .55)
+            ? p.historyHighSurface
             : low
-            ? p.blueSoft.withValues(alpha: .55)
-            : j == visits.length - 1
-            ? p.accentSoft.withValues(alpha: .35)
+            ? p.historyLowSurface
+            : widget.received && j == visits.length - 1
+            ? p.historyLatestSurface
             : p.card,
       );
     }
@@ -1039,14 +1041,15 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
               cell(
                 Text(
                   l.indicator,
-                  style: const TextStyle(
+                  style: TextStyle(
+                    color: p.secondary,
                     fontSize: 12,
                     height: 1.25,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 height: headerHeight,
-                color: p.accentSoft,
+                color: p.historyHeader,
                 alignment: Alignment.bottomLeft,
               ),
               Expanded(
@@ -1082,7 +1085,11 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                                 maxLines: 1,
                                 softWrap: false,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
+                                  color:
+                                      widget.received && j == visits.length - 1
+                                      ? p.receivedHistoryHeaderInk
+                                      : p.secondary,
                                   fontSize: 12,
                                   height: 1.25,
                                   fontWeight: FontWeight.w800,
@@ -1111,12 +1118,9 @@ class _AnalysisHistoryViewState extends State<AnalysisHistoryView> {
                           height: headerHeight,
                           width: widths[j],
                           alignment: Alignment.centerRight,
-                          color: j == visits.length - 1
-                              ? Color.alphaBlend(
-                                  p.accent.withValues(alpha: .05),
-                                  p.accentSoft,
-                                )
-                              : p.accentSoft,
+                          color: widget.received && j == visits.length - 1
+                              ? p.receivedHistoryHeader
+                              : p.historyHeader,
                         ),
                     ],
                   ),
@@ -1434,12 +1438,26 @@ class _EventTimelineState extends State<_EventTimeline> {
                                                 right: 6,
                                               ),
                                               alignment: Alignment.centerLeft,
+                                              foregroundColor: switch (track
+                                                  .kind) {
+                                                HistoryEventKind.medication =>
+                                                  p.eventMedication,
+                                                HistoryEventKind.illness =>
+                                                  p.eventIllness,
+                                                HistoryEventKind.complaint =>
+                                                  p.eventComplaint,
+                                                HistoryEventKind.measurement =>
+                                                  p.eventMeasurement,
+                                              },
                                               backgroundColor:
-                                                  track.kind ==
-                                                      HistoryEventKind
-                                                          .medication
-                                                  ? p.accentSoft
-                                                  : p.card,
+                                                  mark.event.end == null
+                                                  ? OrangePalette.transparent
+                                                  : p.eventRangeSurface,
+                                              side: BorderSide(
+                                                color: mark.event.end == null
+                                                    ? OrangePalette.transparent
+                                                    : p.eventRangeBorder,
+                                              ),
                                             ),
                                             onPressed: () => showDialog<void>(
                                               context: context,

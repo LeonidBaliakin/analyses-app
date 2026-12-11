@@ -10,20 +10,43 @@ abstract final class AppTheme {
     final p = brightness == Brightness.light
         ? OrangePalette.light
         : OrangePalette.dark;
-    final colors =
-        ColorScheme.fromSeed(
-          seedColor: p.accent,
-          brightness: brightness,
-        ).copyWith(
-          primary: p.accent,
-          onPrimary: brightness == Brightness.light
-              ? Colors.white
-              : const Color(0xFF251739),
-          surface: p.card,
-          onSurface: p.ink,
-          outline: p.line,
-          error: p.red,
-        );
+    final colors = ColorScheme(
+      brightness: brightness,
+      primary: p.accent,
+      onPrimary: p.onAccent,
+      primaryContainer: p.accentSoft,
+      onPrimaryContainer: p.accentInk,
+      secondary: p.secondary,
+      onSecondary: p.card,
+      secondaryContainer: p.accentSoft,
+      onSecondaryContainer: p.accentInk,
+      tertiary: p.warningInk,
+      onTertiary: p.card,
+      tertiaryContainer: p.orangeSoft,
+      onTertiaryContainer: p.warningInk,
+      surface: p.card,
+      onSurface: p.ink,
+      surfaceDim: p.paper,
+      surfaceBright: p.card,
+      surfaceContainerLowest: p.card,
+      surfaceContainerLow: p.card,
+      surfaceContainer: p.paper,
+      surfaceContainerHigh: p.mutedSurface,
+      surfaceContainerHighest: p.mutedSurface,
+      onSurfaceVariant: p.secondary,
+      outline: p.line,
+      outlineVariant: p.line,
+      error: p.red,
+      onError: p.card,
+      errorContainer: p.redSoft,
+      onErrorContainer: p.historyHigh,
+      shadow: OrangePalette.qrInk,
+      scrim: p.dialogScrim,
+      inverseSurface: p.ink,
+      onInverseSurface: p.card,
+      inversePrimary: p.accentSoft,
+      surfaceTint: OrangePalette.transparent,
+    );
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: colors,
@@ -57,7 +80,7 @@ abstract final class AppTheme {
             ),
           ),
       appBarTheme: AppBarTheme(
-        backgroundColor: p.paper,
+        backgroundColor: p.appBarSurface,
         foregroundColor: p.ink,
         centerTitle: false,
         elevation: 0,
@@ -124,14 +147,20 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: p.line),
         ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: p.accent),
+        ),
         hintStyle: TextStyle(color: p.muted, fontSize: 13),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: p.card,
+        barrierColor: p.dialogScrim,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: p.card,
+        modalBarrierColor: p.dialogScrim,
         showDragHandle: true,
       ),
     );

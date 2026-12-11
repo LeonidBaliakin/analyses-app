@@ -248,6 +248,7 @@ class _ReadOnlySharedPageState extends State<ReadOnlySharedPage> {
                           ),
                         AnalysisHistoryView(
                           model: history,
+                          received: true,
                           onClose: () => Navigator.of(context).pop(),
                           onOpenRow: (r) => showSharedRowDetails(
                             context,

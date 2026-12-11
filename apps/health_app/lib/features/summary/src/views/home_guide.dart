@@ -52,7 +52,7 @@ class HomeGuideTarget extends StatelessWidget {
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        border: Border.all(color: OrangePalette.orange, width: 2),
+        border: Border.all(color: OrangePalette.tourHighlight, width: 2),
         borderRadius: BorderRadius.circular(10),
       ),
       child: child,
